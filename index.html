@@ -672,7 +672,7 @@ const EX = {
     d:["Pieds écartés, frappe devant en alternant les bras.","Plus vite, en tournant un peu les hanches.","Quatre coups, puis un squat. On recommence."],
     c:["Garde les mains près du visage","Les abdos serrés","Ne verrouille pas les coudes"], q:"cardio boxe débutant"},
   equilibre: {n:"Équilibre", a:"equilibre", t:4, iso:1, side:1, v:["Pieds en ligne, avec appui","Sur une jambe","Une jambe, sans appui, yeux qui bougent"],
-    d:["Un pied devant l'autre, une main près du comptoir.","Sur une jambe, la main prête au comptoir. Change à mi-temps.","Sur une jambe sans appui, regarde à gauche et à droite."],
+    d:["Un pied devant l'autre, une main près du comptoir. Change de pied à mi-temps.","Sur une jambe, la main prête au comptoir. Change de pied à mi-temps.","Sur une jambe sans appui, regarde à gauche et à droite. Change de pied à mi-temps."],
     c:["Fixe un point devant toi","Serre les fesses","Respire lentement"], q:"exercice équilibre une jambe"},
   chaise: {n:"Chaise au mur", a:"chaise", t:4, iso:1, v:["Chaise au mur, haute","Chaise au mur","Chaise au mur, bras devant"],
     d:["Dos au mur, glisse un peu vers le bas, les genoux à peine pliés. Tiens.","Dos au mur, descends jusqu'à ce que les cuisses soient presque à plat. Tiens.","Même position, les bras tendus devant toi. Tiens."],
@@ -739,8 +739,9 @@ const EX = {
     c:["Les hanches restent à niveau","Pousse dans le talon","Serre la fesse en haut"], q:"pont sur une jambe"}
 };
 EX.hanches.hs = "Changez de sens";
+EX.equilibre.hs = "Changez de pied";
 // Versions où l'on change de côté à mi-temps
-const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[1,2], gainage:[0,1,2], coquille:[0,1,2], abduc:[0,1,2], ruade:[0,1,2], aiguille:[0,1,2], hanches:[0,1,2], charn1:[0,1,2], pontJ:[1,2]};
+const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[0,1,2], gainage:[0,1,2], coquille:[0,1,2], abduc:[0,1,2], ruade:[0,1,2], aiguille:[0,1,2], hanches:[0,1,2], charn1:[0,1,2], pontJ:[1,2]};
 // Familles: j jambes, t tronc (le centre du corps), d dos et hanches, h haut du corps, m mobilité et équilibre
 const FAM = {squat:"j", fente:"j", mollets:"j", step:"j", genoux:"j", chaise:"j", fentelat:"j", sumo:"j", talons:"j",
   planche:"t", birddog:"t", deadbug:"t", gainage:"t", epaules:"t", genoucoude:"t", curl:"t", grimpeur:"t",
@@ -1220,7 +1221,7 @@ function animLoop(now){
     }
     if (f.A.alt){ const c = ((now - f.t0) % (2*per)) / per; drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2, null, c >= 1); continue; }
     const ph = ((now - f.t0) % per) / per;
-    drawFig(f, (1 - Math.cos(ph * Math.PI * 2)) / 2);
+    drawFig(f, (1 - Math.cos(ph * Math.PI * 2)) / 2, null, !!f.swap);
   }
   requestAnimationFrame(animLoop);
 }
@@ -1598,7 +1599,7 @@ function tick(){
     R.lastSec = sec;
     $("rNum").textContent = s.k === "ready" ? sec : (sec >= 60 ? fmtTime(sec) : sec);
     if (R.run && sec <= 3 && sec >= 1){ sfx("tick"); if (s.k === "work" || s.k === "rest") buzz(60); }
-    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
+    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); if (s.ex === "equilibre") figs.forEach(f => { if ($("rFigs").contains(f.svg) && !f.A.mirror && !f.A.alt) f.swap = true; }); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
     if (R.run && s.k === "work" && !R.half2 && left <= s.d*500 && !sideNeeded(s)){ R.half2 = true; $("rCue").textContent = ["À mi-chemin, lâchez pas!","La moitié de faite!","Encore un peu, vous êtes bons!"][R.i % 3]; }
   }
   $("rArc").setAttribute("stroke-dashoffset", (100 - left/(s.d*1000)*100).toFixed(2));
