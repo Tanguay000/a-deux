@@ -200,6 +200,21 @@ body.running nav,body.full nav{display:none}
 .half.show{opacity:1}
 @media(max-height:760px){.rp small{display:none}.rNum{font-size:40px}.ringS{width:96px}.rTitle{font-size:30px}.rPhase{margin-top:4px}.rCtl{margin-top:6px}.rCtl .ib{width:46px;height:46px}.play{width:64px!important;height:64px!important}}
 
+/* écran de séance compact: chrono rond en haut à gauche, animations plus grandes */
+.rTop{display:flex;align-items:center;gap:10px;padding:0 2px}
+.rTop .ringS{width:72px;flex:none}
+.rTop .rNum{font-size:30px}
+.rHead{flex:1;min-width:0;text-align:center}
+.rHead .rPhase{margin-top:0;font-size:13px}
+.rHead .rTitle{font-size:clamp(22px,6.6vw,34px);line-height:1.05;margin-top:2px}
+.rSide{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:72px}
+.rSide .ib{width:40px;height:40px}
+.rSide .rLeft{min-width:0;text-align:center;font-size:14px}
+.rTop .seg{display:none}
+.rBot{margin-top:6px}
+.rBot:not(:has(.rp)){display:none}
+@media(max-height:760px){.rTop .ringS{width:64px}.rTop .rNum{font-size:26px}.rHead .rTitle{font-size:24px}}
+
 /* fin */
 #done{position:fixed;inset:0;z-index:25;background:var(--hot);color:#fff;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 0 40px}
 #done.on{display:block}
@@ -546,22 +561,26 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 <div id="run" role="dialog" aria-label="Séance en cours">
   <div class="wrap">
     <div class="rTop">
-      <button class="ib" id="rClose" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="ringS">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+        <div class="rNum" id="rNum">0</div>
+      </div>
+      <div class="rHead">
+        <div class="rPhase" id="rPhase"></div>
+        <div class="rTitle" id="rTitle"></div>
+      </div>
+      <div class="rSide">
+        <button class="ib" id="rClose" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="rLeft" id="rLeft"></div>
+      </div>
       <div class="seg" id="rSeg"></div>
-      <div class="rLeft" id="rLeft"></div>
     </div>
-    <div class="rPhase" id="rPhase"></div>
-    <div class="rTitle" id="rTitle"></div>
     <div class="rMid">
       <div class="rFigs" id="rFigs"></div>
       <div class="half" id="rHalf">Changez de côté</div>
     </div>
     <div class="rCue" id="rCue"></div>
     <div class="rBot">
-      <div class="ringS">
-        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
-        <div class="rNum" id="rNum">0</div>
-      </div>
       <div class="rPeople" id="rPeople"></div>
     </div>
     <div class="rNext" id="rNext"></div>
