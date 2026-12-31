@@ -898,6 +898,10 @@ const AN = {
   deadbug2:{alt:1, lie:1, fd:[.04,.1], p:[{N:[-.52,.1],P:[0,.1],E1:[-.52,.38],W1:[-.52,.65],K1:[.12,.54],A1:[.3,.97]},{N:[-.52,.1],P:[0,.1],E1:[-.8,.25],W1:[-1.07,.13],E2:[-.52,.38],W2:[-.52,.65],K1:[.12,.54],A1:[.3,.97],K2:[.44,.2],A2:[.88,.12]}]},
   // Marche sur place en 3 temps: un genou monte, les deux pieds au sol, l'autre genou monte; les bras balancent à l'opposé
   marche:{p:[
+    P({N:[.01,1.49],P:[.01,.96],K1:[.15,.55],A1:[.06,.14],K2:[.03,.51],A2:[0,.05],E1:[-.15,1.26],W1:[-.3,1.06],E2:[.16,1.25],W2:[.36,1.1]}),
+    P({K1:[.03,.5],A1:[0,.05],K2:[.03,.5],A2:[0,.05],E1:[.02,1.21],W1:[.04,.94],E2:[.02,1.21],W2:[.04,.94]}),
+    P({N:[.01,1.49],P:[.01,.96],K2:[.15,.55],A2:[.06,.14],K1:[.03,.51],A1:[0,.05],E2:[-.15,1.26],W2:[-.3,1.06],E1:[.16,1.25],W1:[.36,1.1]})]},
+  marche2:{p:[
     P({N:[.01,1.49],P:[.01,.96],K1:[.25,.78],A1:[.2,.36],K2:[.03,.51],A2:[0,.05],E1:[-.15,1.26],W1:[-.3,1.06],E2:[.16,1.25],W2:[.36,1.1]}),
     P({K1:[.03,.5],A1:[0,.05],K2:[.03,.5],A2:[0,.05],E1:[.02,1.21],W1:[.04,.94],E2:[.02,1.21],W2:[.04,.94]}),
     P({N:[.01,1.49],P:[.01,.96],K2:[.25,.78],A2:[.2,.36],K1:[.03,.51],A1:[0,.05],E2:[-.15,1.26],W2:[-.3,1.06],E1:[.16,1.25],W1:[.36,1.1]})]},
@@ -910,7 +914,7 @@ const AN = {
 const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes0","pompes","pompes2"], fente:["fente0","fente","fente2"], pont:["pont","pont","pont2"],
   planche:["planche0","planche","planche2"], dos:["dos0","dos","dos2"], rowing:["rowing0","rowing","rowing"], tirage:["tirage0","tirage","tirage"],
   presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step","step","step2"],
-  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"]};
+  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"]};
 const VT = {pont:[3,4,3.4], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[2.8,2.4,2.6], squat:[3.2,3,3.2]};
 function animFor(pi, id){
   const l = lvl(pi,id);
