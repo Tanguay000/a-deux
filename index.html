@@ -783,6 +783,9 @@ function buildSteps(k){
   st.push({k:"ready", d:5, n:"Prêts?", a:WL[0].a});
   WL.forEach((w,i) => st.push({k:"warm", d:WARM_D, n:w.n, a:w.a, c:w.c, side:w.side, i, of:WL.length}));
   const bl = blocks(k);
+  // 10 s pour se placer entre l'échauffement et le premier exercice
+  const fx = bl[0][0];
+  st.push({k:"set", d:10, n:EX[fx].n, a:EX[fx].a});
   bl.forEach((pr, bi) => {
     for (let r = 0; r < ROUNDS; r++) pr.forEach((id, j) => {
       st.push({k:"work", d:it.w, ex:id, n:EX[id].n, a:EX[id].a, b:bi, nb:bl.length, r});
@@ -1339,7 +1342,7 @@ $("pList").onclick = e => {
 $("pGo").onclick = () => startRun();
 
 /* ---------- séance ---------- */
-const PH = {ready:{bg:"#15131c", ink:"#fff"}, warm:{bg:"#ff9f1c", ink:"#1d1300"}, work:{bg:"#ff4d2e", ink:"#fff"}, rest:{bg:"#15131c", ink:"#fff"}, pause:{bg:"#2f6fed", ink:"#fff"}, cool:{bg:"#7c3aed", ink:"#fff"}};
+const PH = {ready:{bg:"#15131c", ink:"#fff"}, warm:{bg:"#ff9f1c", ink:"#1d1300"}, work:{bg:"#ff4d2e", ink:"#fff"}, rest:{bg:"#15131c", ink:"#fff"}, set:{bg:"#15131c", ink:"#fff"}, pause:{bg:"#2f6fed", ink:"#fff"}, cool:{bg:"#7c3aed", ink:"#fff"}};
 let R = null, rafT = null, intT = null, cueAnim = null;
 function startRun(){
   if (!S.who[0] && !S.who[1]) S.who = [1,1];
@@ -1360,25 +1363,27 @@ function enter(i, quiet){
   const ph = PH[s.k]; const run = $("run");
   run.style.background = ph.bg; run.style.color = ph.ink;
   $("rPlay").style.color = ph.bg === "#15131c" ? "#15131c" : ph.bg;
-  $("rArc").setAttribute("stroke", s.k === "rest" || s.k === "ready" ? "#ff4d2e" : ph.ink);
+  $("rArc").setAttribute("stroke", s.k === "rest" || s.k === "ready" || s.k === "set" ? "#ff4d2e" : ph.ink);
   $("rHalf").classList.remove("show");
   const next = R.steps.slice(i+1).find(x => x.k === "work" || x.k === "warm" || x.k === "cool");
   let phase = "", title = s.n, figA = s.a, figT = 2.6, cue = s.c || "", people = "", nextTxt = "";
   if (s.k === "ready"){ phase = "On se prépare"; title = "Prêts?"; cue = "Une chaise chacun, le comptoir à portée de main."; figT = 6; }
   if (s.k === "warm"){ phase = `Échauffement · ${s.i+1} de ${s.of}`; figT = 2; }
+  if (s.k === "set"){ phase = "Placez-vous"; cue = "On commence dans 10 secondes."; }
   if (s.k === "cool"){ phase = `Retour au calme · ${s.i+1} de ${s.of}`; figT = 5; }
   if (s.k === "work"){
     const e = EX[s.ex]; phase = `Bloc ${s.b+1} de ${s.nb} · Tour ${s.r+1} de ${ROUNDS}`; figT = e.t;
     cue = e.c[(s.r) % e.c.length];
     people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div><div>${esc(verName(p, s.ex))}</div><small>${esc(verDesc(p, s.ex))}</small></div></div>`).join("");
   }
-  if (s.k === "rest" || s.k === "pause"){
+  if (s.k === "rest" || s.k === "pause" || s.k === "set"){
     const nx = R.steps.slice(i+1).find(x => x.k === "work");
+    if (s.k !== "set"){
     phase = s.k === "pause" ? `Bloc ${s.b+1} terminé!` : "Repos";
     title = s.k === "pause" ? "Pause eau" : "Repos";
-    cue = R.enc[R.ei++ % R.enc.length];
+    cue = R.enc[R.ei++ % R.enc.length]; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
-      people = `<div class="rp" style="justify-content:center">Ensuite : ${esc(EX[nx.ex].n)}</div>` + [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
+      people = (s.k === "set" ? "" : `<div class="rp" style="justify-content:center">Ensuite : ${esc(EX[nx.ex].n)}</div>`) + [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
   if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n;
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
@@ -1387,7 +1392,7 @@ function enter(i, quiet){
   // la consigne en cours bat doucement pendant tout l'exercice, pour qu'on la regarde
   try{ if (cueAnim) cueAnim.cancel(); cueAnim = cue ? $("rCue").animate([{transform:"scale(1)", opacity:1},{transform:"scale(1.05)", opacity:.72},{transform:"scale(1)", opacity:1}], {duration:1600, iterations:Infinity, easing:"ease-in-out"}) : null; }catch(e){ cueAnim = null; }
   $("rPeople").innerHTML = people;
-  const exId = s.k === "work" ? s.ex : (s.k === "rest" || s.k === "pause") ? (R.steps.slice(i+1).find(x => x.k === "work") || {}).ex : null;
+  const exId = s.k === "work" ? s.ex : (s.k === "rest" || s.k === "pause" || s.k === "set") ? (R.steps.slice(i+1).find(x => x.k === "work") || {}).ex : null;
   const gs = exId ? groups(exId) : [{a:figA, t:figT, p:[]}];
   $("rFigs").innerHTML = gs.map(g => `<div class="rf"><svg></svg>${g.p.length && gs.length > 1 ? `<span class="flab">${tagHtml(g, exId)}</span>` : ""}</div>`).join("");
   $("rFigs").querySelectorAll("svg").forEach((svg, j) => fig(svg, gs[j].a, gs[j].t, {}));
@@ -1399,6 +1404,7 @@ function enter(i, quiet){
   else if (s.k === "warm"){ beep(740,.2,.2); say(s.i === 0 ? "Échauffement. " + s.n : s.n); }
   else if (s.k === "cool"){ beep(587,.25,.2); say(s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n); }
   else if (s.k === "ready") say("Prêts? On commence dans 5 secondes.");
+  else if (s.k === "set"){ sfx("end"); say("Échauffement terminé. Placez-vous pour " + s.n + "."); }
 }
 function sideNeeded(s){
   if (s.side) return true;
