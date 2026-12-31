@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zu";
+const APPV = "2026-12-31-zv";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2216,7 +2216,7 @@ $("rMoreBtn").onclick = () => {
 const YT = {squat:"eFEVKmp3M4g", pompes:"Ws9__60c-LA", fente:"cPCLYMxjqwA", pont:"LORVjN2bg5o", planche:"v25dawSzRTM", dos:"eKB5rv5c7FQ",
   rowing:"yHqqGd0tXcw", tirage:"yzCxAbfKImQ", presse:"eNMl9UoO7YA", charniere:"hu3jRvTc_po", mollets:"a-x_NR-ibos", step:"8q9LVgN2RD4",
   birddog:"YO9bbyrgJkI", deadbug:"DqLL45uk2Tk", genoux:"0X0Q8wKLEfo", boxe:"LMhVqtK3p_Y", equilibre:"1yvkKo6si7M",
-  chaise:"mDdLC-yKudY", fentelat:"xHmHwpe68fc", sumo:"sQ-lwJtpwUc", talons:"s-iQOKtNW3A", gainage:"BFOyHDlY2UE", epaules:"eyeuugrpLYA",
+  chaise:"mDdLC-yKudY", fentelat:"8ANwlFziwtk", sumo:"sQ-lwJtpwUc", talons:"s-iQOKtNW3A", gainage:"BFOyHDlY2UE", epaules:"eyeuugrpLYA",
   genoucoude:"aQFLVDY0DMU", curl:"eeJ_CYqSoT4", grimpeur:"7W4JEfEKuC4", coquille:"TT__6i6hS5w", abduc:"TdfRsUbODlM", ruade:"YoOlLusFMYU",
   dips:"4ua3MzaU0QU", chat:"2of247Kt0tU", rotation:"cpFYiCtrauc", aiguille:"gyew25Vaqj8", hanches:"jUft857xWzw",
   assis:"cUz_TSy7_fw", charn1:"s32cCgmRV3I", pontJ:"qB_bC7-CQjI"};
