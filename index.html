@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zs";
+const APPV = "2026-12-31-zt";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -817,7 +817,7 @@ const COOL = [
   {a:"mollet", n:"Étirement des mollets", c:"Mains sur le comptoir, jambe arrière tendue. Change à mi-temps.", side:1},
   {a:"quad", n:"Étirement des cuisses", c:"Tiens le comptoir et attrape ton pied derrière. Change à mi-temps.", side:1},
   {a:"ischio", n:"Arrière des cuisses", c:"Penche-toi, dos droit, les mains sur un bloc ou sur les cuisses.", cb:"Penche-toi, dos droit, les mains sur les cuisses."},
-  {a:"souffle", n:"Respiration profonde", c:"Assis, les mains sur les genoux. Inspire 4 secondes par le nez, la poitrine se gonfle, puis expire 6 secondes."}
+  {a:"souffle", n:"Respiration profonde", c:"Debout, les bras détendus. Inspire 4 secondes, la poitrine se gonfle, puis expire 6 secondes."}
 ];
 
 const SES = {
@@ -1105,10 +1105,9 @@ const AN = {
   quad:{prop:[["counter",.6]], p:[P({K1:[.03,.5],A1:[-.3,.82],E1:[-.16,1.18],W1:[-.3,.88],K2:[.02,.5],A2:[0,.05],E2:[.24,1.22],W2:[.5,.96]}), P({N:[.01,1.49],K1:[.0,.5],A1:[-.32,.84],E1:[-.17,1.18],W1:[-.31,.9],K2:[.02,.5],A2:[0,.05],E2:[.24,1.22],W2:[.5,.96]})]},
   ischio:{prop:[["blocks",.62]], p:[{N:[.4,.92],P:[-.12,1.0],E1:[.6,.72],W1:[.68,.4],K1:[0,.52],A1:[0,.05]},{N:[.38,.8],P:[-.14,.98],E1:[.6,.66],W1:[.68,.4],K1:[0,.52],A1:[0,.05]}]},
   souffle:(() => {
-    // assis en tailleur, vu de face, les mains sur les genoux (doigts en position de méditation), les coudes sur les côtés
-    const sit = b => F({N:[0, 1.28 + .05*b], P:[0,.46], E1:[-.43 - .03*b, .72], W1:[-.6,.33], E2:[.43 + .03*b, .72], W2:[.6,.33],
-      K1:[-.64,.2], A1:[.2,.09], K2:[.64,.2], A2:[-.2,.09], BR:[b,0]});
-    return {front:1, face:1, breath:1, loop:1, loopMul:2, p:[sit(0), sit(.55), sit(1), sit(.7), sit(.35), sit(0)]};
+    // debout, vu de face, les bras calmes le long du corps; la poitrine gonfle à l'inspiration (4 s) et redescend à l'expiration (6 s)
+    const st = (b, d) => F({N:[0, 1.48 + .03*b], E1:[-.25 - .02*b, 1.2], W1:[-.25,.94], E2:[.25 + .02*b, 1.2], W2:[.25,.94], BR:[b,0], D:d});
+    return {front:1, face:1, breath:1, loop:1, loopMul:2, p:[st(0,1), st(.55,1), st(1,-1), st(.7,-1), st(.35,-1), st(0,1)]};
   })(),
   /* versions Facile (0) et Défi (2) */
   // assis-debout: s'assoit au fond (3/4 de l'assise), se redresse assis une seconde, puis se relève
@@ -1393,7 +1392,7 @@ function mkFig(svg, a, opt = {}){
     // respiration: la poitrine qui gonfle, et un petit souffle (trois points) qui entre par le nez puis ressort
     // tronc pâle et bras par-dessus, pour voir les bras qui passent devant le corps (marche avec rotation)
     if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
-    if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2].map(() => ad("circle", {r:.018, fill:"currentColor", stroke:"none"})); L.mud = [0,1].map(() => ad("circle", {r:.04, "stroke-width":.03})); }
+    if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2,3,4,5].map(() => ad("path", {"stroke-width":.022})); }
     return L;
   };
   // fantôme: la position de départ, pâle, derrière la position d'arrivée (dessin fixe)
@@ -1423,6 +1422,7 @@ function pose(A, k){
   if (A.spine) o.M = lerp(a.M || lerp(a.N,a.P,.5), b.M || lerp(b.N,b.P,.5), k);
   const fa = a.fd || A.fd || [.12,0], fb = b.fd || A.fd || [.12,0];
   o.fd = lerp(fa, fb, k);
+  if (a.D !== undefined) o.D = a.D;
   if (a.SL && b.SL) for (const key of ["SL","SR","HL","HR"]) o[key] = lerp(a[key], b[key], k);
   if (a.BR || b.BR) o.BR = lerp(a.BR || [0,0], b.BR || [0,0], k);
   return o;
@@ -1490,8 +1490,16 @@ function drawFig(f, k, LL, side){
     L.chest.setAttribute("cx", o.N[0]); L.chest.setAttribute("cy", o.N[1] - .2); L.chest.setAttribute("rx", .2 + .07*b); L.chest.setAttribute("ry", .15 + .05*b);
     // t = 1 - b: les points s'approchent du nez quand on inspire, s'en éloignent quand on expire
     const t = 1 - b, op = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * .85;
-    L.mud[0].setAttribute("cx", o.W1[0] - .02); L.mud[0].setAttribute("cy", o.W1[1] - .04); L.mud[1].setAttribute("cx", o.W2[0] + .02); L.mud[1].setAttribute("cy", o.W2[1] - .04);
-    L.air.forEach((c, j) => { c.setAttribute("cx", H[0] + .15 + t*.25 + j*.09); c.setAttribute("cy", H[1] - .05 + j*.025); c.setAttribute("r", .016 + t*.016 + j*.004); c.setAttribute("opacity", op); });
+    // petites flèches de chaque côté de la bouche: elles rentrent vers la bouche à l'inspiration, ressortent à l'expiration
+    const M = [H[0], H[1] - .05], inn = (o.D || 1) > 0, op2 = Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * .9;
+    L.air.forEach((c, j) => {
+      const side = j < 3 ? 1 : -1, a = ((j % 3) - 1) * .45, ux = side*Math.cos(a), uy = Math.sin(a), d = .13 + t*.24, len = .08;
+      const p0 = [M[0] + ux*d, M[1] + uy*d], p1 = [M[0] + ux*(d+len), M[1] + uy*(d+len)];
+      const tip = inn ? p0 : p1, bx = inn ? ux : -ux, by = inn ? uy : -uy, h = .035;
+      const w1 = [tip[0] + bx*h - by*h*.8, tip[1] + by*h + bx*h*.8], w2 = [tip[0] + bx*h + by*h*.8, tip[1] + by*h - bx*h*.8];
+      c.setAttribute("d", `M${p0[0]} ${p0[1]}L${p1[0]} ${p1[1]}M${w1[0]} ${w1[1]}L${tip[0]} ${tip[1]}L${w2[0]} ${w2[1]}`);
+      c.setAttribute("opacity", op2);
+    });
   }
   if (L.db1){
     const h = W => `M${W[0]-.1} ${W[1]}H${W[0]+.1}M${W[0]-.1} ${W[1]-.05}V${W[1]+.05}M${W[0]+.1} ${W[1]-.05}V${W[1]+.05}`;
