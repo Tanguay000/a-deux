@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zzg";
+const APPV = "2026-12-31-zzh";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1302,6 +1302,32 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   }
   AN.ischio = {butt:1, ham:1, hands:1, p};
 })();
+// Charnière sur une jambe: calculée par angles pour garder la longueur des jambes. La jambe d'appui garde le genou souple;
+// la jambe arrière monte presque tendue (petite courbe au genou) et le pied revient toucher le sol en haut de chaque répétition.
+(() => {
+  const D = Math.PI/180, at = (o, len, a) => [o[0] + len*Math.sin(a), o[1] + len*Math.cos(a)];
+  const ik = (S, W, side) => { const dx = W[0] - S[0], dy = W[1] - S[1], d = Math.min(.58, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, .29*.29 - (d/2)*(d/2)));
+    const m = Math.hypot(dx, dy) || 1; return [S[0] + dx/2 + side*(-dy/m)*h, S[1] + dy/2 + side*(dx/m)*h]; };
+  const mk = (hmax, arms, prop) => {
+    const p = [];
+    for (let i = 0; i <= 8; i++){
+      const t = i/8, h = hmax*t*D, P = [-.02 - .1*t, .95 - .03*t];
+      const N = at(P, .53, h + 3*D);
+      const a = (4 + .95*hmax*t)*D, bend = (14 - 6*t)*D;          // hanche de la jambe arrière, petite flexion du genou
+      const K2 = at(P, .45, Math.PI + a), A2r = at(K2, .45, Math.PI + a + bend), A2 = [A2r[0], Math.max(.05, A2r[1])];
+      const K1 = [.09 + .03*t, .5], A1 = [.02, .05];
+      const o = {N, P, K1, A1, K2, A2};
+      if (arms === 0){ const W = [.4, .96]; Object.assign(o, {W1:W, E1:ik(N, W, -1), E2:[N[0] + .02, N[1] - .28], W2:[N[0] + .06, N[1] - .54]}); }
+      else if (arms === 1){ const E = [N[0] - .03, N[1] - .28], W = [N[0] + .02, N[1] - .55]; Object.assign(o, {E1:E, W1:W, E2:E, W2:W}); }
+      else { const g = (90 - (90 - hmax)*t)*D, E = at(N, .29, g - 4*D), W = at(E, .28, g + 4*D); Object.assign(o, {E1:E, W1:W, E2:E, W2:W}); }
+      p.push(o);
+    }
+    const A = {mirror:4, labs:["Jambe gauche","Jambe droite"], p};
+    if (prop) A.prop = prop;
+    return A;
+  };
+  AN.charn10 = mk(55, 0, [["chair", .56]]); AN.charn1 = mk(75, 1); AN.charn12 = mk(80, 2);
+})();
 // Genou-coude debout: vue de face, un peu d'en haut, mains derrière la tête. Le genou monte, le coude opposé descend vers lui avec une rotation du tronc,
 // puis retour au centre (les deux pieds au sol) avant l'autre côté. Mouvement continu, jambes jamais croisées.
 (() => {
@@ -1554,6 +1580,12 @@ function drawFig(f, k, LL, side){
     Lx.leg2.setAttribute("opacity", fr ? 1 : .45); Lx.arm2.setAttribute("opacity", fr ? 1 : .45);
   }
   const o = side ? (f.A.p2 ? pose(Object.assign({}, f.A, {p:f.A.p2}), k) : swapSides(pose(f.A, k))) : pose(f.A, k), L = LL || f.L;
+  // petite courbe au genou et au coude quand un membre est droit comme un bâton (bonhomme allumette « un peu évolué »)
+  if (!f.A.lie && !fr && !f.A.noSoft){
+    const soft = (H, Kk, A, m, sg) => { const K = o[Kk]; if (!K || !H || !o[A]) return; const dx = o[A][0] - H[0], dy = o[A][1] - H[1], l = Math.hypot(dx, dy); if (l < .2) return;
+      const px = -dy/l*sg, py = dx/l*sg, d = (K[0] - H[0])*px + (K[1] - H[1])*py; if (d < m) o[Kk] = [K[0] + px*(m - d), K[1] + py*(m - d)]; };
+    if (!f.A.stiffLegs){ soft(o.P, "K1", "A1", .02, 1); soft(o.P, "K2", "A2", .02, 1); } soft(o.N, "E1", "W1", .016, -1); soft(o.N, "E2", "W2", .016, -1);
+  }
   const B = o.M || o.P, dx = o.N[0]-B[0], dy = o.N[1]-B[1], m = Math.hypot(dx,dy) || 1;
   const H = [o.N[0] + dx/m*.21, o.N[1] + dy/m*.21];
   if (f.lie) H[1] = Math.max(H[1], .12);
@@ -1650,6 +1682,10 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
 
 // tronc pâle avec bras par-dessus, là où les mains passent devant le corps (sumo, fente latérale) et pour mieux voir la flexion du tronc
 ["sumo0","sumo","sumo2","fentelat0","fentelat","fentelat2","flexlat"].forEach(k => { if (AN[k]) AN[k].sheer = 1; });
+// jambe arrière tendue voulue (étirement des mollets)
+if (AN.mollet) AN.mollet.noSoft = 1;
+// corps en planche: les jambes restent droites, seuls les coudes gardent leur petite courbe
+["pompes","pompes0","pompes2","epaules0","dips2","grimpeur0"].forEach(k => { if (AN[k]) AN[k].stiffLegs = 1; });
 /* ---------- son et voix ---------- */
 let AC = null;
 function audio(){
