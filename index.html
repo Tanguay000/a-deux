@@ -1392,7 +1392,8 @@ function enter(i, quiet){
     title = s.k === "pause" ? "Pause eau" : "Repos";
     cue = R.enc[R.ei++ % R.enc.length]; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
-      people = (s.k === "set" ? "" : `<div class="rp" style="justify-content:center">Ensuite : ${esc(EX[nx.ex].n)}</div>`) + [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
+      if (s.k !== "set"){ phase = s.k === "pause" ? `Bloc ${s.b+1} terminé! · Pause eau` : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
+      people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
   if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n;
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
