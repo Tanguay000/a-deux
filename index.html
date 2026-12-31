@@ -45,6 +45,7 @@ h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.05;letter-spacing:.005em}
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;border:2px solid #fff;flex:none}
 .pair .av+.av{margin-left:-10px}
 .av.off{opacity:.35}
+.lvd+.lvd{margin-top:6px}
 .whoAv{background:none;border:0;padding:4px;margin:-4px;cursor:pointer;color:inherit;font:inherit}
 .pair .whoAv+.whoAv{margin-left:2px}
 .av.off{filter:grayscale(1)}
@@ -642,7 +643,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-z7";
+const APPV = "2026-12-31-z8";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1586,7 +1587,7 @@ function othersHtml(skip){
       pvLv(id).forEach(lv => { const t = (VT[id] && VT[id][lv]) || e.t;
         h += `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em></div></div>`; });
       h += `</div>`;
-      h += `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div>`;
+      h += `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<div class="lvd"><b>${LVN[lv]} : ${esc(e.v[lv])}</b><br>${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}</div>`).join("")}</div>`;
       h += `<div class="mut small" style="margin-top:6px">${esc(e.c[0])}. ${YT[id] ? `<a href="https://www.youtube.com/shorts/${YT[id]}" data-yt="${YT[id]}" data-ytn="${esc(e.n)}" target="_blank" rel="noopener" style="color:inherit">Voir une vidéo</a>` : ""}</div></div>`;
     });
     h += `</div>`;
@@ -1695,7 +1696,7 @@ function renderPrev(){
       const e = EX[id];
       h += `<div class="ex"><h4>${xn}. ${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4>${gearDay(id).length ? `<div>${gearChips(gearDay(id))}</div>` : ""}<div class="figs">` + pvLv(id).map(lv => { const v = VAR[id] || [e.a, e.a, e.a], t = (VT[id] && VT[id][lv]) || e.t, who = [0,1].filter(i => PV[i] && lvl(i,id) === lv);
         return `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em> ${who.map(i => av(i)).join("")}</div></div>`; }).join("") + `</div>`
-        + `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div><div><div class="vrow" style="margin-top:8px">`;
+        + `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<div class="lvd"><b>${LVN[lv]} : ${esc(e.v[lv])}</b><br>${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}</div>`).join("")}</div><div><div class="vrow" style="margin-top:8px">`;
       // les boutons pour changer de version ou d'haltère paraissent seulement quand on a allumé son nom en haut
       [0,1].forEach(i => { if (!PV[i]) return; const l = lvl(i,id);
         h += `<button class="vch" data-lv="${i}" data-id="${id}" aria-label="Changer la version de ${esc(S.p[i].n)}">${av(i)}<em class="lv${l}">${LVN[l]}</em>${esc(baseName(i,id))}</button>`;
