@@ -444,7 +444,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="tabs" id="hTabs" role="tablist" aria-label="Choisir la séance"></div>
       <div class="heroMain">
         <div class="kick" id="hKick">Séance du jour</div>
-        <h1 id="hTitle">Jambes et poussée</h1>
+        <h1 id="hTitle">Corps complet</h1>
         <div class="heroRow">
           <div class="quad" id="hQuad" role="img" aria-label="Les exercices de la séance"></div>
         </div>
@@ -612,7 +612,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-b";
+const APPV = "2026-12-31-d";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -787,8 +787,8 @@ const COOL = [
 
 const SES = {
   A: {n:"Corps complet", b:[["squat","pont"],["fente","deadbug"],["charniere","mollets"]], x:["genoux","birddog"], y:["step","planche"]},
-  B: {n:"Haut du corps et tronc", b:[["pompes","rowing"],["presse","dos"],["planche","birddog"]], x:["tirage","boxe"], y:["charniere","pont"]},
-  C: {n:"Cardio et équilibre", b:[["genoux","equilibre"],["boxe","step"],["birddog","deadbug"]], x:["pont","planche"], y:["squat","mollets"]}
+  B: {n:"Corps complet", b:[["pompes","rowing"],["presse","dos"],["planche","birddog"]], x:["tirage","boxe"], y:["charniere","pont"]},
+  C: {n:"Corps complet", b:[["genoux","equilibre"],["boxe","step"],["birddog","deadbug"]], x:["pont","planche"], y:["squat","mollets"]}
 };
 const ORDER = ["A","B","C"];
 const INT = [{w:30,r:30},{w:35,r:25},{w:40,r:20},{w:45,r:15}];
@@ -925,7 +925,7 @@ function plan(k){
   // Chaque séance a son thème: la plupart des exercices viennent de ses familles, toujours un peu de tronc
   const is = f => x => f === "c" ? CARDIO[x] : FAM[x] === f;
   MIX.slice(0, n).forEach(f => { const id = pool.find(is(f)) || back.find(x => is(f)(x) && !pick.includes(x)); if (id) take(id); });
-  const inFocus = id => FOCUS[k].some(f => f === "cardio" ? CARDIO[id] : FAM[id] === f);
+  const inFocus = id => true;
   while (pick.length < n){
     const id = pool.find(inFocus) || pool[0] || back.find(x => !pick.includes(x));
     if (!id) break; take(id);
@@ -1432,6 +1432,44 @@ function onTabs(e){
 $("hTabs").onclick = onTabs; $("pTabs").onclick = onTabs;
 $("hGo").onclick = () => startRun();
 $("hSee").onclick = () => go("prev");
+/* ---------- tous les exercices ---------- */
+const FAMN = [["j","Jambes"],["d","Dos et fessiers"],["t","Tronc"],["h","Haut du corps"],["m","Mobilité et équilibre"]];
+let allObs = null;
+function othersHtml(skip){
+  const ids = Object.keys(EX).filter(id => !EX[id].off && !skip.includes(id));
+  let h = `<div class="others"><h2 style="margin:26px 0 4px">Les autres exercices · ${ids.length}</h2><div class="mut small">Ils reviennent dans les prochaines séances, en rotation.</div>`;
+  FAMN.forEach(([f, fn]) => {
+    const l = ids.filter(id => FAM[id] === f); if (!l.length) return;
+    h += `<div class="blk"><h3>${fn} · ${l.length}</h3>`;
+    l.forEach(id => {
+      const e = EX[id], v = VAR[id] || [e.a, e.a, e.a];
+      h += `<div class="ex"><h4>${esc(e.n)}${CARDIO[id] ? ` <span class="mut small">(cardio)</span>` : ""}${e.need ? ` <span class="mut small">(avec ${esc((EQ.find(q => q[0] === e.need) || [,""])[1].toLowerCase())})</span>` : ""}</h4><div class="figs">`;
+      [0,1,2].forEach(lv => { const t = (VT[id] && VT[id][lv]) || e.t;
+        h += `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em></div></div>`; });
+      h += `</div>`;
+      h += `<div class="mut small" style="margin-top:6px">${[0,1,2].map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])}`).join("<br>")}</div>`;
+      h += `<div class="mut small" style="margin-top:6px">${esc(e.c[0])}. ${YT[id] ? `<a href="https://www.youtube.com/shorts/${YT[id]}" data-yt="${YT[id]}" data-ytn="${esc(e.n)}" target="_blank" rel="noopener" style="color:inherit">Voir une vidéo</a>` : ""}</div></div>`;
+    });
+    h += `</div>`;
+  });
+  [["Échauffement", WARM], ["Retour au calme", COOL]].forEach(([tn, L]) => {
+    h += `<div class="blk"><h3>${tn} · ${L.length}</h3>`;
+    L.forEach(w => { h += `<div class="ex"><h4>${esc(w.n)}</h4><div class="figs"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${w.a}" data-t="3" aria-hidden="true"></svg></button></div><div class="mut small" style="margin-top:6px">${esc(w.c)}</div></div>`; });
+    h += `</div>`;
+  });
+  return h + `</div>`;
+}
+// Les dessins de la liste complète ne bougent que lorsqu'ils sont à l'écran, pour garder le téléphone fluide
+function lazyFigs(root){
+  if (allObs) allObs.disconnect();
+  const made = new Map();
+  root.querySelectorAll("svg.fig").forEach(svg => { for (const f of figs) if (f.svg === svg){ made.set(svg, f); setStill(f, true); } });
+    if ("IntersectionObserver" in window){
+    allObs = new IntersectionObserver(es => es.forEach(en => { const f = made.get(en.target); if (f && en.target.closest(".fcell.on")) setStill(f, !en.isIntersecting); }), {rootMargin:"100px"});
+    made.forEach((f, svg) => allObs.observe(svg));
+  } else made.forEach(f => setStill(f, false));
+}
+
 // Noter une marche: durée et qui
 // Noter une marche (20 min et plus): un seul toucher, pour les deux, avec « Annuler » quelques secondes
 let toastT = null, undoFn = null;
@@ -1501,7 +1539,7 @@ $("hQuad").addEventListener("pointercancel", () => { quadY = null; });
 function renderPrev(){
   fixWeights(nextKey());
   const k = nextKey(), s = SES[k], bl = blocks(k), it = INT[intensity()];
-  $("pKick").textContent = "Séance " + k;
+  $("pKick").textContent = "Séance du jour";
   $("pTabs").innerHTML = tabsHtml(); $("pDur").innerHTML = durHtml();
   $("pTitle").textContent = s.n;
   $("pMeta").textContent = `${Math.round(planned(k)/60)} min · ${it.w} s d'effort, ${it.r} s de repos · ${bl.flat().length} exercices différents, ${ROUNDS} séries chacun`;
@@ -1509,7 +1547,7 @@ function renderPrev(){
   const dm = doneMap();
   let h = `<div class="blk"><h3>Échauffement · ${fmtMin(warmList().length*WARM_D)}</h3><div class="mut small">${warmList().map(w => esc(w.n)).join(" · ")}</div></div>`;
   let xn = 0;
-  h += `<div class="blk"><h3>Exercices · ${bl.flat().length}</h3>`;
+  h += `<div class="blk"><h3>Exercices du jour · ${bl.flat().length}</h3>`;
   bl.forEach((pr, bi) => {
     pr.forEach(id => { xn++;
       const e = EX[id];
@@ -1525,8 +1563,10 @@ function renderPrev(){
   h += `</div>`;
   h += `<div class="blk"><h3>Retour au calme · ${fmtMin(coolList().length*COOL_D)}</h3><div class="mut small">${coolList().map(w => esc(w.n)).join(" · ")}</div></div>`;
   h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Touchez une version pour la changer (Facile, Normal, Défi), et le dessin change avec. Touchez la charge pour choisir votre haltère. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
+  h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
+  lazyFigs($("pList").querySelector(".others"));
 }
 $("pWho").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const i = +b.dataset.who; S.who[i] = S.who[i] ? 0 : 1; if (!S.who[0] && !S.who[1]) S.who[1-i] = 1; save(); renderPrev(); };
 $("pList").onclick = e => {
@@ -1798,7 +1838,7 @@ function renderJour(){
     const d = fmtDate(x.t);
     if (x.w) return `<div class="hi"><span class="tag walk">M</span><div class="sp"><b>Marche</b><div class="small mut">${esc(d)}</div></div><span class="pair">${x.w.who[0] ? av(0) : ""}${x.w.who[1] ? av(1) : ""}</span><button class="del" data-dw="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
     const s = x.s, rt = s.r ? s.r.map((v,i) => v == null || !s.who[i] ? "" : `${esc(S.p[i].n)} : ${["facile","correct","difficile"][v]}`).filter(Boolean).join(" · ") : "";
-    return `<div class="hi"><span class="tag">${s.k}</span><div class="sp"><b>${esc(SES[s.k] ? SES[s.k].n : "")}</b><div class="small mut">${esc(d)} · ${Math.round(s.d/60)} min · niveau ${(s.int||0)+1}${rt ? " · " + rt : ""}</div></div><span class="pair">${s.who[0] ? av(0) : ""}${s.who[1] ? av(1) : ""}</span><button class="del" data-ds="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+    return `<div class="hi"><span class="tag">✓</span><div class="sp"><b>${esc(SES[s.k] ? SES[s.k].n : "")}</b><div class="small mut">${esc(d)} · ${Math.round(s.d/60)} min · niveau ${(s.int||0)+1}${rt ? " · " + rt : ""}</div></div><span class="pair">${s.who[0] ? av(0) : ""}${s.who[1] ? av(1) : ""}</span><button class="del" data-ds="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join("");
 }
 $("jHist").onclick = async e => {
