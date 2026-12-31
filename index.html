@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zj";
+const APPV = "2026-12-31-zl";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1692,7 +1692,7 @@ const FAMN = [["j","Jambes"],["d","Dos et fessiers"],["t","Tronc"],["h","Haut du
 let allObs = null;
 function othersHtml(skip){
   const ids = Object.keys(EX).filter(id => !EX[id].off && !skip.includes(id));
-  let h = `<div class="others"><div class="blk"><h3>Tous les exercices · ${ids.length}</h3><div class="mut small">Les autres exercices de l'appli. Ils reviennent dans les prochaines séances, en rotation.</div></div>`;
+  let h = `<div class="others"><div class="blk"><h3>Autres exercices · ${ids.length}</h3></div>`;
   FAMN.forEach(([f, fn]) => {
     const l = ids.filter(id => FAM[id] === f); if (!l.length) return;
     h += `<div class="blk">`;
@@ -1803,9 +1803,9 @@ function renderPrev(){
   $("pMeta").textContent = `${Math.round(planned(k)/60)} min · ${it.w} s d'effort, ${it.r} s de repos · ${bl.flat().length} exercices différents, ${ROUNDS} séries chacun`;
   $("pWho").innerHTML = [0,1].map(i => `<button class="whoBtn ${PV[i] ? "" : "off"}" data-who="${i}" aria-pressed="${PV[i] ? "true" : "false"}">${av(i)}${esc(S.p[i].n)}</button>`).join("");
   const dm = doneMap();
-  let h = `<div class="blk"><h3>Échauffement · ${fmtMin(warmList().length*WARM_D)}</h3><div class="mut small">${warmList().map(w => esc(w.n)).join(" · ")}</div></div>`;
+  // la liste commence direct par les exercices du jour, dans l'ordre de la séance (pas d'échauffement ni de texte d'aide)
   let xn = 0;
-  h += `<div class="blk"><h3>Exercices du jour · ${bl.flat().length}</h3>`;
+  let h = `<div class="blk"><h3>Exercices du jour · ${bl.flat().length}</h3>`;
   bl.forEach((pr, bi) => {
     pr.forEach(id => { xn++;
       const e = EX[id];
@@ -1821,8 +1821,6 @@ function renderPrev(){
     });
   });
   h += `</div>`;
-  h += `<div class="blk"><h3>Retour au calme · ${fmtMin(coolList().length*COOL_D)}</h3><div class="mut small">${coolList().map(w => esc(w.n)).join(" · ")}</div></div>`;
-  h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Les trois versions sont dessinées côte à côte. Touchez Boss ou Marie-Pierre en haut pour voir seulement votre version partout, et pour la changer ou choisir votre haltère sous chaque exercice. Retouchez pour revoir les trois. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
   h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
