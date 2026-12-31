@@ -140,6 +140,7 @@ details.more[open] summary{margin-bottom:4px}
 .vch{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;text-align:left}
 .vch .av{width:26px;height:26px;font-size:11px;border:0}
 .vch em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff}
+.newx{display:inline-block;vertical-align:3px;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:#ffb21e;color:#3a2600;padding:4px 8px;border-radius:99px;margin-left:6px}
 .lv0{background:#16a34a}.lv1{background:#2f6fed}.lv2{background:#7c3aed}
 .wch{min-height:36px;padding:0 10px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700}
 .sticky{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding:12px 16px;background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
@@ -672,10 +673,72 @@ const EX = {
     c:["Garde les mains près du visage","Les abdos serrés","Ne verrouille pas les coudes"], q:"cardio boxe débutant"},
   equilibre: {n:"Équilibre", a:"equilibre", t:4, iso:1, side:1, v:["Pieds en ligne, avec appui","Sur une jambe","Une jambe, sans appui, yeux qui bougent"],
     d:["Un pied devant l'autre, une main près du comptoir.","Sur une jambe, la main prête au comptoir. Change à mi-temps.","Sur une jambe sans appui, regarde à gauche et à droite."],
-    c:["Fixe un point devant toi","Serre les fesses","Respire lentement"], q:"exercice équilibre une jambe"}
+    c:["Fixe un point devant toi","Serre les fesses","Respire lentement"], q:"exercice équilibre une jambe"},
+  chaise: {n:"Chaise au mur", a:"chaise", t:4, iso:1, v:["Chaise au mur, haute","Chaise au mur","Chaise au mur, bras devant"],
+    d:["Dos au mur, glisse un peu vers le bas, les genoux à peine pliés. Tiens.","Dos au mur, descends jusqu'à ce que les cuisses soient presque à plat. Tiens.","Même position, les bras tendus devant toi. Tiens."],
+    c:["Le dos reste collé au mur","Genoux au-dessus des chevilles","Respire normalement"], q:"chaise au mur exercice"},
+  fentelat: {n:"Fente latérale", a:"fentelat", t:3.4, v:["Petite fente latérale","Fente latérale","Fente latérale profonde"],
+    d:["Pieds écartés, plie un peu un genou et pousse les fesses vers l'arrière. Change de côté.","Pieds bien écartés, plie un genou, l'autre jambe reste tendue. Change de côté.","Écart plus grand, descends plus bas, tiens une seconde. Change de côté."],
+    c:["Pousse les fesses vers l'arrière","Le genou plié suit les orteils","Les deux pieds restent à plat"], q:"fente latérale"},
+  sumo: {n:"Squat sumo", a:"sumo", t:3.2, v:["Squat sumo léger","Squat sumo","Squat sumo avec pause"],
+    d:["Pieds plus larges que les épaules, orteils vers l'extérieur. Descends un peu.","Même position, descends jusqu'à ce que les cuisses soient presque à plat.","Descends, tiens 2 secondes en bas, puis remonte."],
+    c:["Les genoux s'ouvrent vers les orteils","Le dos reste droit","Pousse dans les talons"], q:"squat sumo"},
+  talons: {n:"Talons-fesses", a:"talons", t:1.1, v:["Talons-fesses en marchant","Talons-fesses","Talons-fesses rapides"],
+    d:["Sur place, ramène un talon vers les fesses, puis l'autre, sans sauter.","Sur place, les talons montent vers les fesses en alternance.","Plus vite, sur la pointe des pieds."],
+    c:["Les genoux restent vers le sol","Bouge les bras","Reste léger"], q:"talons fesses exercice"},
+  gainage: {n:"Gainage latéral", a:"gainage", t:4, iso:1, v:["Gainage latéral sur les genoux","Gainage latéral","Gainage latéral, bras en l'air"],
+    d:["Sur le côté, coude sous l'épaule, genoux pliés au sol. Monte les hanches et tiens. Change à mi-temps.","Sur le côté, coude sous l'épaule, jambes tendues. Monte les hanches et tiens. Change à mi-temps.","Même chose, le bras du dessus tendu vers le plafond. Change à mi-temps."],
+    c:["Le coude sous l'épaule","Les hanches restent hautes","Le corps en ligne droite"], q:"gainage latéral"},
+  epaules: {n:"Toucher d'épaules", a:"epaules", t:2.2, v:["Toucher d'épaules au comptoir","Toucher d'épaules sur les genoux","Toucher d'épaules en planche"],
+    d:["Mains sur le bord du comptoir, corps droit. Une main touche l'épaule opposée, puis l'autre.","En planche sur les mains et les genoux, touche une épaule, puis l'autre.","En planche sur les mains et les orteils, pieds écartés, touche une épaule, puis l'autre."],
+    c:["Les hanches ne bougent pas","Rentre le nombril","Lent et contrôlé"], q:"toucher d'épaules planche"},
+  genoucoude: {n:"Genou-coude debout", a:"genoucoude", t:2, v:["Genou-coude, petit mouvement","Genou-coude debout","Genou-coude, genou haut"],
+    d:["Mains derrière la tête, monte un genou un peu vers le coude opposé. Alterne.","Mains derrière la tête, le genou monte et le coude opposé descend à sa rencontre. Alterne.","Monte le genou plus haut et va plus loin avec le coude. Alterne."],
+    c:["Le dos reste droit","Expire quand le genou monte","Serre les abdos"], q:"genou coude debout abdos"},
+  curl: {n:"Redressements partiels", a:"curl", t:2.8, v:["Redressement, mains sur les cuisses","Redressement, bras croisés","Redressement, mains derrière la tête"],
+    d:["Couché sur le dos, genoux pliés. Glisse les mains vers les genoux en décollant les épaules.","Bras croisés sur la poitrine, décolle les épaules du sol, puis redescends lentement.","Mains derrière la tête, coudes ouverts, monte et tiens une seconde."],
+    c:["Le bas du dos reste au sol","Regarde le plafond, pas tes genoux","Expire en montant"], q:"redressement partiel abdos"},
+  grimpeur: {n:"Grimpeur lent", a:"grimpeur", t:2.2, v:["Grimpeur au comptoir","Grimpeur lent","Grimpeur, genou haut"],
+    d:["Mains sur le comptoir, corps penché, monte un genou vers le comptoir, puis l'autre.","En planche sur les mains, ramène un genou vers la poitrine, lentement. Alterne.","Même chose, le genou va plus près de la poitrine."],
+    c:["Les épaules au-dessus des mains","Les fesses ne montent pas","Respire"], q:"grimpeur mountain climber lent"},
+  coquille: {n:"Coquillage", a:"coquille", t:2.8, v:["Petit coquillage","Coquillage","Coquillage + jambe levée"],
+    d:["Couché sur le côté, genoux pliés, pieds ensemble. Ouvre un peu le genou du dessus. Change à mi-temps.","Même position, ouvre le genou du dessus le plus loin possible sans bouger le bassin. Change à mi-temps.","Ouvre le genou, puis lève aussi le pied du dessus et tiens. Change à mi-temps."],
+    c:["Les pieds restent collés","Le bassin ne roule pas vers l'arrière","Serre la fesse"], q:"clamshell exercice"},
+  abduc: {n:"Jambe sur le côté", a:"abduc", t:2.8, v:["Jambe sur le côté, genou du bas plié","Jambe sur le côté","Jambe sur le côté avec pause"],
+    d:["Couché sur le côté, la jambe du bas pliée. Lève la jambe du dessus, puis redescends. Change à mi-temps.","Couché sur le côté, jambes tendues. Lève la jambe du dessus, puis redescends. Change à mi-temps.","Même chose, en tenant 2 secondes en haut. Change à mi-temps."],
+    c:["Les orteils pointent vers l'avant","Ne monte pas trop haut","Lent et contrôlé"], q:"abduction couché sur le côté"},
+  ruade: {n:"Ruade à quatre pattes", a:"ruade", t:2.8, v:["Petite ruade","Ruade à quatre pattes","Ruade avec pause"],
+    d:["À quatre pattes, genou plié, monte un peu la jambe vers l'arrière. Change à mi-temps.","Monte le pied vers le plafond, le genou plié à angle droit. Change à mi-temps.","Même chose, en tenant 2 secondes en haut. Change à mi-temps."],
+    c:["Le dos reste plat","Serre la fesse en haut","Le bassin ne tourne pas"], q:"donkey kick exercice"},
+  dips: {n:"Dips sur la chaise", a:"dips", t:2.8, v:["Petits dips sur la chaise","Dips sur la chaise","Dips, jambes tendues"],
+    d:["Dos à une chaise stable, mains sur le bord. Plie un peu les coudes, puis remonte.","Plie les coudes jusqu'à environ 90 degrés, puis remonte.","Les jambes plus loin devant, presque tendues. Même mouvement."],
+    c:["Les coudes vont vers l'arrière","Les épaules restent basses","Le dos près de la chaise"], q:"dips sur chaise"},
+  brasY: {n:"Bras en Y", a:"brasY", t:3, v:["Bras en Y, dos au mur","Bras en Y","Bras en Y, penché"],
+    d:["Dos au mur, monte les bras en forme de Y, pouces vers le haut, puis redescends.","Debout, monte les bras en Y au-dessus de la tête, pouces vers le haut.","Penché vers l'avant, dos droit, monte les bras devant toi en Y."],
+    c:["Serre les omoplates","Les épaules loin des oreilles","Lent et contrôlé"], q:"exercice bras en Y posture"},
+  chat: {n:"Chat-vache", a:"chat", t:4, v:["Chat-vache, petit mouvement","Chat-vache","Chat-vache lent"],
+    d:["À quatre pattes, arrondis un peu le dos, puis creuse-le doucement.","Arrondis le dos en rentrant le menton, puis creuse-le en regardant devant.","Même chose, très lentement, avec une grande respiration."],
+    c:["Inspire en creusant","Expire en arrondissant","Les bras restent tendus"], q:"chat vache exercice"},
+  rotation: {n:"Rotations du tronc", a:"rotation", t:2.6, v:["Rotations assis","Rotations du tronc","Rotations, grande amplitude"],
+    d:["Assis sur la chaise, mains sur les épaules, tourne doucement à gauche, puis à droite.","Debout, bras devant, tourne les épaules à gauche, puis à droite.","Même chose, en allant plus loin, les hanches face à l'avant."],
+    c:["Les hanches restent face à l'avant","Tourne avec le haut du dos","Respire"], q:"rotation du tronc debout"},
+  aiguille: {n:"Enfiler l'aiguille", a:"aiguille", t:4, v:["Enfiler l'aiguille, petit mouvement","Enfiler l'aiguille","Enfiler l'aiguille lent"],
+    d:["À quatre pattes, ouvre un bras vers le plafond, puis glisse-le un peu sous le corps. Change à mi-temps.","Ouvre le bras vers le plafond, puis glisse-le sous le corps, l'épaule vers le sol. Change à mi-temps.","Même chose, en tenant 2 secondes à chaque bout. Change à mi-temps."],
+    c:["Suis ta main des yeux","Les hanches restent au-dessus des genoux","Respire"], q:"thread the needle exercice"},
+  hanches: {n:"Cercles de hanches", a:"hanches", t:3.2, v:["Petits cercles de hanches","Cercles de hanches","Grands cercles de hanches"],
+    d:["Mains sur les hanches, fais de petits cercles avec le bassin. Change de sens à mi-temps.","Mains sur les hanches, genoux souples, fais des cercles avec le bassin. Change de sens à mi-temps.","De plus grands cercles, lentement. Change de sens à mi-temps."],
+    c:["Les épaules restent immobiles","Genoux souples","Respire"], q:"cercles de hanches"}
 };
+EX.hanches.hs = "Changez de sens";
 // Versions où l'on change de côté à mi-temps
-const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[1,2]};
+const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[1,2], gainage:[0,1,2], coquille:[0,1,2], abduc:[0,1,2], ruade:[0,1,2], aiguille:[0,1,2], hanches:[0,1,2]};
+// Familles: j jambes, t tronc (le centre du corps), d dos et hanches, h haut du corps, m mobilité et équilibre
+const FAM = {squat:"j", fente:"j", mollets:"j", step:"j", genoux:"j", chaise:"j", fentelat:"j", sumo:"j", talons:"j",
+  planche:"t", birddog:"t", deadbug:"t", gainage:"t", epaules:"t", genoucoude:"t", curl:"t", grimpeur:"t",
+  pont:"d", dos:"d", charniere:"d", coquille:"d", abduc:"d", ruade:"d",
+  pompes:"h", rowing:"h", tirage:"h", presse:"h", boxe:"h", dips:"h", brasY:"h",
+  equilibre:"m", chat:"m", rotation:"m", aiguille:"m", hanches:"m"};
+const CARDIO = {genoux:1, boxe:1, talons:1, grimpeur:1, step:1};
 
 const WARM = [
   {a:"marche", n:"Marche sur place", c:"Balance les bras, réveille le corps."},
@@ -683,8 +746,16 @@ const WARM = [
   {a:"rotation", n:"Rotations du tronc", c:"Tourne doucement les épaules de gauche à droite."},
   {a:"balance", n:"Balancements de jambe", c:"Tiens-toi au comptoir. Change de jambe à mi-temps.", side:1},
   {a:"squat", n:"Mini-squats", c:"Descends à peine, sans forcer."},
-  {a:"boxe", n:"Coups de poing doux", c:"Relâche les épaules."}
+  {a:"boxe", n:"Coups de poing doux", c:"Relâche les épaules."},
+  {a:"epaulesR", n:"Rotations d'épaules", c:"Mains sur les épaules, fais de grands cercles avec les coudes."},
+  {a:"hanches0", n:"Cercles de hanches", c:"Mains sur les hanches, petits cercles. Change de sens à mi-temps."},
+  {a:"flexlat", n:"Flexions sur le côté", c:"Glisse une main le long de la jambe, puis l'autre."},
+  {a:"chatD", n:"Chat-vache debout", c:"Mains sur les cuisses, arrondis le dos, puis creuse-le."},
+  {a:"talons0", n:"Talons-fesses doux", c:"Sur place, un talon vers les fesses, puis l'autre."},
+  {a:"marcheRot", n:"Marche avec rotation", c:"Marche sur place en tournant les épaules vers le genou qui monte."}
 ];
+// Pour bouger tout le corps dès le départ, l'échauffement commence par un de ceux-ci
+const WARM_FIRST = ["marche","talons0","marcheRot","boxe"];
 const COOL = [
   {a:"mollet", n:"Étirement des mollets", c:"Mains au mur, jambe arrière tendue. Change à mi-temps.", side:1},
   {a:"quad", n:"Étirement des cuisses", c:"Tiens le comptoir et attrape ton pied derrière. Change à mi-temps.", side:1},
@@ -704,7 +775,21 @@ const ROUNDS = 2, WARM_D = 30, COOL_D = 30, PAUSE_D = 30;
 // 25 min: 5 blocs, échauffement 3 min, retour au calme 2 min
 const durMin = () => S.set.len || (S.set.short ? 15 : 20);
 const LEN = () => ({15:{w:[0,1,4,3], c:[0,1,3]}, 20:{w:[0,1,2,4,3], c:[0,1,2,3]}, 25:{w:[0,1,2,4,5,3], c:[0,1,2,3]}})[durMin()];
-const warmList = () => LEN().w.map(i => WARM[i]);
+// Échauffement en rotation: les mouvements faits il y a le plus longtemps d'abord, aucun de la séance précédente
+function warmList(){
+  const n = LEN().w.length, last = S.sess[S.sess.length-1], seed = String(S.sess.length) + "w";
+  const seen = {}; S.sess.forEach(r => (r.wu || []).forEach(a => { seen[a] = Math.max(seen[a] || 0, r.t); }));
+  if (!S.sess.some(r => r.wu)) return LEN().w.map(i => WARM[i]);
+  const prev = (last && last.wu) || [];
+  const rank = l => l.slice().sort((a,b) => ((seen[a.a] || 0) - (seen[b.a] || 0)) || (hash(a.a + seed) - hash(b.a + seed)));
+  // pas le même mouvement en échauffement et en exercice le même jour
+  const WEX = {rotation:"rotation", hanches0:"hanches", talons0:"talons", boxe:"boxe", chatD:"chat"}, today = plan(nextKey()).flat();
+  const okW = WARM.filter(w => !today.includes(WEX[w.a]));
+  let pool = rank(okW.filter(w => !prev.includes(w.a))).concat(rank(okW.filter(w => prev.includes(w.a))));
+  const first = pool.find(w => WARM_FIRST.includes(w.a)) || pool[0];
+  pool = pool.filter(w => w !== first);
+  return [first].concat(pool.slice(0, n-1));
+}
 const coolList = () => LEN().c.map(i => COOL[i]);
 
 const EQ = [
@@ -791,7 +876,43 @@ function fixWeights(k){
   save();
 }
 function usesWeight(pi,id){ const e = EX[id]; return S.eq.halteres && e.w && e.w[lvl(pi,id)]; }
-function blocks(k){ const m = durMin(), s = SES[k]; return s.b.concat(m >= 20 ? [s.x] : [], m >= 25 ? [s.y] : []).map(pr => pr.map(resolve)); }
+// Anciennes séances fixes: servent seulement à retrouver ce qui a été fait avant la rotation
+function oldBlocks(k, m){ const s = SES[k]; if (!s) return []; return s.b.concat(m >= 20 ? [s.x] : [], m >= 25 ? [s.y] : []).flat(); }
+// Quand chaque exercice a été fait la dernière fois
+function doneMap(){
+  const d = {};
+  S.sess.forEach(r => (r.ex || oldBlocks(r.k, r.len || (r.short ? 15 : 20))).forEach(id => { d[id] = Math.max(d[id] || 0, r.t); }));
+  return d;
+}
+const isNew = (id, dm) => !(dm || doneMap())[id];
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const lies = id => !!(AN[(VAR[id] || [])[1] || EX[id].a] || {}).lie;
+// Rotation: chaque séance prend un exercice de chaque famille (toujours du tronc), puis complète selon le thème du jour.
+// Priorité à ce qui a été fait il y a le plus longtemps (jamais fait = en premier); rien de la séance précédente ne revient.
+const FOCUS = {A:["j","d"], B:["h","t"], C:["cardio","m"]};
+function plan(k){
+  const n = {15:6, 20:8, 25:10}[durMin()] || 6, dm = doneMap(), last = S.sess[S.sess.length-1];
+  const prev = last ? (last.ex || oldBlocks(last.k, last.len || 15)) : [];
+  const seed = String(S.sess.length) + k;
+  const ok = Object.keys(EX).filter(id => !EX[id].need || S.eq[EX[id].need]);
+  const rank = ids => ids.slice().sort((a,b) => ((dm[a] || 0) - (dm[b] || 0)) || (hash(a + seed) - hash(b + seed)));
+  let pool = rank(ok.filter(id => !prev.includes(id)));
+  const back = rank(ok.filter(id => prev.includes(id)));
+  const pick = [], take = id => { pick.push(id); pool = pool.filter(x => x !== id); };
+  ["t","j","d","h","m"].forEach(f => { const id = pool.find(x => FAM[x] === f) || back.find(x => FAM[x] === f && !pick.includes(x)); if (id) take(id); });
+  const inFocus = id => FOCUS[k].some(f => f === "cardio" ? CARDIO[id] : FAM[id] === f);
+  while (pick.length < n){
+    const id = pool.find(inFocus) || pool[0] || back.find(x => !pick.includes(x));
+    if (!id) break; take(id);
+  }
+  // Par paires: debout avec debout, au sol avec au sol, deux familles différentes; on commence debout
+  const st = pick.filter(id => !lies(id)), fl = pick.filter(lies), pairs = [];
+  const pairUp = l => { l = l.slice(); while (l.length > 1){ const a = l.shift(); let j = l.findIndex(x => FAM[x] !== FAM[a]); if (j < 0) j = 0; pairs.push([a, l.splice(j,1)[0]]); } return l; };
+  const rest = pairUp(st).concat(pairUp(fl));
+  if (rest.length === 2) pairs.push(rest);
+  return pairs;
+}
+function blocks(k){ return plan(k); }
 
 function buildSteps(k){
   const it = INT[intensity()], st = [];
@@ -940,12 +1061,20 @@ const AN = {
   equilibre0:{prop:[["counter",.6]], p:[P({K1:[.13,.5],A1:[.15,.05],K2:[-.04,.5],A2:[-.06,.05],E1:[.22,1.22],W1:[.5,1.02],E2:[-.06,1.2],W2:[-.04,.93]}), P({N:[.015,1.48],K1:[.13,.5],A1:[.15,.05],K2:[-.04,.5],A2:[-.06,.05],E1:[.23,1.22],W1:[.5,1.02],E2:[-.06,1.2],W2:[-.04,.93]})]},
   equilibre2:{p:[P({K2:[.26,.72],A2:[.12,.33],E1:[.28,1.42],W1:[.55,1.45],E2:[-.26,1.42],W2:[-.52,1.44]}), P({N:[.02,1.48],K2:[.26,.73],A2:[.12,.34],E1:[.27,1.45],W1:[.54,1.5],E2:[-.27,1.4],W2:[-.53,1.38]})]}
 };
+Object.assign(AN, {"chaise0": {"prop": [["wall", -0.92]], "iso": 1, "p": [{"N": [-0.47, 1.25], "P": [-0.47, 0.72], "E1": [-0.346, 1.01], "W1": [-0.111, 0.56], "K1": [-0.061, 0.51], "A1": [-0.08, 0.05]}, {"N": [-0.47, 1.262], "P": [-0.47, 0.72], "E1": [-0.346, 1.01], "W1": [-0.111, 0.56], "K1": [-0.061, 0.51], "A1": [-0.08, 0.05]}]}, "chaise": {"prop": [["wall", -0.92]], "iso": 1, "p": [{"N": [-0.47, 1.05], "P": [-0.47, 0.52], "E1": [-0.297, 0.842], "W1": [-0.060000000000000005, 0.559], "K1": [-0.01, 0.509], "A1": [0.02, 0.05]}, {"N": [-0.47, 1.062], "P": [-0.47, 0.52], "E1": [-0.297, 0.842], "W1": [-0.060000000000000005, 0.559], "K1": [-0.01, 0.509], "A1": [0.02, 0.05]}]}, "chaise2": {"prop": [["wall", -0.92]], "iso": 1, "p": [{"N": [-0.47, 1.03], "P": [-0.47, 0.5], "E1": [-0.22, 1.01], "W1": [0.04, 1.03], "K1": [-0.01, 0.507], "A1": [0.04, 0.05]}, {"N": [-0.47, 1.042], "P": [-0.47, 0.5], "E1": [-0.22, 1.022], "W1": [0.04, 1.042], "K1": [-0.01, 0.507], "A1": [0.04, 0.05]}]}, "sumo0": {"front": 1, "p": [{"N": [0, 1.46], "P": [0, 0.93], "E1": [-0.2, 1.18], "W1": [-0.03, 1.26], "E2": [0.2, 1.18], "W2": [0.03, 1.26], "K1": [-0.278, 0.506], "A1": [-0.34, 0.05], "K2": [0.278, 0.506], "A2": [0.34, 0.05]}, {"N": [0, 1.29], "P": [0, 0.76], "E1": [-0.2, 1.01], "W1": [-0.03, 1.09], "E2": [0.2, 1.01], "W2": [0.03, 1.09], "K1": [-0.473, 0.49], "A1": [-0.34, 0.05], "K2": [0.473, 0.49], "A2": [0.34, 0.05]}]}, "sumo": {"front": 1, "p": [{"N": [0, 1.46], "P": [0, 0.93], "E1": [-0.2, 1.18], "W1": [-0.03, 1.26], "E2": [0.2, 1.18], "W2": [0.03, 1.26], "K1": [-0.278, 0.506], "A1": [-0.34, 0.05], "K2": [0.278, 0.506], "A2": [0.34, 0.05]}, {"N": [0, 1.13], "P": [0, 0.6], "E1": [-0.2, 0.8499999999999999], "W1": [-0.03, 0.9299999999999999], "E2": [0.2, 0.8499999999999999], "W2": [0.03, 0.9299999999999999], "K1": [-0.54, 0.464], "A1": [-0.34, 0.05], "K2": [0.54, 0.464], "A2": [0.34, 0.05]}]}, "sumo2": {"front": 1, "p": [{"N": [0, 1.46], "P": [0, 0.93], "E1": [-0.2, 1.18], "W1": [-0.03, 1.26], "E2": [0.2, 1.18], "W2": [0.03, 1.26], "K1": [-0.278, 0.506], "A1": [-0.34, 0.05], "K2": [0.278, 0.506], "A2": [0.34, 0.05]}, {"N": [0, 1.03], "P": [0, 0.5], "E1": [-0.2, 0.75], "W1": [-0.03, 0.8300000000000001], "E2": [0.2, 0.75], "W2": [0.03, 0.8300000000000001], "K1": [-0.558, 0.455], "A1": [-0.34, 0.05], "K2": [0.558, 0.455], "A2": [0.34, 0.05]}, {"N": [0, 1.03], "P": [0, 0.5], "E1": [-0.2, 0.75], "W1": [-0.03, 0.8300000000000001], "E2": [0.2, 0.75], "W2": [0.03, 0.8300000000000001], "K1": [-0.558, 0.455], "A1": [-0.34, 0.05], "K2": [0.558, 0.455], "A2": [0.34, 0.05]}]}, "talons0": {"p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [0.15, 1.25], "W1": [0.32, 1.38], "K1": [0.05, 0.5], "A1": [-0.34, 0.36], "K2": [0.03, 0.5], "A2": [0, 0.05], "E2": [-0.15, 1.26], "W2": [-0.28, 1.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.15, 1.26], "W1": [-0.28, 1.05], "K1": [0.03, 0.5], "A1": [0, 0.05], "K2": [0.05, 0.5], "A2": [-0.34, 0.36], "E2": [0.15, 1.25], "W2": [0.32, 1.38]}]}, "talons": {"p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [0.15, 1.25], "W1": [0.32, 1.38], "K1": [0.08, 0.52], "A1": [-0.24, 0.86], "K2": [0.03, 0.5], "A2": [0, 0.05], "E2": [-0.15, 1.26], "W2": [-0.28, 1.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.15, 1.26], "W1": [-0.28, 1.05], "K1": [0.03, 0.5], "A1": [0, 0.05], "K2": [0.08, 0.52], "A2": [-0.24, 0.86], "E2": [0.15, 1.25], "W2": [0.32, 1.38]}]}, "talons2": {"p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [0.15, 1.25], "W1": [0.32, 1.38], "K1": [0.12, 0.53], "A1": [-0.12, 0.9], "K2": [0.03, 0.5], "A2": [0, 0.05], "E2": [-0.15, 1.26], "W2": [-0.28, 1.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.15, 1.26], "W1": [-0.28, 1.05], "K1": [0.03, 0.5], "A1": [0, 0.05], "K2": [0.12, 0.53], "A2": [-0.12, 0.9], "E2": [0.15, 1.25], "W2": [0.32, 1.38]}]}, "gainage0": {"lie": 1, "front": 0, "fd": [0.0, 0.08], "p": [{"N": [-0.48, 0.33], "P": [0.05, 0.2], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.42, 0.07], "A1": [0.62, 0.28], "E2": [-0.28, 0.45], "W2": [0.030000000000000002, 0.30000000000000004]}, {"N": [-0.48, 0.336], "P": [0.05, 0.21500000000000002], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.42, 0.07], "A1": [0.62, 0.28], "E2": [-0.28, 0.456], "W2": [0.030000000000000002, 0.31500000000000006]}]}, "gainage": {"lie": 1, "fd": [0.0, 0.08], "p": [{"N": [-0.48, 0.33], "P": [0.08, 0.24], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.47, 0.14], "A1": [0.85, 0.05], "E2": [-0.28, 0.45], "W2": [0.06, 0.33999999999999997]}, {"N": [-0.48, 0.336], "P": [0.08, 0.255], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.47, 0.14], "A1": [0.85, 0.05], "E2": [-0.28, 0.456], "W2": [0.06, 0.355]}]}, "gainage2": {"lie": 1, "fd": [0.0, 0.08], "p": [{"N": [-0.48, 0.33], "P": [0.08, 0.24], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.47, 0.14], "A1": [0.85, 0.05], "E2": [-0.47, 0.6000000000000001], "W2": [-0.46, 0.8700000000000001]}, {"N": [-0.48, 0.336], "P": [0.08, 0.255], "E1": [-0.48, 0.05], "W1": [-0.22, 0.05], "K1": [0.47, 0.14], "A1": [0.85, 0.05], "E2": [-0.47, 0.6060000000000001], "W2": [-0.46, 0.8760000000000001]}]}, "epaules": {"alt": 1, "lie": 1, "fd": [0.06, 0.06], "p": [{"N": [-0.42, 0.6], "P": [0.1, 0.36], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [0.48, 0.05], "A1": [0.85, 0.22]}, {"N": [-0.42, 0.6], "P": [0.1, 0.36], "E1": [-0.24, 0.5], "W1": [-0.43, 0.6], "K1": [0.48, 0.05], "A1": [0.85, 0.22], "E2": [-0.43, 0.33], "W2": [-0.44, 0.05]}]}, "epaules2": {"alt": 1, "lie": 1, "fd": [0.06, -0.06], "p": [{"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [0.53, 0.22], "A1": [0.97, 0.07]}, {"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.24, 0.5], "W1": [-0.43, 0.6], "K1": [0.53, 0.22], "A1": [0.97, 0.07], "E2": [-0.43, 0.33], "W2": [-0.44, 0.05]}]}, "epaules0": {"alt": 1, "prop": [["counter", 0.55]], "fd": [0.1, -0.03], "p": [{"N": [0.3, 1.3], "P": [0.03, 0.85], "E1": [0.43, 1.12], "W1": [0.55, 0.94], "K1": [-0.2, 0.46], "A1": [-0.43, 0.07]}, {"N": [0.3, 1.3], "P": [0.03, 0.85], "E1": [0.42, 1.06], "W1": [0.32, 1.28], "K1": [-0.2, 0.46], "A1": [-0.43, 0.07], "E2": [0.43, 1.12], "W2": [0.55, 0.94]}]}, "genoucoude0": {"front": 1, "alt": 1, "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.6], "W1": [-0.12, 1.72], "E2": [0.36, 1.6], "W2": [0.12, 1.72], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0.03, 1.36], "P": [0, 0.95], "E1": [-0.03, 1.06], "W1": [-0.05, 1.51], "E2": [0.39, 1.4400000000000002], "W2": [0.15, 1.56], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [-0.01, 0.78], "A2": [0.13, 0.37]}]}, "genoucoude": {"front": 1, "alt": 1, "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.6], "W1": [-0.12, 1.72], "E2": [0.36, 1.6], "W2": [0.12, 1.72], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0.04, 1.3], "P": [0, 0.95], "E1": [-0.01, 0.99], "W1": [-0.04, 1.45], "E2": [0.39999999999999997, 1.3800000000000001], "W2": [0.16, 1.5], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [-0.01, 0.9], "A2": [0.13, 0.48]}]}, "genoucoude2": {"front": 1, "alt": 1, "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.6], "W1": [-0.12, 1.72], "E2": [0.36, 1.6], "W2": [0.12, 1.72], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0.05, 1.26], "P": [0, 0.95], "E1": [0.0, 0.95], "W1": [-0.03, 1.41], "E2": [0.41, 1.34], "W2": [0.16999999999999998, 1.46], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [-0.01, 0.95], "A2": [0.13, 0.53]}]}, "curl0": {"lie": 1, "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.3, 0.12], "W1": [-0.04, 0.16], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}, {"N": [-0.43, 0.3], "P": [0, 0.1], "E1": [-0.18, 0.25], "W1": [0.1, 0.28], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}]}, "curl": {"lie": 1, "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.42, 0.22], "W1": [-0.57, 0.18], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}, {"N": [-0.43, 0.3], "P": [0, 0.1], "E1": [-0.3, 0.4], "W1": [-0.44, 0.37], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}]}, "curl2": {"lie": 1, "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.6, 0.32], "W1": [-0.72, 0.15], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}, {"N": [-0.43, 0.3], "P": [0, 0.1], "E1": [-0.47, 0.52], "W1": [-0.6, 0.36], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}, {"N": [-0.43, 0.3], "P": [0, 0.1], "E1": [-0.47, 0.52], "W1": [-0.6, 0.36], "K1": [0.3, 0.45], "A1": [0.38, 0.05]}]}, "grimpeur": {"alt": 1, "lie": 1, "fd": [0.06, -0.06], "p": [{"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [0.53, 0.22], "A1": [0.97, 0.07], "K2": [0.53, 0.22], "A2": [0.97, 0.07]}, {"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [-0.25, 0.15], "A1": [0.14, 0.06], "K2": [0.53, 0.22], "A2": [0.97, 0.07]}]}, "grimpeur2": {"alt": 1, "lie": 1, "fd": [0.06, -0.06], "p": [{"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [0.53, 0.22], "A1": [0.97, 0.07], "K2": [0.53, 0.22], "A2": [0.97, 0.07]}, {"N": [-0.42, 0.6], "P": [0.1, 0.4], "E1": [-0.43, 0.33], "W1": [-0.44, 0.05], "K1": [-0.31, 0.24], "A1": [0.08, 0.1], "K2": [0.53, 0.22], "A2": [0.97, 0.07]}]}, "grimpeur0": {"alt": 1, "prop": [["counter", 0.55]], "fd": [0.1, -0.03], "p": [{"N": [0.3, 1.3], "P": [0.03, 0.85], "E1": [0.43, 1.12], "W1": [0.55, 0.94], "K1": [-0.2, 0.46], "A1": [-0.43, 0.07], "K2": [-0.2, 0.46], "A2": [-0.43, 0.07]}, {"N": [0.3, 1.3], "P": [0.03, 0.85], "E1": [0.43, 1.12], "W1": [0.55, 0.94], "K1": [0.22, 0.62], "A1": [0.02, 0.3], "K2": [-0.2, 0.46], "A2": [-0.43, 0.07]}]}, "coquille0": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.3, 0.12], "A2": [0.6, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.26, 0.28], "A2": [0.6, 0.14]}]}, "coquille": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.3, 0.12], "A2": [0.6, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.2, 0.4], "A2": [0.6, 0.14]}]}, "coquille2": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.3, 0.12], "A2": [0.6, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.2, 0.4], "A2": [0.6, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.6, 0.1], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.2, 0.4], "A2": [0.55, 0.42]}]}, "abduc0": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.5, 0.08], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.45, 0.13], "A2": [0.9, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.3, 0.08], "A1": [0.5, 0.08], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.44, 0.25], "A2": [0.86, 0.38]}]}, "abduc": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.45, 0.09], "A1": [0.9, 0.09], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.45, 0.13], "A2": [0.9, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.45, 0.09], "A1": [0.9, 0.09], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.43, 0.3], "A2": [0.84, 0.48]}]}, "abduc2": {"lie": 1, "mirror": 4, "labs": ["C\u00f4t\u00e9 gauche", "C\u00f4t\u00e9 droit"], "p": [{"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.45, 0.09], "A1": [0.9, 0.09], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.45, 0.13], "A2": [0.9, 0.14]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.45, 0.09], "A1": [0.9, 0.09], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.43, 0.3], "A2": [0.84, 0.48]}, {"N": [-0.55, 0.1], "P": [0, 0.1], "E1": [-0.72, 0.16], "W1": [-0.62, 0.36], "K1": [0.45, 0.09], "A1": [0.9, 0.09], "E2": [-0.3, 0.22], "W2": [-0.05, 0.2], "K2": [0.43, 0.3], "A2": [0.84, 0.48]}]}, "ruade0": {"lie": 1, "fd": [-0.1, 0], "mirror": 4, "labs": ["Jambe gauche", "Jambe droite"], "p": [{"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.22, 0.1], "A1": [-0.6, 0.12], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}, {"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.48, 0.42], "A1": [-0.62, 0.8], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}]}, "ruade": {"lie": 1, "fd": [-0.1, 0], "mirror": 4, "labs": ["Jambe gauche", "Jambe droite"], "p": [{"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.22, 0.1], "A1": [-0.6, 0.12], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}, {"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.67, 0.6], "A1": [-0.68, 1.05], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}]}, "ruade2": {"lie": 1, "fd": [-0.1, 0], "mirror": 4, "labs": ["Jambe gauche", "Jambe droite"], "p": [{"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.22, 0.1], "A1": [-0.6, 0.12], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}, {"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.67, 0.6], "A1": [-0.68, 1.05], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}, {"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.67, 0.6], "A1": [-0.68, 1.05], "K2": [-0.22, 0.07], "A2": [-0.62, 0.06]}]}, "dips0": {"prop": [["chair", -0.5]], "p": [{"N": [-0.22, 0.98], "P": [-0.2, 0.47], "E1": [-0.342, 0.739], "W1": [-0.32, 0.47], "K1": [0.259, 0.506], "A1": [0.32, 0.05]}, {"N": [-0.22, 0.86], "P": [-0.2, 0.35], "E1": [-0.444, 0.71], "W1": [-0.32, 0.47], "K1": [0.234, 0.502], "A1": [0.32, 0.05]}]}, "dips": {"prop": [["chair", -0.5]], "p": [{"N": [-0.22, 0.98], "P": [-0.2, 0.47], "E1": [-0.342, 0.739], "W1": [-0.32, 0.47], "K1": [0.259, 0.506], "A1": [0.32, 0.05]}, {"N": [-0.22, 0.76], "P": [-0.2, 0.25], "E1": [-0.48, 0.687], "W1": [-0.32, 0.47], "K1": [0.191, 0.492], "A1": [0.32, 0.05]}]}, "dips2": {"prop": [["chair", -0.5]], "p": [{"N": [-0.22, 0.98], "P": [-0.2, 0.47], "E1": [-0.342, 0.739], "W1": [-0.32, 0.47], "K1": [0.21, 0.261], "A1": [0.62, 0.05]}, {"N": [-0.22, 0.76], "P": [-0.2, 0.25], "E1": [-0.48, 0.687], "W1": [-0.32, 0.47], "K1": [0.253, 0.328], "A1": [0.62, 0.05]}]}, "brasY0": {"front": 1, "prop": [["wallF", 0]], "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.3, 1.24], "W1": [-0.44, 1.0], "E2": [0.3, 1.24], "W2": [0.44, 1.0], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.4, 1.68], "W1": [-0.58, 1.9], "E2": [0.4, 1.68], "W2": [0.58, 1.9], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}]}, "brasY": {"front": 1, "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.28, 1.22], "W1": [-0.4, 0.98], "E2": [0.28, 1.22], "W2": [0.4, 0.98], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.4, 1.7], "W1": [-0.6, 1.93], "E2": [0.4, 1.7], "W2": [0.6, 1.93], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}]}, "brasY2": {"p": [{"N": [0.32, 1.18], "P": [-0.15, 0.9], "E1": [0.34, 0.92], "W1": [0.36, 0.66], "K1": [0.06, 0.5], "A1": [0, 0.05]}, {"N": [0.32, 1.18], "P": [-0.15, 0.9], "E1": [0.58, 1.3], "W1": [0.84, 1.42], "K1": [0.06, 0.5], "A1": [0, 0.05]}]}, "chat": {"lie": 1, "spine": 1, "fd": [-0.1, 0], "hd": 1, "p": [{"N": [0.33, 0.5], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "M": [0.06, 0.66]}, {"N": [0.33, 0.57], "P": [-0.22, 0.55], "E1": [0.34, 0.3], "W1": [0.35, 0.05], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "M": [0.06, 0.47]}]}, "rotation0": {"front": 1, "prop": [["chairF", 0]], "p": [{"N": [-0.03, 1.04], "P": [0, 0.52], "E1": [-0.36, 0.86], "W1": [-0.52, 1.0], "E2": [0.02, 0.84], "W2": [-0.22, 0.96], "K1": [-0.17, 0.47], "A1": [-0.17, 0.05], "K2": [0.17, 0.47], "A2": [0.17, 0.05]}, {"N": [0.03, 1.04], "P": [0, 0.52], "E1": [-0.02, 0.84], "W1": [0.22, 0.96], "E2": [0.36, 0.86], "W2": [0.52, 1.0], "K1": [-0.17, 0.47], "A1": [-0.17, 0.05], "K2": [0.17, 0.47], "A2": [0.17, 0.05]}]}, "aiguille": {"lie": 1, "fd": [-0.1, 0], "mirror": 4, "labs": ["Bras gauche", "Bras droit"], "p": [{"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.3, 0.8], "W1": [0.27, 1.06], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "E2": [0.34, 0.3], "W2": [0.35, 0.05]}, {"N": [0.28, 0.42], "P": [-0.22, 0.55], "E1": [0.14, 0.22], "W1": [-0.12, 0.14], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "E2": [0.3, 0.22], "W2": [0.35, 0.05]}]}, "aiguille0": {"lie": 1, "fd": [-0.1, 0], "mirror": 4, "labs": ["Bras gauche", "Bras droit"], "p": [{"N": [0.33, 0.55], "P": [-0.22, 0.55], "E1": [0.42, 0.75], "W1": [0.55, 0.98], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "E2": [0.34, 0.3], "W2": [0.35, 0.05]}, {"N": [0.3, 0.48], "P": [-0.22, 0.55], "E1": [0.2, 0.3], "W1": [0.02, 0.2], "K1": [-0.22, 0.07], "A1": [-0.62, 0.06], "E2": [0.32, 0.25], "W2": [0.35, 0.05]}]}, "hanches": {"front": 1, "p": [{"N": [0, 1.48], "P": [-0.1, 0.93], "E1": [-0.36, 1.18], "W1": [-0.27, 0.99], "E2": [0.36, 1.18], "W2": [0.07, 0.99], "K1": [-0.313, 0.484], "A1": [-0.16, 0.05], "K2": [0.186, 0.509], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0, 0.9], "E1": [-0.36, 1.18], "W1": [-0.17, 0.96], "E2": [0.36, 1.18], "W2": [0.17, 0.96], "K1": [-0.303, 0.487], "A1": [-0.16, 0.05], "K2": [0.303, 0.487], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0.1, 0.93], "E1": [-0.36, 1.18], "W1": [-0.07, 0.99], "E2": [0.36, 1.18], "W2": [0.27, 0.99], "K1": [-0.186, 0.509], "A1": [-0.16, 0.05], "K2": [0.313, 0.484], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.18], "W1": [-0.17, 1.01], "E2": [0.36, 1.18], "W2": [0.17, 1.01], "K1": [-0.22, 0.506], "A1": [-0.16, 0.05], "K2": [0.22, 0.506], "A2": [0.16, 0.05]}]}, "hanches0": {"front": 1, "p": [{"N": [0, 1.48], "P": [-0.06, 0.93], "E1": [-0.36, 1.18], "W1": [-0.23, 0.99], "E2": [0.36, 1.18], "W2": [0.11000000000000001, 0.99], "K1": [-0.294, 0.49], "A1": [-0.16, 0.05], "K2": [0.219, 0.506], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0, 0.91], "E1": [-0.36, 1.18], "W1": [-0.17, 0.97], "E2": [0.36, 1.18], "W2": [0.17, 0.97], "K1": [-0.29, 0.491], "A1": [-0.16, 0.05], "K2": [0.29, 0.491], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0.06, 0.93], "E1": [-0.36, 1.18], "W1": [-0.11000000000000001, 0.99], "E2": [0.36, 1.18], "W2": [0.23, 0.99], "K1": [-0.219, 0.506], "A1": [-0.16, 0.05], "K2": [0.294, 0.49], "A2": [0.16, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.18], "W1": [-0.17, 1.01], "E2": [0.36, 1.18], "W2": [0.17, 1.01], "K1": [-0.22, 0.506], "A1": [-0.16, 0.05], "K2": [0.22, 0.506], "A2": [0.16, 0.05]}]}, "fentelat0": {"front": 1, "mirror": 3, "labs": ["C\u00f4t\u00e9 droit", "C\u00f4t\u00e9 gauche"], "p": [{"N": [0, 1.43], "P": [0, 0.9], "E1": [-0.2, 1.15], "W1": [-0.03, 1.23], "E2": [0.2, 1.15], "W2": [0.03, 1.23], "K1": [-0.22000000000000003, 0.48], "A1": [-0.34, 0.05], "K2": [0.22000000000000003, 0.48], "A2": [0.34, 0.05]}, {"N": [0.11000000000000001, 1.27], "P": [0.17, 0.77], "E1": [-0.09, 0.99], "W1": [0.08000000000000002, 1.07], "E2": [0.31000000000000005, 0.99], "W2": [0.14, 1.07], "K1": [-0.135, 0.41000000000000003], "A1": [-0.34, 0.05], "K2": [0.35000000000000003, 0.47], "A2": [0.34, 0.05]}]}, "fentelat": {"front": 1, "mirror": 3, "labs": ["C\u00f4t\u00e9 droit", "C\u00f4t\u00e9 gauche"], "p": [{"N": [0, 1.43], "P": [0, 0.9], "E1": [-0.2, 1.15], "W1": [-0.03, 1.23], "E2": [0.2, 1.15], "W2": [0.03, 1.23], "K1": [-0.26, 0.48], "A1": [-0.42, 0.05], "K2": [0.26, 0.48], "A2": [0.42, 0.05]}, {"N": [0.15, 1.13], "P": [0.21, 0.6299999999999999], "E1": [-0.05000000000000002, 0.8499999999999999], "W1": [0.12, 0.9299999999999999], "E2": [0.35, 0.8499999999999999], "W2": [0.18, 0.9299999999999999], "K1": [-0.155, 0.33999999999999997], "A1": [-0.42, 0.05], "K2": [0.43, 0.47], "A2": [0.42, 0.05]}]}, "fentelat2": {"front": 1, "mirror": 3, "labs": ["C\u00f4t\u00e9 droit", "C\u00f4t\u00e9 gauche"], "p": [{"N": [0, 1.43], "P": [0, 0.9], "E1": [-0.2, 1.15], "W1": [-0.03, 1.23], "E2": [0.2, 1.15], "W2": [0.03, 1.23], "K1": [-0.29, 0.48], "A1": [-0.48, 0.05], "K2": [0.29, 0.48], "A2": [0.48, 0.05]}, {"N": [0.18, 1.0499999999999998], "P": [0.24, 0.5499999999999999], "E1": [-0.020000000000000018, 0.7699999999999998], "W1": [0.15, 0.8499999999999999], "E2": [0.38, 0.7699999999999998], "W2": [0.21, 0.8499999999999999], "K1": [-0.16999999999999998, 0.3], "A1": [-0.48, 0.05], "K2": [0.49, 0.47], "A2": [0.48, 0.05]}, {"N": [0.18, 1.0499999999999998], "P": [0.24, 0.5499999999999999], "E1": [-0.020000000000000018, 0.7699999999999998], "W1": [0.15, 0.8499999999999999], "E2": [0.38, 0.7699999999999998], "W2": [0.21, 0.8499999999999999], "K1": [-0.16999999999999998, 0.3], "A1": [-0.48, 0.05], "K2": [0.49, 0.47], "A2": [0.48, 0.05]}]}, "epaulesR": {"front": 1, "p": [{"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.12, 1.17], "W1": [-0.14, 1.42], "E2": [0.12, 1.17], "W2": [0.14, 1.42], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.3, 1.24], "W1": [-0.14, 1.42], "E2": [0.3, 1.24], "W2": [0.14, 1.42], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.36, 1.56], "W1": [-0.14, 1.42], "E2": [0.36, 1.56], "W2": [0.14, 1.42], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.48], "P": [0, 0.95], "E1": [-0.18, 1.7], "W1": [-0.14, 1.42], "E2": [0.18, 1.7], "W2": [0.14, 1.42], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}]}, "flexlat": {"front": 1, "p": [{"N": [-0.2, 1.41], "P": [0, 0.95], "E1": [-0.45, 1.19], "W1": [-0.45, 0.9299999999999999], "E2": [-0.08000000000000002, 1.63], "W2": [-0.26, 1.8299999999999998], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0, 1.46], "P": [0, 0.95], "E1": [-0.3, 1.66], "W1": [-0.12, 1.9], "E2": [0.3, 1.66], "W2": [0.12, 1.9], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}, {"N": [0.2, 1.41], "P": [0, 0.95], "E1": [0.08000000000000002, 1.63], "W1": [0.26, 1.8299999999999998], "E2": [0.45, 1.19], "W2": [0.45, 0.9299999999999999], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}]}, "chatD": {"spine": 1, "p": [{"N": [0.3, 1.17], "P": [-0.15, 0.88], "E1": [0.32, 0.92], "W1": [0.15, 0.62], "K1": [0.08, 0.5], "A1": [0, 0.05], "M": [0.1, 1.12]}, {"N": [0.32, 1.25], "P": [-0.15, 0.88], "E1": [0.34, 0.98], "W1": [0.15, 0.62], "K1": [0.08, 0.5], "A1": [0, 0.05], "M": [0.1, 1.0]}]}, "marcheRot": {"front": 1, "p": [{"N": [-0.03, 1.48], "P": [0, 0.95], "E1": [-0.4, 1.28], "W1": [-0.6, 1.42], "E2": [0.02, 1.26], "W2": [-0.26, 1.38], "K1": [-0.1, 0.5], "A1": [-0.1, 0.05], "K2": [0.12, 0.68], "A2": [0.12, 0.25]}, {"N": [0.03, 1.48], "P": [0, 0.95], "E1": [-0.02, 1.26], "W1": [0.26, 1.38], "E2": [0.4, 1.28], "W2": [0.6, 1.42], "K1": [-0.12, 0.68], "A1": [-0.12, 0.25], "K2": [0.1, 0.5], "A2": [0.1, 0.05]}]}});
 // Dessin de chaque version (Facile, Normal, Défi)
 const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes0","pompes","pompes2"], fente:["fente0","fente","fente2"], pont:["pont","pont","pont2"],
   planche:["planche0","planche","planche2"], dos:["dos0","dos","dos2"], rowing:["rowing0","rowing","rowing"], tirage:["tirage0","tirage","tirage"],
   presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step","step","step2"],
-  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"]};
-const VT = {pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2]};
+  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"],
+  chaise:["chaise0","chaise","chaise2"], fentelat:["fentelat0","fentelat","fentelat2"], sumo:["sumo0","sumo","sumo2"], talons:["talons0","talons","talons2"],
+  gainage:["gainage0","gainage","gainage2"], epaules:["epaules0","epaules","epaules2"], genoucoude:["genoucoude0","genoucoude","genoucoude2"], curl:["curl0","curl","curl2"],
+  grimpeur:["grimpeur0","grimpeur","grimpeur2"], coquille:["coquille0","coquille","coquille2"], abduc:["abduc0","abduc","abduc2"], ruade:["ruade0","ruade","ruade2"],
+  dips:["dips0","dips","dips2"], brasY:["brasY0","brasY","brasY2"], chat:["chat","chat","chat"], rotation:["rotation0","rotation","rotation"],
+  aiguille:["aiguille0","aiguille","aiguille"], hanches:["hanches0","hanches","hanches"]};
+const VT = {pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
+  sumo:[3,3.2,4.4], talons:[1.5,1.1,.8], genoucoude:[2.4,2,1.8], curl:[2.6,2.8,3.6], grimpeur:[2.6,2.2,2.2], coquille:[2.6,2.8,3.6],
+  abduc:[2.6,2.8,3.8], ruade:[2.6,2.8,3.8], dips:[2.6,2.8,3], chat:[4,4,6], aiguille:[4,4,5.4], hanches:[3.6,3.2,4.4], fentelat:[3,3.4,4.2]};
 function animFor(pi, id){
   const l = lvl(pi,id);
   let a = (VAR[id] || [EX[id].a,EX[id].a,EX[id].a])[l];
@@ -993,7 +1122,7 @@ function mkFig(svg, a, opt = {}){
     const L = {
       leg2: ad("polyline", Object.assign({"stroke-width":.09}, far)),
       arm2: ad("polyline", Object.assign({"stroke-width":.075}, far)),
-      torso: ad("line", {"stroke-width":.13}),
+      torso: ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
       leg1: ad("polyline", {"stroke-width":.095}),
       arm1: ad("polyline", {"stroke-width":.08}),
       head: ad("circle", {r:.115, fill:"currentColor", stroke:"none"}),
@@ -1027,6 +1156,7 @@ function pose(A, k){
   const a = A.p[i], b = A.p[i+1], o = {}; k = x - i;
   const get = (p, key) => p[key] || p[{E2:"E1",W2:"W1",K2:"K1",A2:"A1"}[key]] || ST[key];
   for (const key of ["N","P","E1","W1","K1","A1","E2","W2","K2","A2"]) o[key] = lerp(get(a,key), get(b,key), k);
+  if (A.spine) o.M = lerp(a.M || lerp(a.N,a.P,.5), b.M || lerp(b.N,b.P,.5), k);
   const fa = a.fd || A.fd || [.12,0], fb = b.fd || A.fd || [.12,0];
   o.fd = lerp(fa, fb, k);
   return o;
@@ -1036,11 +1166,12 @@ const pts = (...p) => p.map(x => x[0].toFixed(3) + "," + x[1].toFixed(3)).join("
 function swapSides(o){ [["E1","E2"],["W1","W2"],["K1","K2"],["A1","A2"]].forEach(([a,b]) => { const t = o[a]; o[a] = o[b]; o[b] = t; }); return o; }
 function drawFig(f, k, LL, side){
   const o = side ? (f.A.p2 ? pose(Object.assign({}, f.A, {p:f.A.p2}), k) : swapSides(pose(f.A, k))) : pose(f.A, k), L = LL || f.L;
-  const dx = o.N[0]-o.P[0], dy = o.N[1]-o.P[1], m = Math.hypot(dx,dy) || 1;
+  const B = o.M || o.P, dx = o.N[0]-B[0], dy = o.N[1]-B[1], m = Math.hypot(dx,dy) || 1;
   const H = [o.N[0] + dx/m*.21, o.N[1] + dy/m*.21];
   if (f.lie) H[1] = Math.max(H[1], .12);
   const foot = A => [A[0]+o.fd[0], A[1]+o.fd[1]];
-  L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]);
+  if (o.M) L.torso.setAttribute("points", pts(o.N, o.M, o.P));
+  else { L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]); }
   if (f.A.front){
     // de face: chaque bras part de son épaule, chaque jambe de sa hanche, les pieds vers l'extérieur
     const sL = [o.N[0]-.17, o.N[1]-.04], sR = [o.N[0]+.17, o.N[1]-.04], hL = [o.P[0]-.1, o.P[1]], hR = [o.P[0]+.1, o.P[1]];
@@ -1331,13 +1462,14 @@ function renderPrev(){
   $("pTitle").textContent = s.n;
   $("pMeta").textContent = `${Math.round(planned(k)/60)} min · ${it.w} s d'effort, ${it.r} s de repos · ${ROUNDS} tours par bloc`;
   $("pWho").innerHTML = [0,1].map(i => `<button class="whoBtn ${S.who[i] ? "" : "off"}" data-who="${i}">${av(i)}${esc(S.p[i].n)}</button>`).join("");
+  const dm = doneMap();
   let h = `<div class="blk"><h3>Échauffement · ${fmtMin(warmList().length*WARM_D)}</h3><div class="mut small">${warmList().map(w => esc(w.n)).join(" · ")}</div></div>`;
   bl.forEach((pr, bi) => {
     h += `<div class="blk"><h3>Bloc ${bi+1} · ${ROUNDS} tours</h3>`;
     pr.forEach(id => {
       const e = EX[id];
       const gs = groups(id);
-      h += `<div class="ex"><h4>${esc(e.n)}</h4><div class="figs">` + gs.map(g => `<button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${g.a}" data-t="${g.t}"></svg><span class="flab">${tagHtml(g,id)}</span></button>`).join("") + `</div><div><div class="vrow">`;
+      h += `<div class="ex"><h4>${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4><div class="figs">` + gs.map(g => `<button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${g.a}" data-t="${g.t}"></svg><span class="flab">${tagHtml(g,id)}</span></button>`).join("") + `</div><div><div class="vrow">`;
       [0,1].forEach(i => { if (!S.who[i]) return; const l = lvl(i,id);
         h += `<button class="vch" data-lv="${i}" data-id="${id}" aria-label="Changer la version de ${esc(S.p[i].n)}">${av(i)}<em class="lv${l}">${LVN[l]}</em>${esc(baseName(i,id))}</button>`;
         if (usesWeight(i,id)) h += `<button class="wch" data-w="${i}" data-id="${id}" style="color:${PCOL[i]}">${String(S.p[i].w[id] || 5).replace(".",",")} lb</button>`;
@@ -1455,7 +1587,7 @@ function tick(){
     R.lastSec = sec;
     $("rNum").textContent = s.k === "ready" ? sec : (sec >= 60 ? fmtTime(sec) : sec);
     if (R.run && sec <= 3 && sec >= 1){ sfx("tick"); if (s.k === "work" || s.k === "rest") buzz(60); }
-    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say("Changez de côté"); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
+    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
     if (R.run && s.k === "work" && !R.half2 && left <= s.d*500 && !sideNeeded(s)){ R.half2 = true; $("rCue").textContent = ["À mi-chemin, lâchez pas!","La moitié de faite!","Encore un peu, vous êtes bons!"][R.i % 3]; }
   }
   $("rArc").setAttribute("stroke-dashoffset", (100 - left/(s.d*1000)*100).toFixed(2));
@@ -1494,7 +1626,9 @@ function finish(full, secs){
   try{ cueAnim && cueAnim.cancel(); }catch(e){}
   const k = R.k;
   const d = full ? planned(k) : Math.round(secs);
-  const rec = {t:Date.now(), k, who:[S.who[0]?1:0, S.who[1]?1:0], d, short:S.set.short ? 1 : 0, len:durMin(), int:intensity(), r:[null,null]};
+  const reached = full ? R.steps : R.steps.slice(0, R.i + 1);
+  const ex = reached.filter(x => x.k === "work").map(x => x.ex).filter((id,i,a) => a.indexOf(id) === i);
+  const rec = {t:Date.now(), k, who:[S.who[0]?1:0, S.who[1]?1:0], d, short:S.set.short ? 1 : 0, len:durMin(), int:intensity(), r:[null,null], ex, wu:warmList().map(w => w.a)};
   S.sess.push(rec); S.pick = null;
   const nb = checkBadges(); save();
   clearInterval(intT); cancelAnimationFrame(rafT); R = null; wakeOff();
@@ -1691,7 +1825,10 @@ $("rMoreBtn").onclick = () => {
 // Choisis le 31 déc. 2026: populaires, démonstration claire, intégration permise
 const YT = {squat:"5Wd4S29E-yE", pompes:"Mc-Kdwnx_M8", fente:"TI2U-RfbALY", pont:"eFrJy6keSSE", planche:"qNHl1Hq5WGc", dos:"nuKDHrBlpFs",
   rowing:"i9BJwVCK5VQ", tirage:"yzCxAbfKImQ", presse:"osEKVtXBLlU", charniere:"hu3jRvTc_po", mollets:"fZYTVO9-Ggk", step:"AiP9Cv0gkl8",
-  birddog:"Yap7kqAFHYo", deadbug:"DqLL45uk2Tk", genoux:"9xuYXOzImy8", boxe:"rdi5rX_rd58", equilibre:"HwJUXz6jnkg"};
+  birddog:"Yap7kqAFHYo", deadbug:"DqLL45uk2Tk", genoux:"9xuYXOzImy8", boxe:"rdi5rX_rd58", equilibre:"HwJUXz6jnkg",
+  chaise:"mDdLC-yKudY", fentelat:"xHmHwpe68fc", sumo:"48wbJDLHsQw", talons:"s-iQOKtNW3A", gainage:"8imTmxwFgRg", epaules:"eyeuugrpLYA",
+  genoucoude:"aQFLVDY0DMU", curl:"C4KiVIN1Q9Y", grimpeur:"hZb6jTbCLeE", coquille:"TT__6i6hS5w", abduc:"wnPETxNuXsM", ruade:"YoOlLusFMYU",
+  dips:"4ua3MzaU0QU", brasY:"cYLucJwoiFI", chat:"oMDrs7dPtxI", rotation:"cpFYiCtrauc", aiguille:"gyew25Vaqj8", hanches:"jUft857xWzw"};
 let ytPlayer = null, ytApi = null, ytWasRunning = false;
 function ytLoadApi(){
   if (ytApi) return ytApi;
