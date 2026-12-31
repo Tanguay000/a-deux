@@ -424,15 +424,15 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .ctlRow .durPick{justify-self:end;width:100%;max-width:92px}
 .ctlRow .durBtn{width:100%;justify-content:center;padding:0 8px;min-height:60px}
 .ctlRow .durBtn b{font-size:20px}
-.ctlRow .goRound{flex:none;width:clamp(136px,42vw,210px);height:84px;font-size:50px}
+.ctlRow .goRound{flex:none;width:clamp(150px,46vw,232px);height:94px;font-size:56px}
 .ctlRow .walkR{justify-self:start;width:100%;max-width:92px;flex-direction:column;justify-content:center;gap:1px;min-height:60px;padding:4px 6px;border-radius:24px;text-align:center}
 .ctlRow .walkR .wTx{align-items:center}
 .ctlRow .walkR svg{width:22px;height:22px}
 .ctlRow .walkR b{font-size:12.5px}
 .ctlRow .walkR #walkSub{font-size:10.5px}
-@media(max-height:720px){.ctlRow .goRound{height:70px;font-size:42px}.ctlRow .durBtn,.ctlRow .walkR{min-height:54px}}
+@media(max-height:720px){.ctlRow .goRound{height:78px;font-size:46px}.ctlRow .durBtn,.ctlRow .walkR{min-height:54px}}
 .ctlRow .durPick{transform:translateX(-8px)}.ctlRow .walkR{transform:translateX(8px)}
-@media(max-width:390px){.ctlRow{gap:10px}.ctlRow .goRound{width:40vw}.ctlRow .durBtn{padding:0 4px;gap:2px}.ctlRow .durBtn b{font-size:17px}.ctlRow .durBtn svg{width:12px;height:12px}}
+@media(max-width:390px){.ctlRow{gap:10px}.ctlRow .goRound{width:44vw}.ctlRow .durBtn{padding:0 4px;gap:2px}.ctlRow .durBtn b{font-size:17px}.ctlRow .durBtn svg{width:12px;height:12px}}
 </style>
 </head>
 <body>
@@ -460,7 +460,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
               <button class="walkR" id="walkBtn" aria-label="On a fait une marche"><span class="wIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M12 8l-2 6 3 3v4M10 14l-3 7M8 11l4-3 2 3 3 1"/></svg></span><span class="wTx"><b>Marche</b><span id="walkSub">20 min +</span></span></button>
         </div>
         
-        <button class="linkb" id="hSee">Voir les exercices</button>
+        <button class="linkb" id="hSee" style="display:none">Voir les exercices</button>
       </div>
     </div>
   </div>
@@ -618,7 +618,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-i";
+const APPV = "2026-12-31-j";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
