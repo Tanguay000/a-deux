@@ -142,6 +142,8 @@ details.more[open] summary{margin-bottom:4px}
 .vch{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;text-align:left}
 .vch .av{width:26px;height:26px;font-size:11px;border:0}
 .vch em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff}
+.gear{display:inline-block;font:600 11.5px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(127,127,127,.16);margin:2px 4px 0 0;vertical-align:2px}
+.gearLine{font-size:14px;font-weight:600;opacity:.9;margin:-2px 0 4px;text-align:center}
 .newx{display:inline-block;vertical-align:3px;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:#ffb21e;color:#3a2600;padding:4px 8px;border-radius:99px;margin-left:6px}
 .lv0{background:#16a34a}.lv1{background:#2f6fed}.lv2{background:#7c3aed}
 .wch{min-height:36px;padding:0 10px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700}
@@ -447,6 +449,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="heroMain">
         <div class="kick" id="hKick">Séance du jour</div>
         <h1 id="hTitle">Séance du jour</h1>
+        <div class="gearLine" id="hGear"></div>
         <div class="heroRow">
           <div class="quad" id="hQuad" role="img" aria-label="Les exercices de la séance"></div>
         </div>
@@ -615,7 +618,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-h";
+const APPV = "2026-12-31-i";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -901,6 +904,25 @@ function fixWeights(k){
   save();
 }
 function usesWeight(pi,id){ const e = EX[id]; return S.eq.halteres && e.w && e.w[lvl(pi,id)]; }
+/* ---------- matériel ---------- */
+const GEAR_N = {tapis:"Tapis", halteres:"Haltères", elastique:"Élastique", comptoir:"Comptoir", chaise:"Chaise", step:"Step"};
+const GEAR_ORD = ["tapis","halteres","elastique","chaise","comptoir","step"];
+const GEAR_SAY = {tapis:"Placez-vous sur votre tapis", halteres:"Préparez vos haltères", elastique:"Préparez votre élastique", chaise:"Approchez votre chaise", comptoir:"Allez au comptoir", step:"Placez le step"};
+function gearOf(a, txt, need, wt){
+  const A = AN[a] || {}, g = new Set(), t = (txt || "").toLowerCase();
+  if (A.lie) g.add("tapis");
+  (A.prop || []).forEach(p => { if (p[0] === "counter") g.add("comptoir"); if (p[0] === "chair" || p[0] === "chairF") g.add("chaise"); if (p[0] === "step") g.add("step"); });
+  if (A.db || wt || /haltère/.test(t)) g.add("halteres");
+  if (need === "elastiques" || /élastique/.test(t)) g.add("elastique");
+  if (/comptoir/.test(t)) g.add("comptoir");
+  if (/chaise/.test(t)) g.add("chaise");
+  if (/\bstep\b/.test(t)) g.add("step");
+  return GEAR_ORD.filter(x => g.has(x));
+}
+function gearEx(id, lv){ const e = EX[id]; return gearOf((VAR[id] || [e.a,e.a,e.a])[lv], e.v[lv] + " " + e.d[lv], e.need, e.w && e.w[lv]); }
+// pour la séance: le matériel des versions choisies par ceux qui s'entraînent
+function gearDay(id){ const g = new Set(); [0,1].filter(p => S.who[p]).forEach(p => gearEx(id, lvl(p,id)).forEach(x => g.add(x))); return GEAR_ORD.filter(x => g.has(x)); }
+const gearChips = l => l.map(x => `<span class="gear">${GEAR_N[x]}</span>`).join("");
 // Anciennes séances fixes: servent seulement à retrouver ce qui a été fait avant la rotation
 function oldBlocks(k, m){ const s = SES[k]; if (!s) return []; return s.b.concat(m >= 20 ? [s.x] : [], m >= 25 ? [s.y] : []).flat(); }
 // Quand chaque exercice a été fait la dernière fois
@@ -1106,6 +1128,26 @@ AN.pompes3 = {lie:1, fd:[.05,-.05], p:[{N:[-.4,.58],P:[.06,.41],E1:[-.41,.31],W1
   AN.chaise = mk([-.24,.62],[.196,.475],[.064,1.054]);
   AN.chaise2 = mk([-.3,.52],[.159,.489],[.04,.926]); })();
 AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1:[.6,.96],K1:[.26,.5],A1:[.22,.05],K2:[-.18,.5],A2:[-.42,.05]},{N:[.3,1.3],P:[.04,.9],E1:[.46,1.14],W1:[.6,.96],K1:[.3,.5],A1:[.22,.05],K2:[-.16,.49],A2:[-.42,.05]}]};
+// Équilibre: deux pieds au sol, la jambe monte bien visible, on tient en ajustant les bras, on redescend
+(() => {
+  const leg = up => up ? {K1:[.3,.66], A1:[.17,.27]} : {K1:[.02,.5], A1:[.01,.05]};
+  const b1 = (up, sw) => P(Object.assign({N:[sw*.02,1.48], K2:[-.01,.5], A2:[-.01,.05], E1:[.2,1.24], W1:[.47,1.08+sw*.04], E2:[-.13,1.24], W2:[-.2,.98-sw*.03]}, leg(up)));
+  AN.equilibre = {prop:[["counter",.6]], p:[b1(0,0), b1(1,0), b1(1,1), b1(1,-1), b1(1,1), b1(1,-1)]};
+  const b2 = (up, sw) => P(Object.assign({N:[sw*.025,1.48], K2:[-.01,.5], A2:[-.01,.05], E1:[.26,1.36+sw*.05], W1:[.53,1.38+sw*.08], E2:[-.26,1.36-sw*.05], W2:[-.53,1.38-sw*.08]}, leg(up)));
+  AN.equilibre2 = {p:[b2(0,0), b2(1,0), b2(1,1), b2(1,-1), b2(1,1), b2(1,-1)]};
+})();
+// Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
+Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
+// Jambe sur le côté: vue de face, couché sur le côté, tête sur le bras du dessous, la jambe du dessus monte
+(() => {
+  const base = (lift, knees) => ({N:[-.55,.16], P:[0,.12], E1:[-.8,.07], W1:[-1.06,.07], E2:[-.38,.24], W2:[-.33,.06],
+    K2: knees ? [.32,.08] : [.45,.08], A2: knees ? [.55,.06] : [.9,.07],
+    K1: [.45 - lift*.02, .15 + lift*.17], A1: [.9 - lift*.06, .15 + lift*.35]});
+  const labs = ["Jambe gauche", "Jambe droite"];
+  AN.abduc0 = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,1), base(.8,1)]};
+  AN.abduc = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,0), base(1,0)]};
+  AN.abduc2 = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,0), base(1,0), base(1,0)]};
+})();
 AN.pontJ = {lie:1, mirror:4, labs:AN.pont2.labs, p:AN.pont2.p.slice(0,2)};
 ["rowing","tirage"].forEach(k => { const a = AN[k]; AN[k+"P"] = Object.assign({}, a, {p:a.p.concat([a.p[a.p.length-1]])}); });
 // Dessin de chaque version (Facile, Normal, Défi)
@@ -1118,7 +1160,7 @@ const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes","pompes2","pomp
   grimpeur:["grimpeur0","grimpeur","grimpeur2"], coquille:["coquille0","coquille","coquille2"], abduc:["abduc0","abduc","abduc2"], ruade:["ruade0","ruade","ruade2"],
   dips:["dips0","dips","dips2"], brasY:["brasY0","brasY","brasY2"], chat:["chat0","chat","chat"], rotation:["rotation0","rotation","rotation2"], assis:["assis0","assis","assis"], charn1:["charn10","charn1","charn12"], pontJ:["pont","pontJ","pont2"],
   aiguille:["aiguille0","aiguille","aiguille"], hanches:["hanches0","hanches","hanches2"]};
-const VT = {pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
+const VT = {equilibre:[4,5,5], pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
   sumo:[3,3.2,4.4], talons:[1.5,1.1,.8], genoucoude:[2.4,2,1.8], curl:[2.6,2.8,3.6], grimpeur:[2.6,2.2,2.2], coquille:[2.6,2.8,3.6],
   abduc:[2.6,2.8,3.8], ruade:[2.6,2.8,3.8], dips:[2.6,2.8,3], chat:[4,4,6], aiguille:[4,4,5.4], hanches:[3.6,3.2,4.4], fentelat:[3,3.4,4.2], assis:[3.8,3.6,5.2], charn1:[4,3.8,4.2], pontJ:[3.2,3.2,4.4]};
 function animFor(pi, id){
@@ -1175,6 +1217,11 @@ function mkFig(svg, a, opt = {}){
       sh: A.front ? ad("polyline", {"stroke-width":.08, fill:"currentColor"}) : null,
       db1: null, db2: null
     };
+    // Petit visage: la tête devient un cercle avec deux yeux et un sourire, pour voir de quel côté regarde la personne
+    if (A.face){
+      L.head.setAttribute("fill", "none"); L.head.setAttribute("stroke", "currentColor"); L.head.setAttribute("stroke-width", .035); L.head.setAttribute("r", .11);
+      L.face = {e1: ad("circle", {r:.02, fill:"currentColor", stroke:"none"}), e2: ad("circle", {r:.02, fill:"currentColor", stroke:"none"}), mo: ad("path", {"stroke-width":.02})};
+    }
     if (A.db){ L.db2 = ad("path", Object.assign({"stroke-width":.06}, far)); L.db1 = ad("path", {"stroke-width":.06}); }
     return L;
   };
@@ -1233,6 +1280,14 @@ function drawFig(f, k, LL, side){
   L.arm2.setAttribute("points", pts(o.N, o.E2, o.W2));
   }
   L.head.setAttribute("cx", H[0]); L.head.setAttribute("cy", H[1]);
+  if (L.face){
+    // u: du cou vers le haut de la tête; r: de travers. Les yeux et la bouche suivent l'orientation de la tête
+    const u = [dx/m, dy/m], r = [u[1], -u[0]], at = (a, b) => [H[0] + u[0]*a + r[0]*b, H[1] + u[1]*a + r[1]*b];
+    const E1 = at(.025, .045), E2 = at(.025, -.045), M1 = at(-.045, .035), M2 = at(-.045, -.035), MC = at(-.07, 0);
+    L.face.e1.setAttribute("cx", E1[0]); L.face.e1.setAttribute("cy", E1[1]);
+    L.face.e2.setAttribute("cx", E2[0]); L.face.e2.setAttribute("cy", E2[1]);
+    L.face.mo.setAttribute("d", `M${M1[0]} ${M1[1]}Q${MC[0]} ${MC[1]} ${M2[0]} ${M2[1]}`);
+  }
   if (L.db1){
     const h = W => `M${W[0]-.1} ${W[1]}H${W[0]+.1}M${W[0]-.1} ${W[1]-.05}V${W[1]+.05}M${W[0]+.1} ${W[1]-.05}V${W[1]+.05}`;
     const v = W => `M${W[0]} ${W[1]-.1}V${W[1]+.1}M${W[0]-.05} ${W[1]-.1}H${W[0]+.05}M${W[0]-.05} ${W[1]+.1}H${W[0]+.05}`;
@@ -1352,6 +1407,15 @@ function pickVoice(){ try{ const v = speechSynthesis.getVoices(); VOICE = v.find
 try{ speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }catch(e){}
 // prononciation pour la voix seulement (le texte affiché ne change pas)
 const SAY_FIX = [[/\bfentes?\b/gi, "fante"]];
+// Avant un nouvel exercice: le matériel à préparer, seulement s'il change par rapport à l'exercice d'avant
+function prepTxt(i){
+  if (!R) return "";
+  const nx = R.steps.slice(i+1).find(x => x.k === "work"); if (!nx) return "";
+  const pv = R.steps.slice(0, i+1).reverse().find(x => x.k === "work");
+  if (pv && pv.ex === nx.ex) return "";
+  const had = pv ? gearDay(pv.ex) : [], need = gearDay(nx.ex).filter(x => !had.includes(x));
+  return need.map(x => GEAR_SAY[x]).join(". ");
+}
 function say(txt){
   if (!S.set.voice || !S.set.sound) return;
   SAY_FIX.forEach(([re, to]) => { txt = txt.replace(re, to); });
@@ -1394,6 +1458,9 @@ function renderHome(){
   const doneToday = S.sess.some(x => sameDay(x.t, Date.now()));
   $("hKick").textContent = doneToday ? "Déjà faite aujourd'hui! Encore une?" : "";
   $("hTitle").textContent = "Séance du jour";
+  { const g = new Set(); bl.flat().forEach(id => gearDay(id).forEach(x => g.add(x)));
+    const l = GEAR_ORD.filter(x => g.has(x)).map(x => GEAR_N[x].toLowerCase());
+    $("hGear").textContent = l.length ? "Matériel : " + l.join(", ") : "Aucun matériel"; }
   const n = bl.flat().length;
   $("hMeta").textContent = `${n} exercices`;
   const first = bl[0][0];
@@ -1450,14 +1517,14 @@ function othersHtml(skip){
       [0,1,2].forEach(lv => { const t = (VT[id] && VT[id][lv]) || e.t;
         h += `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em></div></div>`; });
       h += `</div>`;
-      h += `<div class="mut small" style="margin-top:6px">${[0,1,2].map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])}`).join("<br>")}</div>`;
+      h += `<div class="mut small" style="margin-top:6px">${[0,1,2].map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div>`;
       h += `<div class="mut small" style="margin-top:6px">${esc(e.c[0])}. ${YT[id] ? `<a href="https://www.youtube.com/shorts/${YT[id]}" data-yt="${YT[id]}" data-ytn="${esc(e.n)}" target="_blank" rel="noopener" style="color:inherit">Voir une vidéo</a>` : ""}</div></div>`;
     });
     h += `</div>`;
   });
   [["Échauffement", WARM], ["Retour au calme", COOL]].forEach(([tn, L]) => {
     h += `<div class="blk"><h3>${tn} · ${L.length}</h3>`;
-    L.forEach(w => { h += `<div class="ex"><h4>${esc(w.n)}</h4><div class="figs"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${w.a}" data-t="3" aria-hidden="true"></svg></button></div><div class="mut small" style="margin-top:6px">${esc(w.c)}</div></div>`; });
+    L.forEach(w => { h += `<div class="ex"><h4>${esc(w.n)}</h4><div class="figs"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${w.a}" data-t="3" aria-hidden="true"></svg></button></div><div class="mut small" style="margin-top:6px">${esc(w.c)} ${gearChips(gearOf(w.a, w.c))}</div></div>`; });
     h += `</div>`;
   });
   return h + `</div>`;
@@ -1555,7 +1622,7 @@ function renderPrev(){
     pr.forEach(id => { xn++;
       const e = EX[id];
       const gs = groups(id);
-      h += `<div class="ex"><h4>${xn}. ${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4><div class="figs">` + gs.map(g => `<button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${g.a}" data-t="${g.t}"></svg><span class="flab">${tagHtml(g,id)}</span></button>`).join("") + `</div><div><div class="vrow">`;
+      h += `<div class="ex"><h4>${xn}. ${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4>${gearDay(id).length ? `<div>${gearChips(gearDay(id))}</div>` : ""}<div class="figs">` + gs.map(g => `<button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${g.a}" data-t="${g.t}"></svg><span class="flab">${tagHtml(g,id)}</span></button>`).join("") + `</div><div><div class="vrow">`;
       [0,1].forEach(i => { if (!S.who[i]) return; const l = lvl(i,id);
         h += `<button class="vch" data-lv="${i}" data-id="${id}" aria-label="Changer la version de ${esc(S.p[i].n)}">${av(i)}<em class="lv${l}">${LVN[l]}</em>${esc(baseName(i,id))}</button>`;
         if (usesWeight(i,id)) h += `<button class="wch" data-w="${i}" data-id="${id}" style="color:${PCOL[i]}">${String(S.p[i].w[id] || 5).replace(".",",")} lb</button>`;
@@ -1620,13 +1687,14 @@ function enter(i, quiet){
     people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div><div>${esc(verName(p, s.ex))}</div><small>${esc(verDesc(p, s.ex))}</small></div></div>`).join("");
   }
   if (s.k === "rest" || s.k === "pause" || s.k === "set"){
-    const nx = R.steps.slice(i+1).find(x => x.k === "work");
+    const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i);
     if (s.k !== "set"){
     phase = s.k === "pause" ? "Pause eau" : "Repos";
     title = s.k === "pause" ? "Pause eau" : "Repos";
     cue = s.k === "pause" ? "Pause eau" : "Repos"; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
       if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
+      if (pt) cue = pt + ".";
       people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
   if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n;
@@ -1645,12 +1713,12 @@ function enter(i, quiet){
   playIcon();
   if (quiet) return;
   if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + "! On y va."); }
-  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"); say("Repos. Ensuite, " + (nx ? EX[nx.ex].n : "")); }
-  else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); say("Bravo, bloc terminé. Prenez une gorgée d'eau."); }
+  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. Ensuite, " + (nx ? EX[nx.ex].n : "") + "." + (pt ? " " + pt + "." : "")); }
+  else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Bravo! Prenez une gorgée d'eau." + (nx ? " Ensuite, " + EX[nx.ex].n + "." : "") + (pt ? " " + pt + "." : "")); }
   else if (s.k === "warm"){ beep(740,.2,.2); say(s.i === 0 ? "Échauffement. " + s.n : s.n); }
   else if (s.k === "cool"){ beep(587,.25,.2); say(s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n); }
   else if (s.k === "ready") say("Prêts? On commence dans 5 secondes.");
-  else if (s.k === "set"){ sfx("end"); say("Échauffement terminé. Placez-vous pour " + s.n + "."); }
+  else if (s.k === "set"){ sfx("end"); const pt = prepTxt(i); say("Échauffement terminé. Placez-vous pour " + s.n + "." + (pt ? " " + pt + "." : "")); }
 }
 function sideNeeded(s){
   if (s.side) return true;
