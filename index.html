@@ -555,6 +555,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <nav id="nav">
   <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Aujourd'hui</button>
+  <button data-go="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>Exercices</button>
   <button data-go="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 21h8"/></svg>Notre semaine</button>
   <button data-go="regl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</button>
 </nav>
@@ -612,7 +613,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-d";
+const APPV = "2026-12-31-e";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1437,10 +1438,10 @@ const FAMN = [["j","Jambes"],["d","Dos et fessiers"],["t","Tronc"],["h","Haut du
 let allObs = null;
 function othersHtml(skip){
   const ids = Object.keys(EX).filter(id => !EX[id].off && !skip.includes(id));
-  let h = `<div class="others"><h2 style="margin:26px 0 4px">Les autres exercices · ${ids.length}</h2><div class="mut small">Ils reviennent dans les prochaines séances, en rotation.</div>`;
+  let h = `<div class="others"><div class="blk"><h3>Tous les exercices · ${ids.length}</h3><div class="mut small">Les autres exercices de l'appli. Ils reviennent dans les prochaines séances, en rotation.</div></div>`;
   FAMN.forEach(([f, fn]) => {
     const l = ids.filter(id => FAM[id] === f); if (!l.length) return;
-    h += `<div class="blk"><h3>${fn} · ${l.length}</h3>`;
+    h += `<div class="blk">`;
     l.forEach(id => {
       const e = EX[id], v = VAR[id] || [e.a, e.a, e.a];
       h += `<div class="ex"><h4>${esc(e.n)}${CARDIO[id] ? ` <span class="mut small">(cardio)</span>` : ""}${e.need ? ` <span class="mut small">(avec ${esc((EQ.find(q => q[0] === e.need) || [,""])[1].toLowerCase())})</span>` : ""}</h4><div class="figs">`;
