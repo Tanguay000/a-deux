@@ -190,6 +190,9 @@ body.running nav,body.full nav{display:none}
 .rIc svg{position:static;transform:none;width:100%;height:100%}
 .ringS .rNum{padding-top:14%}
 .rCtl .play[hidden]{display:none}
+/* la consigne en ambre, sur une pastille foncée pour qu'elle se lise sur tous les fonds */
+#run .rCue{color:#ffbf47;background:rgba(18,10,4,.55)}
+
 .rSer{display:block;width:max-content;margin:6px auto 0;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.02em;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.2)}
 /* tout ce qui se lit en haut: titre, consigne, ensuite */
 .rTitle+.rCue{margin-top:8px}
@@ -639,7 +642,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-t";
+const APPV = "2026-12-31-u";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
