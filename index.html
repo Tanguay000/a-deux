@@ -46,6 +46,8 @@ h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.05;letter-spacing:.005em}
 .pair .av+.av{margin-left:-10px}
 .av.off{opacity:.35}
 .lvd+.lvd{margin-top:6px}
+#pList em.lv0,#pList em.lv1,#pList em.lv2{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;display:inline-block;line-height:1.4}
+.lvd b{color:var(--ink,inherit)}
 .whoAv{background:none;border:0;padding:4px;margin:-4px;cursor:pointer;color:inherit;font:inherit}
 .pair .whoAv+.whoAv{margin-left:2px}
 .av.off{filter:grayscale(1)}
@@ -643,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-z9";
+const APPV = "2026-12-31-za";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1707,7 +1709,7 @@ function renderPrev(){
   });
   h += `</div>`;
   h += `<div class="blk"><h3>Retour au calme · ${fmtMin(coolList().length*COOL_D)}</h3><div class="mut small">${coolList().map(w => esc(w.n)).join(" · ")}</div></div>`;
-  h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Les trois versions sont dessinées côte à côte. Touchez Boss ou Marie-Pierre en haut pour voir seulement votre version partout, et pour la changer ou choisir votre haltère sous chaque exercice. Retouchez pour revoir les trois. Touchez la charge pour choisir votre haltère. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
+  h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Les trois versions sont dessinées côte à côte. Touchez Boss ou Marie-Pierre en haut pour voir seulement votre version partout, et pour la changer ou choisir votre haltère sous chaque exercice. Retouchez pour revoir les trois. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
   h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
