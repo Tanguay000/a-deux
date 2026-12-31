@@ -655,7 +655,7 @@ const EX = {
 const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[1,2]};
 
 const WARM = [
-  {a:"genoux", n:"Marche sur place", c:"Balance les bras, réveille le corps."},
+  {a:"marche", n:"Marche sur place", c:"Balance les bras, réveille le corps."},
   {a:"bras", n:"Cercles de bras", c:"Petits cercles vers l'avant, puis vers l'arrière."},
   {a:"rotation", n:"Rotations du tronc", c:"Tourne doucement les épaules de gauche à droite."},
   {a:"balance", n:"Balancements de jambe", c:"Tiens-toi au comptoir. Change de jambe à mi-temps.", side:1},
@@ -896,6 +896,11 @@ const AN = {
   birddog2:{alt:1, lie:1, fd:[-.1,0], p:[{N:[.33,.55],P:[-.22,.55],E1:[.1,.35],W1:[-.05,.4],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[.05,.3],A2:[-.35,.25]},{N:[.33,.55],P:[-.22,.55],E1:[.6,.58],W1:[.88,.6],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[-.67,.55],A2:[-1.08,.55]}]},
   deadbug0:{alt:1, lie:1, fd:[.04,.1], p:[{N:[-.52,.1],P:[0,.1],E1:[-.52,.38],W1:[-.52,.65],K1:[.02,.56],A1:[.44,.56]},{N:[-.52,.1],P:[0,.1],E1:[-.52,.38],W1:[-.52,.65],K1:[.02,.56],A1:[.44,.56],K2:[.3,.5],A2:[.42,.08]}]},
   deadbug2:{alt:1, lie:1, fd:[.04,.1], p:[{N:[-.52,.1],P:[0,.1],E1:[-.52,.38],W1:[-.52,.65],K1:[.12,.54],A1:[.3,.97]},{N:[-.52,.1],P:[0,.1],E1:[-.8,.25],W1:[-1.07,.13],E2:[-.52,.38],W2:[-.52,.65],K1:[.12,.54],A1:[.3,.97],K2:[.44,.2],A2:[.88,.12]}]},
+  // Marche sur place en 3 temps: un genou monte, les deux pieds au sol, l'autre genou monte; les bras balancent à l'opposé
+  marche:{p:[
+    P({N:[.01,1.49],P:[.01,.96],K1:[.25,.78],A1:[.2,.36],K2:[.03,.51],A2:[0,.05],E1:[-.15,1.26],W1:[-.3,1.06],E2:[.16,1.25],W2:[.36,1.1]}),
+    P({K1:[.03,.5],A1:[0,.05],K2:[.03,.5],A2:[0,.05],E1:[.02,1.21],W1:[.04,.94],E2:[.02,1.21],W2:[.04,.94]}),
+    P({N:[.01,1.49],P:[.01,.96],K2:[.25,.78],A2:[.2,.36],K1:[.03,.51],A1:[0,.05],E2:[-.15,1.26],W2:[-.3,1.06],E1:[.16,1.25],W1:[.36,1.1]})]},
   genoux0:{p:[P({K1:[.32,.8],A1:[.28,.36],K2:[.02,.5],A2:[0,.05],E1:[-.1,1.22],W1:[-.15,.96],E2:[.1,1.22],W2:[.2,.98]}), P({K2:[.32,.8],A2:[.28,.36],K1:[.02,.5],A1:[0,.05],E2:[-.1,1.22],W2:[-.15,.96],E1:[.1,1.22],W1:[.2,.98]})]},
   boxe2:{p:[P({N:[0,1.47],K1:[.12,.5],A1:[.2,.05],K2:[-.12,.5],A2:[-.22,.05],E1:[.3,1.42],W1:[.6,1.42],E2:[.12,1.2],W2:[.2,1.43]}), {N:[.02,1],P:[-.3,.55],K1:[.14,.52],A1:[.2,.05],K2:[.08,.5],A2:[-.05,.05],E1:[.15,.8],W1:[.2,1.05],E2:[.1,.82],W2:[.16,1.07]}]},
   equilibre0:{prop:[["counter",.6]], p:[P({K1:[.13,.5],A1:[.15,.05],K2:[-.04,.5],A2:[-.06,.05],E1:[.22,1.22],W1:[.5,1.02],E2:[-.06,1.2],W2:[-.04,.93]}), P({N:[.015,1.48],K1:[.13,.5],A1:[.15,.05],K2:[-.04,.5],A2:[-.06,.05],E1:[.23,1.22],W1:[.5,1.02],E2:[-.06,1.2],W2:[-.04,.93]})]},
@@ -905,7 +910,7 @@ const AN = {
 const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes0","pompes","pompes2"], fente:["fente0","fente","fente2"], pont:["pont","pont","pont2"],
   planche:["planche0","planche","planche2"], dos:["dos0","dos","dos2"], rowing:["rowing0","rowing","rowing"], tirage:["tirage0","tirage","tirage"],
   presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step","step","step2"],
-  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["genoux0","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"]};
+  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"]};
 const VT = {pont:[3,4,3.4], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[2.8,2.4,2.6], squat:[3.2,3,3.2]};
 function animFor(pi, id){
   const l = lvl(pi,id);
