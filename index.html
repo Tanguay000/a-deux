@@ -532,13 +532,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       </div>
     </div>
     <div class="sec stats" id="stats"></div>
-    <div class="sec">
-      <div class="card">
-        <div class="row"><h2 style="margin:0;font-size:24px" class="sp" id="iTitle">Intensité</h2><b id="iBadge" class="chip on" style="min-height:32px;padding:0 12px"></b></div>
-        <div class="mut small" id="iSub" style="margin-top:4px"></div>
-        <div class="steps" id="iSteps"></div>
-      </div>
-    </div>
     <div class="sec"><h2>Trophées</h2><div class="badges" id="jBadges"></div></div>
     <div class="sec"><h2>Vos séances</h2><div class="hist" id="jHist"></div></div>
     <p class="note">Allez-y doucement au début. Une douleur, un étourdissement ou un gros essoufflement : on arrête. Si une douleur revient, parlez-en à votre médecin.</p>
@@ -570,7 +563,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     <div class="sec">
       <h2>Programme</h2>
       <div class="field"><label>Séances visées par semaine</label><div class="segc" id="rGoal"></div></div>
-      <div class="field"><label>Intensité</label><div class="segc" id="rInt"></div><div class="mut small" style="margin-top:6px">« Auto » monte d'un niveau toutes les 6 séances.</div></div>
     </div>
     <div class="sec">
       <button class="btn soft" id="rReset" style="color:#d92d20">Tout effacer</button>
@@ -641,7 +633,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-v";
+const APPV = "2026-12-31-w";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -872,6 +864,7 @@ function load(){
   for (const k in d.eq) if (S.eq[k] === undefined) S.eq[k] = d.eq[k];
   S.p.forEach((p,i) => { p.lv = p.lv || {}; p.w = p.w || d.p[i].w; });
   S.walks = S.walks.map(x => typeof x === "number" ? {t:x, m:20, who:[1,1]} : x);
+  S.set.int = -1;
   S.who = [1,1]; // les séances se font à deux; les boutons de l'onglet Exercices servent seulement à filtrer
 }
 function fixNames(){ S.p[0].n = "Boss"; S.p[1].n = "Marie-Pierre"; }
@@ -889,7 +882,8 @@ function fmtTime(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + "
 
 /* ---------- calculs ---------- */
 const total = () => S.sess.length;
-function intensity(){ return S.set.int >= 0 ? S.set.int : 2; }
+// Rythme unique: 40 s d'effort, 20 s de repos. On progresse avec les versions (facile, normal, défi).
+function intensity(){ return 2; }
 function nextKey(){ return "A"; }
 function resolve(id){ let e = EX[id], g = 0; while (e.need && !S.eq[e.need] && g++ < 4){ id = e.alt; e = EX[id]; } return id; }
 function lvl(pi, id){ const p = S.p[pi]; return clamp(p.lv[id] ?? p.def, 0, 2); }
@@ -1928,12 +1922,6 @@ function renderStats(){
   const mins = Math.round(S.sess.reduce((a,x) => a + (x.d || 0), 0) / 60);
   $("stats").innerHTML = [[total(), total() > 1 ? "séances" : "séance"], [mins, "minutes"], [weekStreak(), "semaines de suite"]]
     .map(([v,l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  // intensité
-  const it = intensity(), I = INT[it];
-  $("iBadge").textContent = "Niveau " + (it+1);
-  const until = 6 - total() % 6;
-  $("iSub").textContent = `${I.w} s d'effort, ${I.r} s de repos. ` + (S.set.int >= 0 ? "Réglé à la main." : "Rythme de base, le même à chaque séance. Montez vos versions d'exercices pour progresser.");
-  $("iSteps").innerHTML = INT.map((_,i) => `<i class="${i <= it ? "on" : ""}"></i>`).join("");
 }
 function renderWeek(){
   const now = Date.now(), ws = weekStart(now), wc = weekCount(now), wn = weekWalks(now), goal = S.set.goal;
@@ -1976,7 +1964,7 @@ function renderJour(){
     const d = fmtDate(x.t);
     if (x.w) return `<div class="hi"><span class="tag walk">M</span><div class="sp"><b>Marche</b><div class="small mut">${esc(d)}</div></div><span class="pair">${x.w.who[0] ? av(0) : ""}${x.w.who[1] ? av(1) : ""}</span><button class="del" data-dw="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
     const s = x.s, rt = s.r ? s.r.map((v,i) => v == null || !s.who[i] ? "" : `${esc(S.p[i].n)} : ${["facile","correct","difficile"][v]}`).filter(Boolean).join(" · ") : "";
-    return `<div class="hi"><span class="tag">✓</span><div class="sp"><b>${esc(SES[s.k] ? SES[s.k].n : "")}</b><div class="small mut">${esc(d)} · ${Math.round(s.d/60)} min · niveau ${(s.int||0)+1}${rt ? " · " + rt : ""}</div></div><span class="pair">${s.who[0] ? av(0) : ""}${s.who[1] ? av(1) : ""}</span><button class="del" data-ds="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+    return `<div class="hi"><span class="tag">✓</span><div class="sp"><b>${esc(SES[s.k] ? SES[s.k].n : "")}</b><div class="small mut">${esc(d)} · ${Math.round(s.d/60)} min${rt ? " · " + rt : ""}</div></div><span class="pair">${s.who[0] ? av(0) : ""}${s.who[1] ? av(1) : ""}</span><button class="del" data-ds="${x.i}" aria-label="Effacer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join("");
 }
 $("jHist").onclick = async e => {
@@ -2001,7 +1989,6 @@ function renderRegl(){
   });
   $("rEq").innerHTML = EQ.map(([k,l,s]) => toggleRow(l, s, S.eq[k], `data-eq="${k}"`)).join("");
   segc("rGoal", [[3,"3"],[4,"4"],[5,"5"],[6,"6"]], S.set.goal, v => { S.set.goal = v; save(); renderRegl(); });
-  segc("rInt", [[-1,"Base"],[0,"1"],[1,"2"],[2,"3"],[3,"4"]], S.set.int, v => { S.set.int = v; save(); renderRegl(); });
   renderSnd();
   $("rSound").innerHTML = toggleRow("Bips", "Décompte et changements d'exercice", S.set.sound, `data-set="sound"`) + toggleRow("Voix", "Annonce le nom des exercices", S.set.voice, `data-set="voice"`);
 }
