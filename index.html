@@ -441,6 +441,9 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 @media(max-height:720px){.ctlRow .goRound{height:54px;font-size:30px}.durBtn,.ctlRow .walkR{min-height:50px}.quad{min-height:120px}}
 /* Accueil sans date ni pastilles M / MP: tout l'espace aux bonshommes, Go plus gros */
 .hero .top{display:none}
+/* qui s'entraîne: deux pastilles dans le coin, sans prendre de place */
+#hPair{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2}
+#hPair .av{width:34px;height:34px;font-size:13px}
 .hero .tabs{margin-top:0}
 .ctlRow{max-width:520px;margin-top:10px}
 .ctlRow .goRound{height:74px;font-size:44px;border-width:4px}
@@ -466,10 +469,10 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 <!-- ACCUEIL -->
 <section id="home" class="view on">
   <div class="hero">
+    <div class="pair" id="hPair" role="group" aria-label="Qui s'entraîne"></div>
     <div class="wrap">
       <div class="top">
         <div><div class="team" id="hDate"></div></div>
-        <div class="pair" id="hPair" role="group" aria-label="Qui s'entraîne"></div>
       </div>
       <div class="tabs" id="hTabs" role="tablist" aria-label="Choisir la séance"></div>
       <div class="heroMain">
@@ -637,7 +640,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-z";
+const APPV = "2026-12-31-z2";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
