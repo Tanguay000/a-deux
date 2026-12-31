@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zzf";
+const APPV = "2026-12-31-zzg";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -815,7 +815,7 @@ const WARM_FIRST = ["marche","talons0","marcheRot","boxe"];
 const COOL = [
   {a:"mollet", n:"Étirement des mollets", c:"Mains sur le comptoir, jambe arrière tendue. Change à mi-temps.", side:1},
   {a:"quad", n:"Étirement des cuisses", c:"Tiens le comptoir et attrape ton pied derrière. Change à mi-temps.", side:1},
-  {a:"ischio", n:"Arrière des cuisses", c:"Penche-toi, dos droit, les mains sur un bloc ou sur les cuisses.", cb:"Penche-toi, dos droit, les mains sur les cuisses."},
+  {a:"ischio", n:"Arrière des cuisses", c:"Genoux souples, pousse les fesses vers l'arrière, le dos droit, en glissant les mains sur les cuisses jusqu'aux genoux, puis remonte. Ça étire l'arrière des cuisses."},
   {a:"souffle", n:"Respiration profonde", c:"Debout, les bras détendus. Inspire 4 secondes, la poitrine se gonfle, puis expire 6 secondes."}
 ];
 
@@ -1102,7 +1102,8 @@ const AN = {
   balance:{prop:[["counter",.6]], p:[P({K1:[.25,.55],A1:[.5,.2],K2:[0,.5],A2:[0,.05],E1:[.24,1.22],W1:[.5,.96]}), P({K1:[-.2,.55],A1:[-.42,.2],K2:[0,.5],A2:[0,.05],E1:[.24,1.22],W1:[.5,.96]})]},
   mollet:{prop:[["wall",.75]], p:[{N:[.3,1.36],P:[0,.92],E1:[.5,1.34],W1:[.72,1.42],K1:[.26,.5],A1:[.22,.05],K2:[-.18,.5],A2:[-.42,.05]},{N:[.35,1.33],P:[.04,.9],E1:[.53,1.33],W1:[.72,1.42],K1:[.3,.5],A1:[.22,.05],K2:[-.16,.49],A2:[-.42,.05]}]},
   quad:{prop:[["counter",.6]], p:[P({K1:[.03,.5],A1:[-.3,.82],E1:[-.16,1.18],W1:[-.3,.88],K2:[.02,.5],A2:[0,.05],E2:[.24,1.22],W2:[.5,.96]}), P({N:[.01,1.49],K1:[.0,.5],A1:[-.32,.84],E1:[-.17,1.18],W1:[-.31,.9],K2:[.02,.5],A2:[0,.05],E2:[.24,1.22],W2:[.5,.96]})]},
-  ischio:{prop:[["blocks",.62]], p:[{N:[.4,.92],P:[-.12,1.0],E1:[.6,.72],W1:[.68,.4],K1:[0,.52],A1:[0,.05]},{N:[.38,.8],P:[-.14,.98],E1:[.6,.66],W1:[.68,.4],K1:[0,.52],A1:[0,.05]}]},
+  // Arrière des cuisses: debout de profil, genoux souples; les fesses reculent, le dos reste droit et les mains glissent sur les cuisses jusqu'aux genoux.
+
   souffle:(() => {
     // debout, vu de face, les bras calmes le long du corps; la poitrine gonfle à l'inspiration (4 s) et redescend à l'expiration (6 s)
     const st = (b, d) => F({N:[0, 1.48 + .03*b], E1:[-.25 - .02*b, 1.2], W1:[-.25,.94], E2:[.25 + .02*b, 1.2], W2:[.25,.94], BR:[b,0], D:d});
@@ -1285,6 +1286,22 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     s > 0 ? {K2:[.08,.78], A2:[.12,.38]} : {K1:[-.08,.78], A1:[-.12,.38]}));
   AN.marcheRot = {front:1, sheer:1, loop:1, loopMul:2.6, p:[{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]}]}; // vue de trois quarts: le haut du corps tourne et le coude descend vers le genou qui monte
 })();
+// Arrière des cuisses: debout de profil, genoux souples; les fesses reculent, le dos reste droit et les mains glissent
+// sur le devant des cuisses jusqu'aux genoux, puis il remonte. Ombrage pâle derrière la cuisse (le muscle qui s'étire).
+(() => {
+  const L = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t];
+  const p = [];
+  for (let i = 0; i <= 6; i++){
+    const t = i/6, P = L([0,.95], [-.2,.88], t), K = L([.03,.5], [.07,.49], t);
+    const ang = (5 + 63*t)*Math.PI/180, N = [P[0] + .53*Math.sin(ang), P[1] + .53*Math.cos(ang)];
+    const tx = K[0] - P[0], ty = K[1] - P[1], m = Math.hypot(tx, ty), f = .22 + .66*t;
+    const W = [P[0] + tx*f + (-ty/m)*.065, P[1] + ty*f + (tx/m)*.065];      // sur le devant de la cuisse
+    const mx = (N[0] + W[0])/2, my = (N[1] + W[1])/2, dx = W[0] - N[0], dy = W[1] - N[1], dm = Math.hypot(dx, dy);
+    const E = [mx + (-dy/dm)*.06, my + (dx/dm)*.06];
+    p.push({N, P, E1:E, W1:W, E2:E, W2:W, K1:K, A1:[0,.05]});
+  }
+  AN.ischio = {butt:1, ham:1, hands:1, p};
+})();
 // Genou-coude debout: vue de face, un peu d'en haut, mains derrière la tête. Le genou monte, le coude opposé descend vers lui avec une rotation du tronc,
 // puis retour au centre (les deux pieds au sol) avant l'autre côté. Mouvement continu, jambes jamais croisées.
 (() => {
@@ -1462,6 +1479,8 @@ function mkFig(svg, a, opt = {}){
   const limbs = parent => {
     const ad = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
     const L = {
+      // ombrage pâle derrière la cuisse: le muscle qui s'étire (arrière des cuisses)
+      ham: A.ham ? ad("polyline", {"stroke-width":.17, opacity:.22}) : null,
       leg2: ad("polyline", Object.assign({"stroke-width":.09}, far)),
       arm2: ad("polyline", Object.assign({"stroke-width":.075}, far)),
       bt: A.butt ? ad("ellipse", {rx:.065, ry:.12, fill:"currentColor", stroke:"none"}) : null,
@@ -1569,6 +1588,7 @@ function drawFig(f, k, LL, side){
   }
   }
   if (L.bt){ L.bt.setAttribute("cx", o.P[0] - .045); L.bt.setAttribute("cy", o.P[1] - .1); }
+  if (L.ham) L.ham.setAttribute("points", pts([o.P[0] - .04, o.P[1] - .06], [o.K1[0] - .035, o.K1[1] + .04]));
   L.head.setAttribute("cx", H[0]); L.head.setAttribute("cy", H[1]);
   if (L.face){
     // u: du cou vers le haut de la tête; r: de travers. Les yeux et la bouche suivent l'orientation de la tête
