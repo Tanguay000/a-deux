@@ -563,6 +563,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     <div class="sec">
       <h2>Programme</h2>
       <div class="field"><label>Séances visées par semaine</label><div class="segc" id="rGoal"></div></div>
+      <div class="field"><label>Intensité</label><div class="segc" id="rInt"></div><div class="mut small" id="rIntS" style="margin-top:6px"></div></div>
     </div>
     <div class="sec">
       <button class="btn soft" id="rReset" style="color:#d92d20">Tout effacer</button>
@@ -633,7 +634,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-w";
+const APPV = "2026-12-31-x";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -812,7 +813,9 @@ const SES = {
   C: {n:"Corps complet", b:[["genoux","equilibre"],["boxe","step"],["birddog","deadbug"]], x:["pont","planche"], y:["squat","mollets"]}
 };
 const ORDER = ["A","B","C"];
-const INT = [{w:30,r:30},{w:35,r:25},{w:40,r:20},{w:45,r:15}];
+const INT = [{w:30,r:30},{w:35,r:25},{w:40,r:20},{w:45,r:15},{w:50,r:10}];
+// Intensité choisie dans les réglages: Basse 40/20 (par défaut), Moyenne 45/15, Haute 50/10. Le repos change seulement entre les 2 séries d'un même exercice.
+const INTS = [[2,"Basse"],[3,"Moyenne"],[4,"Haute"]];
 const ROUNDS = 2, WARM_D = 30, COOL_D = 30, PAUSE_D = 30, TRANS_D = 25;
 // 15 min: 3 blocs, échauffement 2 min, retour au calme 1 min 30. 20 min: 4 blocs, 2 min 30 et 2 min.
 // 25 min: 5 blocs, échauffement 3 min, retour au calme 2 min
@@ -864,7 +867,7 @@ function load(){
   for (const k in d.eq) if (S.eq[k] === undefined) S.eq[k] = d.eq[k];
   S.p.forEach((p,i) => { p.lv = p.lv || {}; p.w = p.w || d.p[i].w; });
   S.walks = S.walks.map(x => typeof x === "number" ? {t:x, m:20, who:[1,1]} : x);
-  S.set.int = -1;
+  if (S.set.iv !== 2){ S.set.int = 2; S.set.iv = 2; } // nouveau réglage: tout le monde repart à Basse
   S.who = [1,1]; // les séances se font à deux; les boutons de l'onglet Exercices servent seulement à filtrer
 }
 function fixNames(){ S.p[0].n = "Boss"; S.p[1].n = "Marie-Pierre"; }
@@ -882,8 +885,7 @@ function fmtTime(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + "
 
 /* ---------- calculs ---------- */
 const total = () => S.sess.length;
-// Rythme unique: 40 s d'effort, 20 s de repos. On progresse avec les versions (facile, normal, défi).
-function intensity(){ return 2; }
+function intensity(){ return [2,3,4].includes(S.set.int) ? S.set.int : 2; }
 function nextKey(){ return "A"; }
 function resolve(id){ let e = EX[id], g = 0; while (e.need && !S.eq[e.need] && g++ < 4){ id = e.alt; e = EX[id]; } return id; }
 function lvl(pi, id){ const p = S.p[pi]; return clamp(p.lv[id] ?? p.def, 0, 2); }
@@ -1989,6 +1991,8 @@ function renderRegl(){
   });
   $("rEq").innerHTML = EQ.map(([k,l,s]) => toggleRow(l, s, S.eq[k], `data-eq="${k}"`)).join("");
   segc("rGoal", [[3,"3"],[4,"4"],[5,"5"],[6,"6"]], S.set.goal, v => { S.set.goal = v; save(); renderRegl(); });
+  segc("rInt", INTS, intensity(), v => { S.set.int = v; save(); renderRegl(); });
+  { const I = INT[intensity()]; $("rIntS").textContent = `${I.w} s d'effort, ${I.r} s de repos entre les 2 séries. Même séance, plus d'effort et moins de repos entre les séries.`; }
   renderSnd();
   $("rSound").innerHTML = toggleRow("Bips", "Décompte et changements d'exercice", S.set.sound, `data-set="sound"`) + toggleRow("Voix", "Annonce le nom des exercices", S.set.voice, `data-set="voice"`);
 }
