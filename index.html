@@ -527,7 +527,8 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <button class="btn soft" id="rTest" style="margin-top:8px">Tester le son</button>
       <div class="mut small" id="rTestMsg" style="margin-top:8px" aria-live="polite"></div>
     </div>
-    <details class="more sec"><summary class="btn soft">Plus de réglages</summary>
+    <div class="sec"><button class="btn soft" id="rMoreBtn" aria-expanded="false" style="width:100%">Plus de réglages</button></div>
+    <div id="rMore" hidden>
     <div class="sec">
       <h2>Programme</h2>
       <div class="field"><label>Séances visées par semaine</label><div class="segc" id="rGoal"></div></div>
@@ -537,7 +538,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <button class="btn soft" id="rReset" style="color:#d92d20">Tout effacer</button>
       <p class="note">Vos données restent dans ce téléphone, dans ce navigateur.</p>
     </div>
-    </details>
+    </div>
   </div>
 </section>
 
@@ -1666,6 +1667,12 @@ $("rTest").onclick = async () => {
   }, 3200);
 };
 function renderSnd(){}
+// « Plus de réglages »: vrai bouton (le menu dépliant ne réagissait pas sur certains téléphones)
+$("rMoreBtn").onclick = () => {
+  const m = $("rMore"), open = m.hidden; m.hidden = !open;
+  $("rMoreBtn").setAttribute("aria-expanded", open); $("rMoreBtn").textContent = open ? "Moins de réglages" : "Plus de réglages";
+  if (open) setTimeout(() => { try{ m.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){ m.scrollIntoView(); } }, 30);
+};
 $("rReset").onclick = async () => {
   const r = await ask("Tout effacer?", "Les séances, les marches, les trophées et les réglages seront effacés de ce téléphone.", [["Annuler","soft"],["Tout effacer","hot"]]);
   if (r !== 1) return; S = DEF(); fixNames(); save(); go("home");
