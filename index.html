@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zi";
+const APPV = "2026-12-31-zj";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1184,14 +1184,18 @@ AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1
     return p; };
   AN.equilibre0 = {prop:[["counter",.6]], loop:1, loopMul:1.5, p:cyc(armC)};
   AN.equilibre = {loop:1, loopMul:1.2, p:cyc(armF)};
+  // Défi: le vélo de profil (avant puis arrière, sans appui, on voit bien le genou), puis de face pour la jambe sur le côté en petits coups
+  const armD = {E1:[.24,1.26], W1:[.5,1.2], E2:[-.24,1.26], W2:[-.5,1.2]};
+  const side = cyc(armD);
   const st = {N:[.03,1.48], P:[.03,.95], E1:[-.4,1.24], W1:[-.62,1.18], E2:[.42,1.24], W2:[.64,1.18], K2:[.12,.5], A2:[.12,.05]};
   const g = (K, A) => F(Object.assign({}, st, {K1:K, A1:A}));
-  const dn = g([-.08,.51],[-.09,.07]), mid = g([-.07,.66],[-.09,.26]), up = g([-.05,.84],[-.09,.44]);
-  const sd = g([-.28,.54],[-.44,.17]), sh = g([-.31,.57],[-.52,.26]);
-  AN.equilibre2 = {front:1, loop:1, loopMul:1.6, p:[dn, mid, up, mid, dn, mid, up, mid, dn, sd, sh, sd, sh, sd, sh, dn]};
-  // à mi-temps, l'autre pied: même mouvement vu en miroir (sinon les jambes se croiseraient)
-  const mir = o => { const m = {}, sw = {K1:"K2",K2:"K1",A1:"A2",A2:"A1",E1:"E2",E2:"E1",W1:"W2",W2:"W1"}; for (const k in o) m[sw[k] || k] = Array.isArray(o[k]) && o[k].length === 2 ? [-o[k][0], o[k][1]] : o[k]; return m; };
-  AN.equilibre2.p2 = AN.equilibre2.p.map(mir);
+  const dn = g([-.08,.51],[-.09,.07]), sd = g([-.28,.54],[-.44,.17]), sh = g([-.31,.57],[-.52,.26]);
+  const front = [dn, sd, sh, sd, sh, sd, sh, dn];
+  AN.equilibre2 = {loop:1, loopMul:2.2, frontFrom:side.length, frontTo:side.length + front.length - 1, p:[...side, ...front, side[0]]};
+  // à mi-temps, l'autre pied: de profil on échange les jambes, de face on dessine en miroir (sinon les jambes se croiseraient)
+  const sw = {K1:"K2",K2:"K1",A1:"A2",A2:"A1",E1:"E2",E2:"E1",W1:"W2",W2:"W1"};
+  const swp = (o, neg) => { const m = {}; for (const k in o) m[sw[k] || k] = neg && Array.isArray(o[k]) && o[k].length === 2 ? [-o[k][0], o[k][1]] : o[k]; return m; };
+  AN.equilibre2.p2 = AN.equilibre2.p.map((o, i) => swp(o, i >= AN.equilibre2.frontFrom && i <= AN.equilibre2.frontTo));
 })();
 // Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
 Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
@@ -1363,7 +1367,7 @@ function mkFig(svg, a, opt = {}){
       leg1: ad("polyline", {"stroke-width":.095}),
       arm1: ad("polyline", {"stroke-width":.08}),
       head: ad("circle", {r:.115, fill:"currentColor", stroke:"none"}),
-      sh: A.front ? ad("polyline", {"stroke-width":.08, fill:"currentColor"}) : null,
+      sh: A.front || A.frontFrom ? ad("polyline", {"stroke-width":.08, fill:"currentColor"}) : null,
       db1: null, db2: null
     };
     // Petit visage: la tête devient un cercle avec deux yeux et un sourire, pour voir de quel côté regarde la personne
@@ -1407,6 +1411,16 @@ const pts = (...p) => p.map(x => x[0].toFixed(3) + "," + x[1].toFixed(3)).join("
 // Mouvements en alternance: la 2e moitié du cycle se fait avec l'autre bras ou l'autre jambe
 function swapSides(o){ [["E1","E2"],["W1","W2"],["K1","K2"],["A1","A2"]].forEach(([a,b]) => { const t = o[a]; o[a] = o[b]; o[b] = t; }); return o; }
 function drawFig(f, k, LL, side){
+  // Animation qui change de vue (de profil puis de face): coupe nette entre les deux vues, sans morphing
+  let fr = f.A.front;
+  if (f.A.frontFrom){
+    const n = f.A.p.length - 1, x = k*n, i = Math.min(n-1, Math.floor(x + 1e-9)), a = f.A.frontFrom, b = f.A.frontTo;
+    if (i === a-1 || i === b){ k = (x - i < .5 ? i : i + 1)/n; const j = Math.round(k*n); fr = j >= a && j <= b; }
+    else fr = i >= a && i < b;
+    const Lx = LL || f.L;
+    if (Lx.sh) Lx.sh.style.display = fr ? "" : "none";
+    Lx.leg2.setAttribute("opacity", fr ? 1 : .45); Lx.arm2.setAttribute("opacity", fr ? 1 : .45);
+  }
   const o = side ? (f.A.p2 ? pose(Object.assign({}, f.A, {p:f.A.p2}), k) : swapSides(pose(f.A, k))) : pose(f.A, k), L = LL || f.L;
   const B = o.M || o.P, dx = o.N[0]-B[0], dy = o.N[1]-B[1], m = Math.hypot(dx,dy) || 1;
   const H = [o.N[0] + dx/m*.21, o.N[1] + dy/m*.21];
@@ -1424,7 +1438,7 @@ function drawFig(f, k, LL, side){
   } else {
   if (o.M) L.torso.setAttribute("points", pts(o.N, o.M, o.P));
   else { L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]); }
-  if (f.A.front){
+  if (fr){
     // de face: chaque bras part de son épaule, chaque jambe de sa hanche, les pieds vers l'extérieur
     const sL = [o.N[0]-.17, o.N[1]-.04], sR = [o.N[0]+.17, o.N[1]-.04], hL = [o.P[0]-.1, o.P[1]], hR = [o.P[0]+.1, o.P[1]];
     L.sh.setAttribute("points", pts(sL, sR, hR, hL, sL));
