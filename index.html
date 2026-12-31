@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zf";
+const APPV = "2026-12-31-zg";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1183,19 +1183,21 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   AN.talons = mk([.15,.52], [-.17,.8], .05);
   AN.talons2 = mk([.15,.53], [-.16,.83], .1);
 })();
-// Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au sol des hanches): avant, côté, arrière, autre côté.
+// Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au niveau des hanches): avant, côté, arrière, autre côté.
+// Facile: petit cercle, jambes presque droites. Normal: cercle moyen, genoux souples. Défi: grand cercle, genoux bien pliés qui suivent le bassin.
 (() => {
-  const mk = r => {
+  const mk = (r, bend) => {
     const p = [];
     for (let i = 0; i <= 8; i++){
-      const a = i/8*Math.PI*2, fwd = Math.cos(a), x = r*Math.sin(a), y = .95 - .035*fwd - .01;
-      const nx = -.25*x;
-      p.push(F({N:[nx,1.48], P:[x,y], E1:[nx-.34,1.17], W1:[x-.15,y+.06], E2:[nx+.34,1.17], W2:[x+.15,y+.06],
-        K1:[-.19 + .45*x - .03*fwd, .5 - .015*fwd], A1:[-.16,.05], K2:[.19 + .45*x + .03*fwd, .5 - .015*fwd], A2:[.16,.05]}));
+      const a = i/8*Math.PI*2, fwd = Math.cos(a), x = r*Math.sin(a), y = .95 - bend - r*.35*fwd - .01;
+      const nx = -.3*x, ny = 1.48 - bend*.9;
+      p.push(F({N:[nx,ny], P:[x,y], E1:[nx-.34,ny-.31], W1:[x-.15,y+.06], E2:[nx+.34,ny-.31], W2:[x+.15,y+.06],
+        K1:[-.19 - bend*1.2 + .7*x - r*.5*fwd, .5 - bend*.4 - r*.25*fwd], A1:[-.17,.05],
+        K2:[.19 + bend*1.2 + .7*x + r*.5*fwd, .5 - bend*.4 - r*.25*fwd], A2:[.17,.05]}));
     }
-    return {front:1, loop:1, ring:[r + .07, .95 - .01], p};
+    return {front:1, loop:1, ring:[r + .07, .95 - bend - .01], p};
   };
-  AN.hanches0 = mk(.07); AN.hanches = mk(.11); AN.hanches2 = mk(.15);
+  AN.hanches0 = mk(.05, 0); AN.hanches = mk(.11, .03); AN.hanches2 = mk(.2, .08);
 })();
 // Flexion sur le côté: lente, avec une tenue de chaque côté. Une main glisse le long de la cuisse, l'autre bras passe par-dessus la tête.
 (() => {
