@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zv";
+const APPV = "2026-12-31-zy";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -767,7 +767,7 @@ const EX = {
     d:["À quatre pattes, arrondis un peu le dos, puis creuse-le doucement.","Arrondis le dos en rentrant le menton, puis creuse-le en regardant devant.","Même chose, très lentement, avec une grande respiration."],
     c:["Inspire en creusant","Expire en arrondissant","Les bras restent tendus"], q:"chat vache exercice"},
   rotation: {n:"Rotations du tronc", a:"rotation", t:2.6, v:["Rotations assis","Rotations du tronc","Rotations, grande amplitude"],
-    d:["Assis sur la chaise, mains sur les épaules, tourne doucement à gauche, puis à droite.","Debout, bras devant, tourne les épaules à gauche, puis à droite.","Même chose, en allant plus loin, les hanches face à l'avant."],
+    d:["Assis sur la chaise, les mains sur la poitrine et les coudes ouverts, tourne doucement les épaules à gauche, puis à droite.","Debout, les mains sur la poitrine et les coudes ouverts, tourne les épaules à gauche, puis à droite. Les hanches restent face à l'avant.","Même chose, en allant plus loin, les hanches toujours face à l'avant."],
     c:["Les hanches restent face à l'avant","Tourne avec le haut du dos","Respire"], q:"rotation du tronc debout"},
   aiguille: {n:"Enfiler l'aiguille", a:"aiguille", t:4, v:["Enfiler l'aiguille, petit mouvement","Enfiler l'aiguille","Enfiler l'aiguille lent"],
     d:["À quatre pattes, ouvre un bras vers le plafond, puis glisse-le un peu sous le corps. Change à mi-temps.","Ouvre le bras vers le plafond, puis glisse-le sous le corps, l'épaule vers le sol. Change à mi-temps.","Même chose, en tenant 2 secondes à chaque bout. Change à mi-temps."],
@@ -800,7 +800,7 @@ const CARDIO = {genoux:1, boxe:1, talons:1, grimpeur:1, step:1};
 const WARM = [
   {a:"marche", n:"Marche sur place", c:"Balance les bras, réveille le corps."},
   {a:"bras", n:"Cercles de bras", c:"Petits cercles vers l'avant, puis vers l'arrière."},
-  {a:"rotation", n:"Rotations du tronc", c:"Tourne doucement les épaules de gauche à droite."},
+  {a:"rotation", n:"Rotations du tronc", c:"Les mains sur la poitrine, coudes ouverts, tourne doucement les épaules de gauche à droite. Les hanches restent face à l'avant."},
   {a:"balance", n:"Balancements de jambe", c:"Tiens-toi au comptoir. Change de jambe à mi-temps.", side:1},
   {a:"squat", n:"Mini-squats", c:"Descends à peine, sans forcer."},
   {a:"boxe", n:"Coups de poing doux", c:"Relâche les épaules."},
@@ -1107,7 +1107,10 @@ const AN = {
   souffle:(() => {
     // debout, vu de face, les bras calmes le long du corps; la poitrine gonfle à l'inspiration (4 s) et redescend à l'expiration (6 s)
     const st = (b, d) => F({N:[0, 1.48 + .03*b], E1:[-.25 - .02*b, 1.2], W1:[-.25,.94], E2:[.25 + .02*b, 1.2], W2:[.25,.94], BR:[b,0], D:d});
-    return {front:1, face:1, breath:1, loop:1, loopMul:2, p:[st(0,1), st(.55,1), st(1,-1), st(.7,-1), st(.35,-1), st(0,1)]};
+    // cycle réel de 10 s, sans pause: inspiration 4 s (les flèches rentrent), expiration 6 s (elles ressortent); une image par quart de seconde
+    const p = [];
+    for (let q = 0; q <= 40; q++){ const t = q/4; p.push(t < 4 ? st((1 - Math.cos(Math.PI*t/4))/2, 1) : st((1 + Math.cos(Math.PI*(t-4)/6))/2, -1)); }
+    return {front:1, face:1, breath:1, loop:1, lin:1, cycle:10, p};
   })(),
   /* versions Facile (0) et Défi (2) */
   // assis-debout: s'assoit au fond (3/4 de l'assise), se redresse assis une seconde, puis se relève
@@ -1226,24 +1229,25 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 // Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au niveau des hanches): avant, côté, arrière, autre côté.
 // Facile: petit cercle, jambes presque droites. Normal: cercle moyen, genoux souples. Défi: grand cercle, genoux bien pliés qui suivent le bassin.
 (() => {
-  // vu de trois quarts (presque de profil), pour voir le bassin aller vers l'avant, sur le côté, puis les fesses partir vers l'arrière
-  const ph = 52 * Math.PI/180, pj = q => [q[0]*Math.cos(ph) + q[2]*Math.sin(ph), q[1]];
-  const mk = (r, bend) => {
-    const p = [];
-    for (let i = 0; i <= 8; i++){
-      const a = i/8*Math.PI*2, x = r*Math.sin(a), z = r*Math.cos(a);   // z: vers l'avant du corps, x: sur le côté
-      const y = .95 - bend - .25*r*(1 - Math.cos(a));                   // en arrière, le bassin descend un peu (on s'assoit vers l'arrière)
+  // vu de trois quarts et un peu d'en haut: le bassin suit un vrai cercle (l'ellipse pointillée), à vitesse constante,
+  // avant, côté, arrière (les fesses sortent), autre côté. Un point blanc sur le bassin suit le cercle.
+  const ph = 40 * Math.PI/180, kk = .42;
+  const pj = q => { const dd = -q[0]*Math.sin(ph) + q[2]*Math.cos(ph); return [q[0]*Math.cos(ph) + q[2]*Math.sin(ph), q[1] - kk*dd]; };
+  const mk = (r, bend, cycle) => {
+    const p = [], n = 24, y = .95 - bend;
+    for (let i = 0; i <= n; i++){
+      const a = i/n*Math.PI*2, x = r*Math.sin(a), z = r*Math.cos(a);   // z: vers l'avant du corps, x: sur le côté
       const H = [x, y, z], N = [-.35*x, 1.48 - bend*.9, -.7*z + (z < 0 ? .25*(-z) : 0)];
       const hl = [x - .1, y, z], hr = [x + .1, y, z], sl = [N[0] - .17, N[1] - .04, N[2]], sr = [N[0] + .17, N[1] - .04, N[2]];
       const al = [-.17, .05, 0], ar = [.17, .05, 0];
-      const knee = (h, f) => [(h[0] + f[0])/2, .5 - bend*.4 + (y - .95)*.3, (h[2] + f[2])/2 + .06 + bend*1.6];
+      const knee = (h, f) => [(h[0] + f[0])/2, .5 - bend*.4, (h[2] + f[2])/2 + .06 + bend*1.6];
       p.push(F({N:pj(N), P:pj(H), SL:pj(sl), SR:pj(sr), HL:pj(hl), HR:pj(hr),
         E1:pj([sl[0] - .2, sl[1] - .25, sl[2] - .05]), W1:pj([hl[0] - .04, y + .08, z]), E2:pj([sr[0] + .2, sr[1] - .25, sr[2] - .05]), W2:pj([hr[0] + .04, y + .08, z]),
         K1:pj(knee(hl, al)), A1:pj(al), K2:pj(knee(hr, ar)), A2:pj(ar)}));
     }
-    return {front:1, butt:1, loop:1, ring:[r + .07, .95 - bend - .01], p};
+    return {front:1, butt:1, loop:1, cycle, ring:[r, y, r*kk], pdot:1, p};
   };
-  AN.hanches0 = mk(.07, 0); AN.hanches = mk(.13, .03); AN.hanches2 = mk(.2, .08);
+  AN.hanches0 = mk(.08, 0, 4); AN.hanches = mk(.13, .03, 4); AN.hanches2 = mk(.2, .08, 5);
 })();
 // Flexion sur le côté: lente, avec une tenue de chaque côté. Une main glisse le long de la cuisse, l'autre bras passe par-dessus la tête.
 (() => {
@@ -1264,14 +1268,40 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     s > 0 ? {K2:[.08,.78], A2:[.12,.38]} : {K1:[-.08,.78], A1:[-.12,.38]}));
   AN.marcheRot = {front:1, sheer:1, loop:1, loopMul:2.6, p:[{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]}]}; // vue de trois quarts: le haut du corps tourne et le coude descend vers le genou qui monte
 })();
-// Rotations d'épaules: vue de face, le bout des doigts sur les épaules, les coudes font de grands cercles (haut, côté, bas)
+// Rotations du tronc: vue de face, un peu d'en haut et de côté. Mains sur la poitrine, coudes ouverts sur les côtés; le bassin et les jambes restent
+// face à l'avant, seuls les épaules et le thorax pivotent doucement à gauche puis à droite (la ligne des épaules tourne).
 (() => {
-  const p = [];
-  for (let i = 0; i <= 8; i++){
-    const a = i/8*Math.PI*2, ex = .36 + .1*Math.sin(a), ey = 1.3 + .24*Math.cos(a);
-    p.push(F({E1:[-ex,ey], W1:[-.15,1.47], E2:[ex,ey], W2:[.15,1.47]}));
+  const ph = 15 * Math.PI/180, kk = .5;
+  const pj = q => { const dd = -q[0]*Math.sin(ph) + q[2]*Math.cos(ph); return [q[0]*Math.cos(ph) + q[2]*Math.sin(ph), q[1] - kk*dd]; };
+  const ry = (q, t) => [q[0]*Math.cos(t) + q[2]*Math.sin(t), q[1], -q[0]*Math.sin(t) + q[2]*Math.cos(t)];
+  const mk = (deg, sit, cycle) => {
+    const p = [], dy = sit ? -.45 : 0;
+    for (let i = 0; i <= 32; i++){
+      const t = deg*Math.PI/180*Math.sin(i/32*Math.PI*2), U = q => pj(ry([q[0], q[1] + dy, q[2]], t));
+      const o = {N:U([0,1.48,0]), SL:U([-.17,1.44,0]), SR:U([.17,1.44,0]),
+        E1:U([-.46,1.36,.06]), W1:U([-.07,1.34,.15]), E2:U([.46,1.36,.06]), W2:U([.07,1.34,.15]),
+        P:pj([0,.95 + dy,0]), HL:pj([-.1,.95 + dy,0]), HR:pj([.1,.95 + dy,0])};
+      if (sit) Object.assign(o, {K1:pj([-.12,.52,.4]), A1:pj([-.12,.05,.42]), K2:pj([.12,.52,.4]), A2:pj([.12,.05,.42])});
+      else Object.assign(o, {K1:pj([-.1,.5,0]), A1:pj([-.12,.05,0]), K2:pj([.1,.5,0]), A2:pj([.12,.05,0])});
+      p.push(F(o));
+    }
+    return Object.assign({front:1, sheer:1, loop:1, cycle, p}, sit ? {prop:[["chairF",0]]} : {});
+  };
+  AN.rotation0 = mk(35, 1, 5); AN.rotation = mk(45, 0, 4.5); AN.rotation2 = mk(65, 0, 5.5);
+})();
+// Rotations d'épaules: vue de trois quarts. Le bout des doigts reste posé sur les épaules (un petit rond marque la main),
+// les coudes font de grands cercles lents et réguliers: vers l'avant, en haut, vers l'arrière, en bas.
+(() => {
+  const ph = 35 * Math.PI/180, pj = q => [q[0]*Math.cos(ph) + q[2]*Math.sin(ph), q[1]];
+  const sl = [-.17,1.44,0], sr = [.17,1.44,0], p = [];
+  for (let i = 0; i <= 32; i++){
+    const a = i/32*Math.PI*2, cy = .2*Math.sin(a), cz = .2*Math.cos(a);
+    const el = [sl[0] - .17, sl[1] + cy - .02, sl[2] + cz], er = [sr[0] + .17, sr[1] + cy - .02, sr[2] + cz];
+    p.push(F({N:pj([0,1.48,0]), P:pj([0,.95,0]), SL:pj(sl), SR:pj(sr), HL:pj([-.1,.95,0]), HR:pj([.1,.95,0]),
+      E1:pj(el), W1:pj([sl[0], sl[1] + .04, .03]), E2:pj(er), W2:pj([sr[0], sr[1] + .04, .03]),
+      K1:pj([-.1,.5,0]), A1:pj([-.1,.05,0]), K2:pj([.1,.5,0]), A2:pj([.1,.05,0])}));
   }
-  AN.epaulesR = {front:1, loop:1, loopMul:1.2, p};
+  AN.epaulesR = {front:1, sheer:1, hands:1, loop:1, cycle:4, p};
 })();
 // Coquillage: même vue de face que la jambe sur le côté, couché sur la hanche, genoux pliés, pieds collés; le genou du dessus s'ouvre
 (() => {
@@ -1373,7 +1403,8 @@ function mkFig(svg, a, opt = {}){
     if (t === "step"){ add("rect", Object.assign({x:x-.05, y:0, width:.55, height:.2, rx:.04}, o)); }
     if (t === "blocks"){ add("rect", Object.assign({x, y:0, width:.16, height:.38, rx:.03}, o)); }
   });
-  if (A.ring) add("ellipse", {cx:0, cy:A.ring[1], rx:A.ring[0], ry:.06, "stroke-width":.025, opacity:.5, "stroke-dasharray":".05 .04"});
+  if (A.ring) add("ellipse", {cx:0, cy:A.ring[1], rx:A.ring[0], ry:A.ring[2] || .06, "stroke-width":.025, opacity:.5, "stroke-dasharray":".05 .04"});
+  if (A.sring) add("circle", {cx:A.sring[0], cy:A.sring[1], r:A.sring[2], "stroke-width":.022, opacity:.5, "stroke-dasharray":".04 .03"});
   const band = A.band ? add("line", {"stroke-width":.025, opacity:.7, "stroke-dasharray":".05 .03"}) : null;
   const far = A.front || A.wide ? {} : {opacity:.45};
   const limbs = parent => {
@@ -1398,6 +1429,8 @@ function mkFig(svg, a, opt = {}){
     // respiration: la poitrine qui gonfle, et un petit souffle (trois points) qui entre par le nez puis ressort
     // tronc pâle et bras par-dessus, pour voir les bras qui passent devant le corps (marche avec rotation)
     if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
+    if (A.hands) L.hands = [0,1].map(() => ad("circle", {r:.05, fill:"#fff", "stroke-width":.03}));
+    if (A.pdot) L.pdot = ad("circle", {r:.045, fill:"#fff", "stroke-width":.028});
     if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2,3,4,5].map(() => ad("path", {"stroke-width":.022})); }
     return L;
   };
@@ -1491,6 +1524,8 @@ function drawFig(f, k, LL, side){
     L.face.e2.setAttribute("cx", E2[0]); L.face.e2.setAttribute("cy", E2[1]);
     L.face.mo.setAttribute("d", `M${M1[0]} ${M1[1]}Q${MC[0]} ${MC[1]} ${M2[0]} ${M2[1]}`);
   }
+  if (L.hands){ L.hands[0].setAttribute("cx", o.W1[0]); L.hands[0].setAttribute("cy", o.W1[1]); L.hands[1].setAttribute("cx", o.W2[0]); L.hands[1].setAttribute("cy", o.W2[1]); }
+  if (L.pdot){ L.pdot.setAttribute("cx", o.P[0]); L.pdot.setAttribute("cy", o.P[1]); }
   if (L.chest && o.BR){
     const b = o.BR[0];
     L.chest.setAttribute("cx", o.N[0]); L.chest.setAttribute("cy", o.N[1] - .2); L.chest.setAttribute("rx", .2 + .07*b); L.chest.setAttribute("ry", .15 + .05*b);
@@ -1529,6 +1564,7 @@ function animLoop(now){
       if (side !== f.side){ f.side = side; f.g.setAttribute("transform", side ? "scale(-1,-1)" : "scale(1,-1)"); f.lab.textContent = f.A.labs[side]; }
       drawFig(f, f.A.loop ? loopK(f.A, c % 1) : (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
     }
+    if (f.A.cycle){ const lp = f.A.cycle*1000; drawFig(f, ((now - f.t0) % lp) / lp); continue; } // durée réelle fixe (respiration 4 s + 6 s)
     if (f.A.loop){ drawFig(f, loopK(f.A, ((now - f.t0) % (per*(f.A.loopMul||1))) / (per*(f.A.loopMul||1))), null, !!f.swap); continue; }
     if (f.A.alt){ const c = ((now - f.t0) % (2*per)) / per; drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2, null, c >= 1); continue; }
     const ph = ((now - f.t0) % per) / per;
