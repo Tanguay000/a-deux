@@ -166,8 +166,8 @@ body.running nav,body.full nav{display:none}
 .seg i{flex:1;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
 .seg i b{position:absolute;inset:0 auto 0 0;background:#fff;width:0}
 .rLeft{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;min-width:46px;text-align:right}
-.rPhase{margin-top:14px;font-size:15px;font-weight:600;opacity:.9;text-align:center}
-.rTitle{font-family:var(--hd);font-weight:800;font-size:clamp(36px,10vw,52px);line-height:1;margin-top:4px;text-align:center;overflow-wrap:break-word}
+.rPhase{margin-top:6px;font-size:14px;font-weight:600;opacity:.9;text-align:center}
+.rTitle{font-family:var(--hd);font-weight:800;font-size:clamp(28px,8vw,42px);line-height:1;margin-top:2px;text-align:center;overflow-wrap:break-word}
 .rMid{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;position:relative;margin:8px 0 4px}
 .rFigs{display:flex;gap:12px;width:100%;justify-content:center;min-height:0}
 .rf{flex:1;max-width:360px;display:flex;flex-direction:column;align-items:center;min-height:0}
@@ -175,30 +175,30 @@ body.running nav,body.full nav{display:none}
 .rf .flab{margin-top:4px}
 .rf .flab .av{border:2px solid currentColor}
 .rBot{display:flex;align-items:center;gap:14px}
-.ringS{position:relative;width:clamp(140px,40vw,190px);aspect-ratio:1/1;flex:none}
+.ringS{position:relative;width:clamp(92px,25vw,124px);aspect-ratio:1/1;flex:none}
 .ringS svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(58px,17vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(38px,10.5vw,54px);line-height:1;font-variant-numeric:tabular-nums}
 .rBot .rPeople{flex:1;margin-top:0}
 .rPeople{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .rp{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:16px;padding:8px 12px 8px 8px;font-weight:600;font-size:15px}
 .rp .av{width:30px;height:30px;font-size:12px;border-width:2px}
 .rp small{opacity:.85;font-weight:500}
-.rCue{margin:12px auto 0;font-size:clamp(23px,6.6vw,30px);font-weight:800;line-height:1.2;min-height:30px;text-align:center;display:block;max-width:560px;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.18)}
+.rCue{margin:6px auto 0;font-size:clamp(20px,5.6vw,26px);font-weight:800;line-height:1.2;min-height:30px;text-align:center;display:block;max-width:560px;padding:6px 12px;border-radius:18px;background:rgba(0,0,0,.18)}
 .rCue:empty{display:none}
 /* écran de séance: tout centré */
-.rBot{flex-direction:column;justify-content:center;gap:10px;margin-top:12px}
+.rBot{flex-direction:column;justify-content:center;gap:8px;margin-top:8px}
 .rBot .rPeople{flex:none;width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px}
 .rBot .rPeople:empty{display:none}
 .rBot .rp{justify-content:center;text-align:left}
 .rPhase,.rTitle,.rNext{text-align:center}
 .rNext{font-size:14px;opacity:.8;text-align:center;margin-top:2px}
-.rCtl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}
-.rCtl .ib{width:56px;height:56px}
-.play{width:80px!important;height:80px!important;background:#fff!important;color:#15131c}
+.rCtl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:8px}
+.rCtl .ib{width:50px;height:50px}
+.play{width:72px!important;height:72px!important;background:#fff!important;color:#15131c}
 .play svg{width:32px;height:32px}
 .half{position:absolute;inset:auto 0 0;text-align:center;font-family:var(--hd);font-size:26px;font-weight:800;opacity:0;transition:opacity .3s}
 .half.show{opacity:1}
-@media(max-height:760px){.rp small{display:none}.rNum{font-size:56px}.ringS{width:124px}.rTitle{font-size:36px}.rPhase{margin-top:8px}.rCtl{margin-top:6px}.rCtl .ib{width:50px;height:50px}.play{width:70px!important;height:70px!important}}
+@media(max-height:760px){.rp small{display:none}.rNum{font-size:40px}.ringS{width:96px}.rTitle{font-size:30px}.rPhase{margin-top:4px}.rCtl{margin-top:6px}.rCtl .ib{width:46px;height:46px}.play{width:64px!important;height:64px!important}}
 
 /* fin */
 #done{position:fixed;inset:0;z-index:25;background:var(--hot);color:#fff;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 0 40px}
