@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zd";
+const APPV = "2026-12-31-zf";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1180,8 +1180,8 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   const up = (leg, K, A, s, toe) => Object.assign({}, down, arms(s), leg === 1 ? {K1:K, A1:A, A2:[0, toe]} : {K2:K, A2:A, A1:[0, toe]});
   const mk = (K, A, toe) => ({butt:1, loop:1, loopMul:2, fd:[.1,0], p:[down, up(1,K,A,1,toe), down, up(2,K,A,-1,toe), down]});
   AN.talons0 = mk([.07,.5], [-.26,.6], .05);
-  AN.talons = mk([.15,.52], [-.08,.83], .05);
-  AN.talons2 = mk([.15,.53], [-.07,.86], .1);
+  AN.talons = mk([.15,.52], [-.17,.8], .05);
+  AN.talons2 = mk([.15,.53], [-.16,.83], .1);
 })();
 // Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au sol des hanches): avant, côté, arrière, autre côté.
 (() => {
@@ -1215,6 +1215,15 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     E2: s > 0 ? [.42,1.24] : [-.06,1.12], W2: s > 0 ? [.12,1.3] : [-.12,1.28]},
     s > 0 ? {K2:[.08,.78], A2:[.12,.38]} : {K1:[-.08,.78], A1:[-.12,.38]}));
   AN.marcheRot = {front:1, loop:1, loopMul:2, p:[mid, step(1), mid, step(-1), mid]};
+})();
+// Rotations d'épaules: vue de face, le bout des doigts sur les épaules, les coudes font de grands cercles (haut, côté, bas)
+(() => {
+  const p = [];
+  for (let i = 0; i <= 8; i++){
+    const a = i/8*Math.PI*2, ex = .36 + .1*Math.sin(a), ey = 1.3 + .24*Math.cos(a);
+    p.push(F({E1:[-ex,ey], W1:[-.15,1.47], E2:[ex,ey], W2:[.15,1.47]}));
+  }
+  AN.epaulesR = {front:1, loop:1, loopMul:1.2, p};
 })();
 // Coquillage: même vue de face que la jambe sur le côté, couché sur la hanche, genoux pliés, pieds collés; le genou du dessus s'ouvre
 (() => {
@@ -1254,9 +1263,10 @@ AN.gainage0.hh = AN.gainage.hh = 1; // main du dessus posée sur la hanche
   const qu = P({K1:[-.01,.5], A1:[-.22,.85], E1:[-.15,1.17], W1:[-.24,.88], K2:[.03,.5], A2:[0,.05], E2:[.24,1.22], W2:[.5,.96]});
   AN.quad = {prop:[["counter",.6]], p:hold(qs, qu)};
   const ms = {N:[.24,1.44], P:[.16,.93], E1:[.42,1.2], W1:[.6,.96], K1:[.2,.5], A1:[.2,.05], K2:[.18,.5], A2:[.17,.05]};
-  const mu = {N:[.3,1.33], P:[.04,.9], E1:[.46,1.14], W1:[.6,.96], K1:[.3,.5], A1:[.22,.05], K2:[-.16,.49], A2:[-.42,.05]};
+  // la jambe qui étire (en arrière) est la jambe proche, en noir; la jambe pâle reste en avant
+  const mu = {N:[.3,1.33], P:[.04,.9], E1:[.46,1.14], W1:[.6,.96], K2:[.3,.5], A2:[.22,.05], K1:[-.16,.49], A1:[-.42,.05]};
   // mollets: on recule la jambe doucement, on tient en respirant, puis on revient doucement (boucle lente)
-  AN.mollet = {prop:[["counter",.55]], loop:1, loopMul:3, p:[ms, mu, br(mu, .012), mu, br(mu, .012), mu, ms]};
+  AN.mollet = {prop:[["counter",.55]], loop:1, loopMul:3, mirror:5/3, labs:["Jambe gauche","Jambe droite"], p:[ms, mu, br(mu, .012), mu, br(mu, .012), mu, ms]};
 })();
 AN.pontJ = {lie:1, mirror:4, labs:AN.pont2.labs, p:AN.pont2.p.slice(0,2)};
 ["rowing","tirage"].forEach(k => { const a = AN[k]; AN[k+"P"] = Object.assign({}, a, {p:a.p.concat([a.p[a.p.length-1]])}); });
@@ -1321,7 +1331,7 @@ function mkFig(svg, a, opt = {}){
     const L = {
       leg2: ad("polyline", Object.assign({"stroke-width":.09}, far)),
       arm2: ad("polyline", Object.assign({"stroke-width":.075}, far)),
-      bt: A.butt ? ad("circle", {r:.1, fill:"currentColor", stroke:"none"}) : null,
+      bt: A.butt ? ad("ellipse", {rx:.065, ry:.12, fill:"currentColor", stroke:"none"}) : null,
       torso: A.wide ? ad("polygon", {"stroke-width":.05, fill:"currentColor"}) : ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
       leg1: ad("polyline", {"stroke-width":.095}),
       arm1: ad("polyline", {"stroke-width":.08}),
@@ -1396,13 +1406,15 @@ function drawFig(f, k, LL, side){
     L.arm1.setAttribute("points", pts(sL, o.E1, o.W1));
     L.arm2.setAttribute("points", pts(sR, o.E2, o.W2));
   } else {
-  L.leg1.setAttribute("points", pts(o.P, o.K1, o.A1, foot(o.A1)));
-  L.leg2.setAttribute("points", pts(o.P, o.K2, o.A2, foot(o.A2)));
+  // pied levé haut derrière (talons-fesses): les orteils pointent vers le bas et l'arrière, dans le prolongement du tibia
+  const ft = (A, K) => { if (f.lie || A[1] < .3) return foot(A); const dx = A[0]-K[0], dy = A[1]-K[1], m = Math.hypot(dx,dy) || 1; return [A[0] - dy/m*.1, A[1] + dx/m*.1]; };
+  L.leg1.setAttribute("points", pts(o.P, o.K1, o.A1, ft(o.A1, o.K1)));
+  L.leg2.setAttribute("points", pts(o.P, o.K2, o.A2, ft(o.A2, o.K2)));
   L.arm1.setAttribute("points", pts(o.N, o.E1, o.W1));
   L.arm2.setAttribute("points", pts(o.N, o.E2, o.W2));
   }
   }
-  if (L.bt){ L.bt.setAttribute("cx", o.P[0] - .08); L.bt.setAttribute("cy", o.P[1] - .04); }
+  if (L.bt){ L.bt.setAttribute("cx", o.P[0] - .045); L.bt.setAttribute("cy", o.P[1] - .1); }
   L.head.setAttribute("cx", H[0]); L.head.setAttribute("cy", H[1]);
   if (L.face){
     // u: du cou vers le haut de la tête; r: de travers. Les yeux et la bouche suivent l'orientation de la tête
@@ -1430,9 +1442,9 @@ function animLoop(now){
     if (f.still || f.svg.hidden){ continue; }
     const per = (f.per || 3) * 1000 / f.speed;
     if (f.A.mirror){
-      const c = (now - f.t0) / per, side = Math.floor(c / f.A.mirror) % 2;
+      const lp = f.A.loop ? per*(f.A.loopMul||1) : per, c = (now - f.t0) / lp, side = Math.floor(c / f.A.mirror) % 2;
       if (side !== f.side){ f.side = side; f.g.setAttribute("transform", side ? "scale(-1,-1)" : "scale(1,-1)"); f.lab.textContent = f.A.labs[side]; }
-      drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
+      drawFig(f, f.A.loop ? loopK(f.A, c % 1) : (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
     }
     if (f.A.loop){ drawFig(f, loopK(f.A, ((now - f.t0) % (per*(f.A.loopMul||1))) / (per*(f.A.loopMul||1)))); continue; }
     if (f.A.alt){ const c = ((now - f.t0) % (2*per)) / per; drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2, null, c >= 1); continue; }
