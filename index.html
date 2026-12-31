@@ -1163,8 +1163,11 @@ function clap(){
 let VOICE = null;
 function pickVoice(){ try{ const v = speechSynthesis.getVoices(); VOICE = v.find(x => /fr-CA/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }catch(e){} }
 try{ speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }catch(e){}
+// prononciation pour la voix seulement (le texte affiché ne change pas)
+const SAY_FIX = [[/\bfentes?\b/gi, "fante"]];
 function say(txt){
   if (!S.set.voice || !S.set.sound) return;
+  SAY_FIX.forEach(([re, to]) => { txt = txt.replace(re, to); });
   try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "fr-CA"; if (VOICE) u.voice = VOICE; u.rate = 1.02; speechSynthesis.speak(u); }catch(e){}
 }
 const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
