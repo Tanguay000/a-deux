@@ -705,7 +705,7 @@ const EQ = [
   ["minibandes","Mini-bandes",""]
 ];
 
-const ENC = ["Lâchez pas, vous êtes bons!","Un mouvement à la fois.","Respirez, gardez le rythme.","C'est là que ça compte.","Belle forme, continuez!","Votre corps vous dit merci.","Fiers de vous deux.","Vous bâtissez des années en santé.","Encore un peu, vous y êtes presque.","Ensemble, c'est plus facile.","Doucement mais sûrement.","Une goutte d'eau, pis on repart!"];
+const ENC = ["Lâchez pas, vous êtes bons!","Un mouvement à la fois.","Respirez, gardez le rythme.","C'est là que ça compte.","Belle forme, continuez!","Votre corps vous dit merci.","Fiers de vous deux.","Vous bâtissez des années en santé.","Encore un peu, vous y êtes presque.","Ensemble, c'est plus facile.","Doucement mais sûrement."];
 
 /* ---------- données ---------- */
 const DEF = () => ({v:1, onb:1,
@@ -1392,12 +1392,14 @@ function enter(i, quiet){
     title = s.k === "pause" ? "Pause eau" : "Repos";
     cue = R.enc[R.ei++ % R.enc.length]; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
-      if (s.k !== "set"){ phase = s.k === "pause" ? `Bloc ${s.b+1} terminé! · Pause eau` : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
+      if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
       people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
   if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n;
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
   $("rPhase").textContent = phase; $("rTitle").textContent = title;
+  // pause eau: petit logo de bouteille d'eau à côté
+  if (s.k === "pause") $("rPhase").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px" aria-hidden="true"><path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"/><path d="M8 12h8"/></svg>`);
   $("rCue").textContent = cue; $("rNext").textContent = nextTxt;
   // la consigne en cours bat doucement pendant tout l'exercice, pour qu'on la regarde
   try{ if (cueAnim) cueAnim.cancel(); cueAnim = cue ? $("rCue").animate([{transform:"scale(1)", opacity:1},{transform:"scale(1.05)", opacity:.72},{transform:"scale(1)", opacity:1}], {duration:1600, iterations:Infinity, easing:"ease-in-out"}) : null; }catch(e){ cueAnim = null; }
