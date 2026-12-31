@@ -186,7 +186,7 @@ body.running nav,body.full nav{display:none}
 .rCue{margin:12px auto 0;font-size:clamp(23px,6.6vw,30px);font-weight:800;line-height:1.2;min-height:30px;text-align:center;display:block;max-width:560px;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.18)}
 .rCue:empty{display:none}
 /* écran de séance: tout centré */
-.rBot{flex-direction:column;justify-content:center;gap:10px}
+.rBot{flex-direction:column;justify-content:center;gap:10px;margin-top:12px}
 .rBot .rPeople{flex:none;width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px}
 .rBot .rPeople:empty{display:none}
 .rBot .rp{justify-content:center;text-align:left}
@@ -556,6 +556,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="rFigs" id="rFigs"></div>
       <div class="half" id="rHalf">Changez de côté</div>
     </div>
+    <div class="rCue" id="rCue"></div>
     <div class="rBot">
       <div class="ringS">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
@@ -563,7 +564,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       </div>
       <div class="rPeople" id="rPeople"></div>
     </div>
-    <div class="rCue" id="rCue"></div>
     <div class="rNext" id="rNext"></div>
     <div class="rCtl">
       <button class="ib" id="rPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
