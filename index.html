@@ -34,6 +34,7 @@ h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.05;letter-spacing:.005em}
 .wrap{max-width:620px;margin:0 auto;padding:0 16px}
 .view{display:none}.view.on{display:block}
 .tabs:empty{display:none}
+.kick:empty{display:none}
 
 /* bande du haut */
 .hero{background:var(--hot);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 22px;position:relative;overflow:hidden}
@@ -284,7 +285,7 @@ body.running nav,body.full nav{display:none}
 .heroMain{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;margin-top:8px}
 .heroMain .heroFig{flex:1 1 0;min-height:70px;max-height:340px;width:100%;max-width:340px;height:auto;aspect-ratio:auto;margin:0 auto}
 .heroMain{justify-content:center}
-.hero h1{font-size:clamp(30px,8.5vw,48px);margin:2px 0 2px}
+.hero h1{font-size:clamp(36px,10.5vw,56px);margin:2px 0 2px}
 .durSel{margin-top:6px}
 .go{margin-top:10px;width:100%;max-width:420px}
 .linkb{margin-top:0;min-height:40px}
@@ -445,7 +446,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="tabs" id="hTabs" role="tablist" aria-label="Choisir la séance"></div>
       <div class="heroMain">
         <div class="kick" id="hKick">Séance du jour</div>
-        <h1 id="hTitle">Corps complet</h1>
+        <h1 id="hTitle">Séance du jour</h1>
         <div class="heroRow">
           <div class="quad" id="hQuad" role="img" aria-label="Les exercices de la séance"></div>
         </div>
@@ -614,7 +615,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-f";
+const APPV = "2026-12-31-h";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1391,8 +1392,8 @@ function renderHome(){
   const d = fmtDate(Date.now()); $("hDate").textContent = d.charAt(0).toUpperCase() + d.slice(1);
   $("hPair").innerHTML = av(0, !S.who[0]) + av(1, !S.who[1]);
   const doneToday = S.sess.some(x => sameDay(x.t, Date.now()));
-  $("hKick").textContent = doneToday ? "Déjà faite aujourd'hui! Encore une?" : "Séance du jour";
-  $("hTitle").textContent = s.n;
+  $("hKick").textContent = doneToday ? "Déjà faite aujourd'hui! Encore une?" : "";
+  $("hTitle").textContent = "Séance du jour";
   const n = bl.flat().length;
   $("hMeta").textContent = `${n} exercices`;
   const first = bl[0][0];
