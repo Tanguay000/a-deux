@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zzd";
+const APPV = "2026-12-31-zze";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1244,24 +1244,27 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 // Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au niveau des hanches): avant, côté, arrière, autre côté.
 // Facile: petit cercle, jambes presque droites. Normal: cercle moyen, genoux souples. Défi: grand cercle, genoux bien pliés qui suivent le bassin.
 (() => {
-  // vu de face, un peu d'en haut: pieds bien écartés et fixes, mains posées sur les hanches, corps droit.
-  // Seul le bassin fait un cercle continu (l'ellipse pointillée, avec un point blanc qui la suit). Seule la taille du cercle change.
-  const kk = .6, pj = q => [q[0], q[1] - kk*q[2]];
+  // vu de trois quarts et un peu d'en haut: pieds bien écartés et fixes, mains posées sur les hanches, corps droit.
+  // Le cercle pointillé est centré sur le bassin, autour du corps, et le bassin (point blanc) le suit exactement:
+  // avant, côté, arrière (les fesses reculent, les épaules s'avancent un peu), autre côté. Seule la taille du cercle change.
+  const ph = 40*Math.PI/180, kk = .5, cs = Math.cos(ph), sn = Math.sin(ph);
+  // la vue d'en haut s'applique au bassin et au haut du corps; les pieds restent sur le sol
+  const pj = q => { const w = Math.min(1, Math.max(0, (q[1] - .05)/.88)); return [q[0]*cs + q[2]*sn, q[1] - w*kk*(-q[0]*sn + q[2]*cs)]; };
   const mk = (r, cycle) => {
     const p = [], y = .93;
     for (let i = 0; i <= 32; i++){
       const a = i/32*Math.PI*2, x = r*Math.sin(a), z = r*Math.cos(a);   // z: vers l'avant, x: sur le côté
-      const H = [x, y, z], N = [-.25*x, 1.47, -.2*z];
+      const H = [x, y, z], N = [-.25*x, 1.47, -.45*z];
       const hl = [x - .11, y, z], hr = [x + .11, y, z], sl = [N[0] - .17, N[1] - .04, N[2]], sr = [N[0] + .17, N[1] - .04, N[2]];
       const al = [-.27, .05, 0], ar = [.27, .05, 0];
       const knee = (h, f) => [(h[0] + f[0])/2 + (f[0] < 0 ? -.015 : .015), .49, (h[2] + f[2])/2 + .03];
       p.push(F({N:pj(N), P:pj(H), SL:pj(sl), SR:pj(sr), HL:pj(hl), HR:pj(hr),
-        E1:pj([sl[0] - .2, 1.13, N[2] - .04]), W1:pj([hl[0] - .05, y + .09, z]), E2:pj([sr[0] + .2, 1.13, N[2] - .04]), W2:pj([hr[0] + .05, y + .09, z]),
+        E1:pj([sl[0] - .2, 1.13, N[2] - .06]), W1:pj([hl[0] - .04, y + .09, z]), E2:pj([sr[0] + .2, 1.13, N[2] - .06]), W2:pj([hr[0] + .04, y + .09, z]),
         K1:pj(knee(hl, al)), A1:pj(al), K2:pj(knee(hr, ar)), A2:pj(ar)}));
     }
-    return {front:1, loop:1, cycle, ring:[r, y, r*kk], pdot:1, p};
+    return {front:1, sheer:1, butt:1, loop:1, cycle, ringTop:[r, y, r*kk], pdot:1, p};
   };
-  AN.hanches0 = mk(.07, 4); AN.hanches = mk(.12, 4); AN.hanches2 = mk(.17, 4.5);
+  AN.hanches0 = mk(.1, 4); AN.hanches = mk(.14, 4); AN.hanches2 = mk(.19, 4.5);
 })();
 // Flexion sur le côté: lente, avec une tenue de chaque côté. Une main glisse le long de la cuisse, l'autre bras passe par-dessus la tête.
 (() => {
@@ -1479,6 +1482,8 @@ function mkFig(svg, a, opt = {}){
     // tronc pâle et bras par-dessus, pour voir les bras qui passent devant le corps (marche avec rotation)
     if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
     if (A.hands) L.hands = [0,1].map(() => ad("circle", {r:.05, fill:"#fff", "stroke-width":.03}));
+    // cercle pointillé par-dessus le corps, pour qu'on le voie autour du bassin (cercles de hanches)
+    if (A.ringTop) ad("ellipse", {cx:0, cy:A.ringTop[1], rx:A.ringTop[0], ry:A.ringTop[2], fill:"none", stroke:"#9a9a9a", "stroke-width":.025, "stroke-dasharray":".045 .035"});
     if (A.pdot) L.pdot = ad("circle", {r:.045, fill:"#fff", "stroke-width":.028});
     if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2,3,4,5].map(() => ad("path", {"stroke-width":.022})); }
     return L;
