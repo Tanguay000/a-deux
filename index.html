@@ -2,6 +2,7 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>DuoFit</title>
 <meta name="claude:search" content="Application d'entraînement à deux pour téléphone : une séance guidée de 15 à 20 minutes chaque jour, avec minuteries, bips, bonhommes animés qui montrent chaque mouvement et versions plus faciles ou plus dures pour chacun. Suivi des séances, série de semaines, défi du mois, trophées et confettis. Aussi appelé minuterie d'intervalles, entraînement maison ou programme de remise en forme.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1711,27 +1712,25 @@ function ytClose(){
   $("ytBox").innerHTML = ""; $("yt").classList.remove("on");
   if (ytWasRunning && R){ ytWasRunning = false; resumeRun(); }
 }
-function ytFail(id){
-  $("ytBox").innerHTML = `<div class="ytMsg">La vidéo ne peut pas jouer ici.<br><a href="https://www.youtube.com/shorts/${id}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`;
+function ytFail(id, code){
+  $("ytBox").innerHTML = `<div class="ytMsg">La vidéo ne peut pas jouer ici${code ? " (code " + code + ")" : ""}.<br><a href="https://www.youtube.com/shorts/${id}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`;
 }
 function ytOpen(id, name){
   if (R && R.run){ ytWasRunning = true; pauseRun(); }
   $("ytName").textContent = name || "";
   $("yt").classList.add("on");
-  $("ytBox").innerHTML = `<div id="ytFrame"></div>`;
+  // iframe fait par nous, avec la politique de référent que YouTube exige (sinon erreur 153)
+  const org = encodeURIComponent(location.origin);
+  $("ytBox").innerHTML = `<iframe id="ytFrame" src="https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${org}&widget_referrer=${org}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Vidéo"></iframe>`;
   ytLoadApi().then(YTa => {
     if (!$("yt").classList.contains("on")) return;
-    ytPlayer = new YTa.Player("ytFrame", {videoId:id, width:"100%", height:"100%",
-      playerVars:{autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0},
+    ytPlayer = new YTa.Player("ytFrame", {
       events:{
         onReady: e => { try{ e.target.playVideo(); }catch(err){} },
         onStateChange: e => { if (e.data === 0) setTimeout(ytClose, 400); },   // vidéo finie: on revient où on était
-        onError: () => ytFail(id)
+        onError: e => ytFail(id, e && e.data)
       }});
-  }).catch(() => {
-    // l'API ne charge pas: lecteur simple (se ferme avec le X)
-    $("ytBox").innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Vidéo"></iframe>`;
-  });
+  }).catch(() => {});   // l'API ne charge pas: la vidéo joue quand même, on ferme avec le X
 }
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[data-yt]"); if (!a) return;
