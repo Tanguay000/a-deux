@@ -190,6 +190,11 @@ body.running nav,body.full nav{display:none}
 .rIc svg{position:static;transform:none;width:100%;height:100%}
 .ringS .rNum{padding-top:14%}
 .rCtl .play[hidden]{display:none}
+/* tout ce qui se lit en haut: titre, consigne, ensuite */
+.rTitle+.rCue{margin-top:8px}
+#run .rNext{margin-top:6px}
+.rCtl{margin-top:6px}
+
 /* séance: les deux dessins l'un par-dessus l'autre (le boss en haut), le minuteur en bas entre reculer et avancer */
 .rFigs{flex-direction:column;align-items:stretch;gap:6px}
 .rFigs .rf{flex:1 1 0;max-width:none;width:100%}
@@ -590,15 +595,15 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="rLeft" id="rLeft"></div>
     </div>
     <div class="rTitle" id="rTitle"></div>
+    <div class="rCue" id="rCue"></div>
+    <div class="rNext" id="rNext"></div>
     <div class="rMid">
       <div class="rFigs" id="rFigs"></div>
       <div class="half" id="rHalf">Changez de côté</div>
     </div>
-    <div class="rCue" id="rCue"></div>
     <div class="rBot">
 <div class="rPeople" id="rPeople"></div>
     </div>
-    <div class="rNext" id="rNext"></div>
     <div class="rCtl">
       <button class="ib" id="rPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="ib play" id="rPlay" aria-label="Pause" hidden></button>
@@ -633,7 +638,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-n";
+const APPV = "2026-12-31-p";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
