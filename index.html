@@ -634,7 +634,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-x";
+const APPV = "2026-12-31-y";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1033,8 +1033,8 @@ const BADGES = [
   {id:"duo10", n:"Équipe soudée", d:"10 séances à deux", ok:() => S.sess.filter(s => s.who[0] && s.who[1]).length >= 10},
   {id:"week", n:"Semaine parfaite", d:"Objectif de la semaine atteint", ok:() => weekPoints(Date.now()) >= S.set.goal || weekStreak() > 0},
   {id:"st3", n:"Sur une lancée", d:"3 semaines de suite", ok:() => weekStreak() >= 3},
-  {id:"lv2", n:"Niveau 2", d:"Intensité 2 atteinte", ok:() => Math.floor(total()/6) >= 1},
-  {id:"lv4", n:"Niveau max", d:"Intensité 4 atteinte", ok:() => Math.floor(total()/6) >= 3},
+  {id:"intM", n:"Intensité moyenne", d:"Première séance à intensité moyenne", ok:() => S.sess.some(x => x.int === 3)},
+  {id:"intH", n:"Intensité haute", d:"Première séance à intensité haute", ok:() => S.sess.some(x => x.int === 4)},
   {id:"early", n:"Lève-tôt", d:"Une séance avant 8 h", ok:() => S.sess.some(s => new Date(s.t).getHours() < 8)},
   {id:"walk10", n:"Marcheurs", d:"10 marches", ok:() => S.walks.length >= 10},
   {id:"s25", n:"Rendus forts", d:"25 séances", ok:() => total() >= 25},
@@ -1161,15 +1161,17 @@ AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1
 })();
 // Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
 Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
-// Jambe sur le côté: vue de face, couché sur le côté, tête sur le bras du dessous, la jambe du dessus monte
+// Jambe sur le côté: vue de face, couché sur la hanche. Le tronc est dessiné large (épaules et hanches l'une au-dessus de l'autre)
+// pour qu'on voie bien qu'on est sur le côté. Tête sur le bras du dessous, la jambe du dessus monte vers le plafond
 (() => {
-  const base = (lift, knees) => ({N:[-.55,.16], P:[0,.12], E1:[-.8,.07], W1:[-1.06,.07], E2:[-.38,.24], W2:[-.33,.06],
-    K2: knees ? [.32,.08] : [.45,.08], A2: knees ? [.55,.06] : [.9,.07],
-    K1: [.45 - lift*.02, .15 + lift*.17], A1: [.9 - lift*.06, .15 + lift*.35]});
+  const up = (lift) => { const a = (-11 + lift*43) * Math.PI/180, h = [0,.31]; return {K1:[h[0]+.45*Math.cos(a), h[1]+.45*Math.sin(a)], A1:[h[0]+.88*Math.cos(a), h[1]+.88*Math.sin(a)]}; };
+  const base = (lift, knees) => Object.assign({N:[-.52,.22], P:[0,.2], E1:[-.8,.065], W1:[-1.06,.065], E2:[-.3,.46], W2:[-.05,.4],
+    K2: knees ? [.34,.06] : [.45,.07], A2: knees ? [.58,.06] : [.9,.07]}, up(lift));
   const labs = ["Jambe gauche", "Jambe droite"];
-  AN.abduc0 = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,1), base(.8,1)]};
-  AN.abduc = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,0), base(1,0)]};
-  AN.abduc2 = {lie:1, face:1, fd:[.05,.04], mirror:4, labs, p:[base(0,0), base(1,0), base(1,0)]};
+  const o = {lie:1, face:1, wide:1, fd:[.05,.04], mirror:4, labs};
+  AN.abduc0 = Object.assign({}, o, {p:[base(0,1), base(.8,1)]});
+  AN.abduc = Object.assign({}, o, {p:[base(0,0), base(1,0)]});
+  AN.abduc2 = Object.assign({}, o, {p:[base(0,0), base(1,0), base(1,0)]});
 })();
 // Planche et étirements: on se met en position, puis on tient en respirant
 (() => {
