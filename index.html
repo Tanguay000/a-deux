@@ -190,6 +190,13 @@ body.running nav,body.full nav{display:none}
 .rIc svg{position:static;transform:none;width:100%;height:100%}
 .ringS .rNum{padding-top:14%}
 .rCtl .play[hidden]{display:none}
+/* séance: les deux dessins l'un par-dessus l'autre (le boss en haut), le minuteur en bas entre reculer et avancer */
+.rFigs{flex-direction:column;align-items:stretch;gap:6px}
+.rFigs .rf{flex:1 1 0;max-width:none;width:100%}
+.rCtl{gap:26px}
+.rCtl .ringS{width:clamp(100px,27vw,128px)}
+@media(max-height:760px){.rCtl .ringS{width:96px}.rCtl .rNum{font-size:38px}}
+
 .rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(44px,12vw,62px);line-height:1;font-variant-numeric:tabular-nums}
 .rBot .rPeople{flex:1;margin-top:0}
 .rPeople{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -589,17 +596,17 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     </div>
     <div class="rCue" id="rCue"></div>
     <div class="rBot">
-      <div class="ringS" id="rRing" role="button" tabindex="0" aria-label="Pause">
-        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
-        <div class="rIc" id="rIc" aria-hidden="true"></div>
-        <div class="rNum" id="rNum">0</div>
-      </div>
-      <div class="rPeople" id="rPeople"></div>
+<div class="rPeople" id="rPeople"></div>
     </div>
     <div class="rNext" id="rNext"></div>
     <div class="rCtl">
       <button class="ib" id="rPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button class="ib play" id="rPlay" aria-label="Pause" hidden></button>
+      <div class="ringS" id="rRing" role="button" tabindex="0" aria-label="Pause">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+        <div class="rIc" id="rIc" aria-hidden="true"></div>
+        <div class="rNum" id="rNum">0</div>
+      </div>
       <button class="ib" id="rNextB" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
   </div>
@@ -626,7 +633,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-l";
+const APPV = "2026-12-31-n";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
