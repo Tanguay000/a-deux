@@ -642,7 +642,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-z4";
+const APPV = "2026-12-31-z5";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1169,6 +1169,9 @@ AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1
 })();
 // Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
 Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
+// Gainage latéral: même tronc large que la jambe sur le côté, pour qu'on voie bien qu'on est sur le côté (pas sur le dos)
+["gainage0","gainage","gainage2"].forEach(k => { AN[k].wide = 1; });
+AN.gainage0.hh = AN.gainage.hh = 1; // main du dessus posée sur la hanche
 // Jambe sur le côté: vue de face, couché sur la hanche. Le tronc est dessiné large (épaules et hanches l'une au-dessus de l'autre)
 // pour qu'on voie bien qu'on est sur le côté. Tête sur le bras du dessous, la jambe du dessus monte vers le plafond
 (() => {
@@ -1315,13 +1318,13 @@ function drawFig(f, k, LL, side){
   const foot = A => [A[0]+o.fd[0], A[1]+o.fd[1]];
   if (f.A.wide){
     // tronc large: épaule et hanche du dessous au sol, celles du dessus en haut; chaque membre part de son côté
-    const t = [dy/m, -dx/m], sh = (Q, w) => [Q[0] + t[0]*w, Q[1] + t[1]*w], W = lerp(o.N, o.P, .55);
+    const t = [dy/m, -dx/m], sh = (Q, w) => [Q[0] + t[0]*w, Math.max(.03, Q[1] + t[1]*w)], W = lerp(o.N, o.P, .55);
     const C = lerp(o.N, o.P, .22), Wb = lerp(o.N, o.P, .62), Hc = lerp(o.N, o.P, .9);
     L.torso.setAttribute("points", pts(sh(o.N,-.1), sh(o.N,.1), sh(C,.15), sh(Wb,.105), sh(Hc,.14), sh(o.P,.12), sh(o.P,-.12), sh(Hc,-.14), sh(Wb,-.105), sh(C,-.15)));
     L.leg1.setAttribute("points", pts(sh(o.P,.08), o.K1, o.A1, foot(o.A1)));
     L.leg2.setAttribute("points", pts(sh(o.P,-.08), o.K2, o.A2, foot(o.A2)));
     L.arm1.setAttribute("points", pts(sh(o.N,-.09), o.E1, o.W1));
-    L.arm2.setAttribute("points", pts(sh(o.N,.1), o.E2, o.W2));
+    L.arm2.setAttribute("points", f.A.hh ? pts(sh(o.N,.1), sh(lerp(o.N, o.P, .3), .3), sh(lerp(o.N, o.P, .78), .17)) : pts(sh(o.N,.1), o.E2, o.W2));
   } else {
   if (o.M) L.torso.setAttribute("points", pts(o.N, o.M, o.P));
   else { L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]); }
