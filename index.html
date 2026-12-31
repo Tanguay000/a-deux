@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zn";
+const APPV = "2026-12-31-zo";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1198,6 +1198,15 @@ AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1
 // Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
 Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
 // Mouvements en boucle (loop): les images clés font un tour complet et la dernière revient à la première.
+// Genoux hauts, Défi: sur la pointe des pieds. Le pied d'appui a le talon un peu levé (avant-pied au sol), le corps monte un peu;
+// entre deux genoux, les deux pieds reviennent sur la pointe (jamais les deux pieds en l'air).
+(() => {
+  const up = {K:[.42,.98], A:[.4,.55]}, toe = {K:[.03,.55], A:[0,.1]};
+  const fr = (l1, l2, s) => P({N:[0,1.53], P:[0,1.0], K1:l1.K, A1:l1.A, K2:l2.K, A2:l2.A, fd:[.1,-.055],
+    E1: s > 0 ? [.15,1.29] : s < 0 ? [-.16,1.29] : [0,1.27], W1: s > 0 ? [.32,1.47] : s < 0 ? [-.24,1.05] : [.08,1.06],
+    E2: s > 0 ? [-.16,1.29] : s < 0 ? [.15,1.29] : [0,1.27], W2: s > 0 ? [-.24,1.05] : s < 0 ? [.32,1.47] : [.08,1.06]});
+  AN.genoux2 = {loop:1, fd:[.1,-.055], p:[fr(up, toe, 1), fr(toe, toe, 0), fr(toe, up, -1), fr(toe, toe, 0), fr(up, toe, 1)]};
+})();
 // Talons-fesses: un seul pied quitte le sol à la fois (on repasse par les deux pieds au sol), le talon monte jusqu'aux fesses.
 (() => {
   const arms = s => ({E1:[.1*s+.02,1.2], W1:[.24*s+.04,1.33], E2:[-.1*s-.02,1.2], W2:[-.2*s-.02,1.03]});
@@ -1303,7 +1312,7 @@ AN.pontJ = {lie:1, mirror:4, labs:AN.pont2.labs, p:AN.pont2.p.slice(0,2)};
 const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes","pompes2","pompes3"], fente:["fente0","fente","fente2"], pont:["pont","pont","pont2"],
   planche:["planche0","planche","planche2"], dos:["dos0","dos","dos2"], rowing:["rowing0","rowing","rowingP"], tirage:["tirage0","tirage","tirageP"],
   presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step","step","step2"],
-  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"],
+  birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux2"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"],
   chaise:["chaise0","chaise","chaise2"], fentelat:["fentelat0","fentelat","fentelat2"], sumo:["sumo0","sumo","sumo2"], talons:["talons0","talons","talons2"],
   gainage:["gainage0","gainage","gainage2"], epaules:["epaules0","epaules","epaules2"], genoucoude:["genoucoude0","genoucoude","genoucoude2"], curl:["curl0","curl","curl2"],
   grimpeur:["grimpeur0","grimpeur","grimpeur2"], coquille:["coquille0","coquille","coquille2"], abduc:["abduc0","abduc","abduc2"], ruade:["ruade0","ruade","ruade2"],
