@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zc";
+const APPV = "2026-12-31-zd";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1255,7 +1255,8 @@ AN.gainage0.hh = AN.gainage.hh = 1; // main du dessus posée sur la hanche
   AN.quad = {prop:[["counter",.6]], p:hold(qs, qu)};
   const ms = {N:[.24,1.44], P:[.16,.93], E1:[.42,1.2], W1:[.6,.96], K1:[.2,.5], A1:[.2,.05], K2:[.18,.5], A2:[.17,.05]};
   const mu = {N:[.3,1.33], P:[.04,.9], E1:[.46,1.14], W1:[.6,.96], K1:[.3,.5], A1:[.22,.05], K2:[-.16,.49], A2:[-.42,.05]};
-  AN.mollet = {prop:[["counter",.55]], p:hold(ms, mu)};
+  // mollets: on recule la jambe doucement, on tient en respirant, puis on revient doucement (boucle lente)
+  AN.mollet = {prop:[["counter",.55]], loop:1, loopMul:3, p:[ms, mu, br(mu, .012), mu, br(mu, .012), mu, ms]};
 })();
 AN.pontJ = {lie:1, mirror:4, labs:AN.pont2.labs, p:AN.pont2.p.slice(0,2)};
 ["rowing","tirage"].forEach(k => { const a = AN[k]; AN[k+"P"] = Object.assign({}, a, {p:a.p.concat([a.p[a.p.length-1]])}); });
