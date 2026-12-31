@@ -183,7 +183,7 @@ body.running nav,body.full nav{display:none}
 .rp{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:16px;padding:8px 12px 8px 8px;font-weight:600;font-size:15px}
 .rp .av{width:30px;height:30px;font-size:12px;border-width:2px}
 .rp small{opacity:.85;font-weight:500}
-.rCue{margin-top:8px;font-size:15px;opacity:.95;min-height:23px;text-align:center}
+.rCue{margin-top:10px;font-size:clamp(19px,5.4vw,24px);font-weight:700;line-height:1.25;min-height:30px;text-align:center;display:block}
 .rNext{font-size:14px;opacity:.8;text-align:center;margin-top:2px}
 .rCtl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}
 .rCtl .ib{width:56px;height:56px}
@@ -1368,6 +1368,8 @@ function enter(i, quiet){
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
   $("rPhase").textContent = phase; $("rTitle").textContent = title;
   $("rCue").textContent = cue; $("rNext").textContent = nextTxt;
+  // la consigne en cours bat doucement 3 fois quand elle apparaît, puis reste stable
+  if (!quiet && cue && !reduce){ try{ $("rCue").animate([{transform:"scale(1)"},{transform:"scale(1.08)"},{transform:"scale(1)"}], {duration:700, iterations:3, easing:"ease-in-out"}); }catch(e){} }
   $("rPeople").innerHTML = people;
   const exId = s.k === "work" ? s.ex : (s.k === "rest" || s.k === "pause") ? (R.steps.slice(i+1).find(x => x.k === "work") || {}).ex : null;
   const gs = exId ? groups(exId) : [{a:figA, t:figT, p:[]}];
