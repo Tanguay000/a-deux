@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zq";
+const APPV = "2026-12-31-zs";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1257,7 +1257,7 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     E1: s > 0 ? [.06,1.12] : [-.42,1.24], W1: s > 0 ? [.12,1.28] : [-.12,1.3],
     E2: s > 0 ? [.42,1.24] : [-.06,1.12], W2: s > 0 ? [.12,1.3] : [-.12,1.28]},
     s > 0 ? {K2:[.08,.78], A2:[.12,.38]} : {K1:[-.08,.78], A1:[-.12,.38]}));
-  AN.marcheRot = {front:1, loop:1, loopMul:2, p:[mid, step(1), mid, step(-1), mid]};
+  AN.marcheRot = {front:1, sheer:1, loop:1, loopMul:2.6, p:[{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]}]}; // vue de trois quarts: le haut du corps tourne et le coude descend vers le genou qui monte
 })();
 // Rotations d'épaules: vue de face, le bout des doigts sur les épaules, les coudes font de grands cercles (haut, côté, bas)
 (() => {
@@ -1391,6 +1391,8 @@ function mkFig(svg, a, opt = {}){
     }
     if (A.db){ L.db2 = ad("path", Object.assign({"stroke-width":.06}, far)); L.db1 = ad("path", {"stroke-width":.06}); }
     // respiration: la poitrine qui gonfle, et un petit souffle (trois points) qui entre par le nez puis ressort
+    // tronc pâle et bras par-dessus, pour voir les bras qui passent devant le corps (marche avec rotation)
+    if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
     if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2].map(() => ad("circle", {r:.018, fill:"currentColor", stroke:"none"})); L.mud = [0,1].map(() => ad("circle", {r:.04, "stroke-width":.03})); }
     return L;
   };
@@ -1421,6 +1423,7 @@ function pose(A, k){
   if (A.spine) o.M = lerp(a.M || lerp(a.N,a.P,.5), b.M || lerp(b.N,b.P,.5), k);
   const fa = a.fd || A.fd || [.12,0], fb = b.fd || A.fd || [.12,0];
   o.fd = lerp(fa, fb, k);
+  if (a.SL && b.SL) for (const key of ["SL","SR","HL","HR"]) o[key] = lerp(a[key], b[key], k);
   if (a.BR || b.BR) o.BR = lerp(a.BR || [0,0], b.BR || [0,0], k);
   return o;
 }
@@ -1457,7 +1460,7 @@ function drawFig(f, k, LL, side){
   else { L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]); }
   if (fr){
     // de face: chaque bras part de son épaule, chaque jambe de sa hanche, les pieds vers l'extérieur
-    const sL = [o.N[0]-.17, o.N[1]-.04], sR = [o.N[0]+.17, o.N[1]-.04], hL = [o.P[0]-.1, o.P[1]], hR = [o.P[0]+.1, o.P[1]];
+    const sL = o.SL || [o.N[0]-.17, o.N[1]-.04], sR = o.SR || [o.N[0]+.17, o.N[1]-.04], hL = o.HL || [o.P[0]-.1, o.P[1]], hR = o.HR || [o.P[0]+.1, o.P[1]];
     L.sh.setAttribute("points", pts(sL, sR, hR, hL, sL));
     L.leg1.setAttribute("points", pts(hL, o.K1, o.A1, [o.A1[0]-.07, o.A1[1]]));
     L.leg2.setAttribute("points", pts(hR, o.K2, o.A2, [o.A2[0]+.07, o.A2[1]]));
