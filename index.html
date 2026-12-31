@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zg";
+const APPV = "2026-12-31-zh";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -716,9 +716,9 @@ const EX = {
   boxe: {n:"Boxe", a:"boxe", t:1.2, v:["Coups de poing lents","Boxe rythmée","Boxe + squat"],
     d:["Pieds écartés, frappe devant en alternant les bras.","Plus vite, en tournant un peu les hanches.","Quatre coups, puis un squat. On recommence."],
     c:["Garde les mains près du visage","Les abdos serrés","Ne verrouille pas les coudes"], q:"cardio boxe débutant"},
-  equilibre: {n:"Équilibre", a:"equilibre", t:4, iso:1, side:1, v:["Pieds en ligne, avec appui","Sur une jambe","Une jambe, sans appui, yeux qui bougent"],
-    d:["Un pied devant l'autre, une main près du comptoir. Change de pied à mi-temps.","Sur une jambe, la main prête au comptoir. Change de pied à mi-temps.","Sur une jambe sans appui, regarde à gauche et à droite. Change de pied à mi-temps."],
-    c:["Fixe un point devant toi","Serre les fesses","Respire lentement"], q:"exercice équilibre une jambe"},
+  equilibre: {n:"Équilibre", a:"equilibre", t:4, iso:1, side:1, v:["Vélo sur une jambe, avec appui","Vélo sur une jambe, sans appui","Vélo + jambe sur le côté"],
+    d:["Une main au comptoir, debout sur une jambe. L'autre pédale vers l'avant en effleurant le sol avec les orteils, puis vers l'arrière. Change de pied à mi-temps.","Le même vélo, vers l'avant puis vers l'arrière, sans te tenir. Le comptoir reste à portée de main. Change de pied à mi-temps.","Sans appui: vélo vers l'avant, vélo vers l'arrière, puis la jambe monte sur le côté en petits coups. Change de pied à mi-temps."],
+    c:["Tiens-toi grand","Fixe un point devant toi","Les orteils effleurent le sol"], q:"exercices équilibre vélo une jambe"},
   chaise: {n:"Squat tenu", a:"chaise", t:4, iso:1, v:["Squat tenu à mi-hauteur","Squat tenu","Squat tenu bas"],
     d:["Bras devant, descends à mi-hauteur et tiens.","Bras devant, descends jusqu'à ce que les cuisses soient presque à plat. Tiens.","Bras devant, descends le plus bas possible, dos droit. Tiens."],
     c:["Le poids dans les talons","Genoux dans l'axe des orteils","Respire normalement"], q:"squat tenu"},
@@ -732,7 +732,7 @@ const EX = {
     d:["Sur place, ramène un talon vers les fesses, puis l'autre, sans sauter.","Sur place, les talons montent vers les fesses en alternance.","Plus vite, sur la pointe des pieds."],
     c:["Les genoux restent vers le sol","Bouge les bras","Reste léger"], q:"talons fesses exercice"},
   gainage: {n:"Gainage latéral", a:"gainage", t:4, iso:1, v:["Gainage latéral sur les genoux","Gainage latéral","Gainage latéral, bras en l'air"],
-    d:["Sur le côté, coude sous l'épaule, genoux pliés au sol. Monte les hanches et tiens. Change à mi-temps.","Sur le côté, coude sous l'épaule, jambes tendues. Monte les hanches et tiens. Change à mi-temps.","Même chose, le bras du dessus tendu vers le plafond. Change à mi-temps."],
+    d:["Couché sur le côté, coude sous l'épaule, genoux pliés au sol. Monte les hanches et tiens-les là sans bouger, le corps bien droit. Change de côté à mi-temps.","Coude sous l'épaule, jambes tendues, pieds l'un sur l'autre. Monte les hanches et tiens sans bouger, le corps en ligne droite. Change de côté à mi-temps.","Comme le normal, le bras du dessus tendu vers le plafond. Tiens sans bouger, puis change de côté à mi-temps."],
     c:["Le coude sous l'épaule","Les hanches restent hautes","Le corps en ligne droite"], q:"gainage latéral"},
   epaules: {n:"Toucher d'épaules", a:"epaules", t:2.2, v:["Toucher d'épaules au comptoir","Toucher d'épaules sur les genoux","Toucher d'épaules en planche"],
     d:["Mains sur le bord du comptoir, corps droit. Une main touche l'épaule opposée, puis l'autre.","En planche sur les mains et les genoux, touche une épaule, puis l'autre.","En planche sur les mains et les orteils, pieds écartés, touche une épaule, puis l'autre."],
@@ -1170,6 +1170,29 @@ AN.mollet = {prop:[["counter",.55]], p:[{N:[.25,1.33],P:[0,.92],E1:[.43,1.16],W1
   const b2 = (up, sw) => P(Object.assign({N:[sw*.025,1.48], K2:[-.01,.5], A2:[-.01,.05], E1:[.26,1.36+sw*.05], W1:[.53,1.38+sw*.08], E2:[-.26,1.36-sw*.05], W2:[-.53,1.38-sw*.08]}, leg(up)));
   AN.equilibre2 = {p:[b2(0,0), b2(1,0), b2(1,1), b2(1,-1), b2(1,1), b2(1,-1)]};
 })();
+// Équilibre en vélo (d'après la vidéo de Grow Young Fitness): debout sur une jambe, l'autre pédale vers l'avant en effleurant
+// le sol avec les orteils, puis vers l'arrière. Défi (vu de face): le genou monte et redescend, puis la jambe va sur le côté en petits coups.
+(() => {
+  const H = [0,.95], L = .45;
+  const knee = A => { const dx = A[0]-H[0], dy = A[1]-H[1], d = Math.min(Math.hypot(dx,dy), 2*L-.001), a = Math.atan2(dy,dx), c = Math.acos(d/(2*L)); return [H[0]+L*Math.cos(a+c), H[1]+L*Math.sin(a+c)]; };
+  const ft = a => [.13 + .17*Math.sin(a), .245 + .17*Math.cos(a)];
+  const armC = {E1:[.2,1.24], W1:[.47,1.08], E2:[-.13,1.24], W2:[-.2,.98]};
+  const armF = {E1:[.22,1.22], W1:[.42,1.1], E2:[-.2,1.22], W2:[-.38,1.1]};
+  const cyc = arms => { const p = [], o = (A) => P(Object.assign({N:[.02,1.48], K2:[-.01,.5], A2:[-.01,.05], K1:knee(A), A1:A}, arms));
+    for (let i = 0; i <= 8; i++) p.push(o(ft(Math.PI + i/8*Math.PI*2)));
+    for (let i = 1; i <= 8; i++) p.push(o(ft(Math.PI - i/8*Math.PI*2)));
+    return p; };
+  AN.equilibre0 = {prop:[["counter",.6]], loop:1, loopMul:1.5, p:cyc(armC)};
+  AN.equilibre = {loop:1, loopMul:1.2, p:cyc(armF)};
+  const st = {N:[.03,1.48], P:[.03,.95], E1:[-.4,1.24], W1:[-.62,1.18], E2:[.42,1.24], W2:[.64,1.18], K2:[.12,.5], A2:[.12,.05]};
+  const g = (K, A) => F(Object.assign({}, st, {K1:K, A1:A}));
+  const dn = g([-.08,.51],[-.09,.07]), mid = g([-.07,.66],[-.09,.26]), up = g([-.05,.84],[-.09,.44]);
+  const sd = g([-.28,.54],[-.44,.17]), sh = g([-.31,.57],[-.52,.26]);
+  AN.equilibre2 = {front:1, loop:1, loopMul:1.6, p:[dn, mid, up, mid, dn, mid, up, mid, dn, sd, sh, sd, sh, sd, sh, dn]};
+  // à mi-temps, l'autre pied: même mouvement vu en miroir (sinon les jambes se croiseraient)
+  const mir = o => { const m = {}, sw = {K1:"K2",K2:"K1",A1:"A2",A2:"A1",E1:"E2",E2:"E1",W1:"W2",W2:"W1"}; for (const k in o) m[sw[k] || k] = Array.isArray(o[k]) && o[k].length === 2 ? [-o[k][0], o[k][1]] : o[k]; return m; };
+  AN.equilibre2.p2 = AN.equilibre2.p.map(mir);
+})();
 // Gainage latéral redessiné (couché sur l'avant-bras, monte les hanches, tient), avec un petit visage
 Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.185], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.312], "W2": [-0.071, 0.255]}, {"N": [-0.6, 0.32], "P": [-0.091, 0.173], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.3, 0.06], "A1": [0.31, 0.062], "E2": [-0.345, 0.306], "W2": [-0.071, 0.243]}], "face": 1}, "gainage": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.365, 0.26], "W2": [-0.11, 0.15]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.233], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.147], "A1": [0.8, 0.05], "E2": [-0.339, 0.337], "W2": [-0.059, 0.303]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.339, 0.331], "W2": [-0.059, 0.291]}], "face": 1}, "gainage2": {"lie": 1, "fd": [0.01, 0.06], "p": [{"N": [-0.6, 0.32], "P": [-0.13, 0.08], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.335, 0.07], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.107, 0.143], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.346, 0.102], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}, {"N": [-0.6, 0.32], "P": [-0.079, 0.221], "E1": [-0.6, 0.05], "W1": [-0.74, 0.05], "K1": [0.361, 0.141], "A1": [0.8, 0.05], "E2": [-0.6, 0.59], "W2": [-0.6, 0.86]}], "face": 1}});
 // Mouvements en boucle (loop): les images clés font un tour complet et la dernière revient à la première.
@@ -1238,16 +1261,18 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 })();
 // Gainage latéral: même tronc large que la jambe sur le côté, pour qu'on voie bien qu'on est sur le côté (pas sur le dos)
 ["gainage0","gainage","gainage2"].forEach(k => { AN[k].wide = 1; });
+// Gainage latéral tenu (isométrique): les hanches restent en haut, seule une lente respiration
+["gainage0","gainage","gainage2"].forEach(k => { const u = AN[k].p[1], br = Object.assign({}, u, {P:[u.P[0], u.P[1]+.01], N:[u.N[0], u.N[1]+.004]}); AN[k].p = [u, br, u]; });
 AN.gainage0.hh = AN.gainage.hh = 1; // main du dessus posée sur la hanche
 // Jambe sur le côté: vue de face, couché sur la hanche. Le tronc est dessiné large (épaules et hanches l'une au-dessus de l'autre)
 // pour qu'on voie bien qu'on est sur le côté. Tête sur le bras du dessous, la jambe du dessus monte vers le plafond
 (() => {
   const up = (lift) => { const a = (-11 + lift*43) * Math.PI/180, h = [0,.31]; return {K1:[h[0]+.45*Math.cos(a), h[1]+.45*Math.sin(a)], A1:[h[0]+.88*Math.cos(a), h[1]+.88*Math.sin(a)]}; };
   const base = (lift, knees) => Object.assign({N:[-.52,.22], P:[0,.2], E1:[-.8,.065], W1:[-1.06,.065], E2:[-.3,.46], W2:[-.05,.4],
-    K2: knees ? [.34,.06] : [.45,.07], A2: knees ? [.58,.06] : [.9,.07]}, up(lift));
+    K2: knees ? [.5,.05] : [.45,.07], A2: knees ? [.3,.14] : [.9,.07]}, up(lift));
   const labs = ["Jambe gauche", "Jambe droite"];
   const o = {lie:1, face:1, wide:1, fd:[.05,.04], mirror:4, labs};
-  AN.abduc0 = Object.assign({}, o, {p:[base(0,1), base(.8,1)]});
+  AN.abduc0 = Object.assign({}, o, {fd2:[-.07,.02], p:[base(0,1), base(.8,1)]}); // genou du bas bien plié, le bas de la jambe repart vers l'arrière
   AN.abduc = Object.assign({}, o, {p:[base(0,0), base(1,0)]});
   AN.abduc2 = Object.assign({}, o, {p:[base(0,0), base(1,0), base(1,0)]});
 })();
@@ -1393,7 +1418,7 @@ function drawFig(f, k, LL, side){
     const C = lerp(o.N, o.P, .22), Wb = lerp(o.N, o.P, .62), Hc = lerp(o.N, o.P, .9);
     L.torso.setAttribute("points", pts(sh(o.N,-.1), sh(o.N,.1), sh(C,.15), sh(Wb,.105), sh(Hc,.14), sh(o.P,.12), sh(o.P,-.12), sh(Hc,-.14), sh(Wb,-.105), sh(C,-.15)));
     L.leg1.setAttribute("points", pts(sh(o.P,.08), o.K1, o.A1, foot(o.A1)));
-    L.leg2.setAttribute("points", pts(sh(o.P,-.08), o.K2, o.A2, foot(o.A2)));
+    L.leg2.setAttribute("points", pts(sh(o.P,-.08), o.K2, o.A2, f.A.fd2 ? [o.A2[0]+f.A.fd2[0], o.A2[1]+f.A.fd2[1]] : foot(o.A2)));
     L.arm1.setAttribute("points", pts(sh(o.N,-.09), o.E1, o.W1));
     L.arm2.setAttribute("points", f.A.hh ? pts(sh(o.N,.1), sh(lerp(o.N, o.P, .3), .3), sh(lerp(o.N, o.P, .78), .17)) : pts(sh(o.N,.1), o.E2, o.W2));
   } else {
@@ -1448,7 +1473,7 @@ function animLoop(now){
       if (side !== f.side){ f.side = side; f.g.setAttribute("transform", side ? "scale(-1,-1)" : "scale(1,-1)"); f.lab.textContent = f.A.labs[side]; }
       drawFig(f, f.A.loop ? loopK(f.A, c % 1) : (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
     }
-    if (f.A.loop){ drawFig(f, loopK(f.A, ((now - f.t0) % (per*(f.A.loopMul||1))) / (per*(f.A.loopMul||1)))); continue; }
+    if (f.A.loop){ drawFig(f, loopK(f.A, ((now - f.t0) % (per*(f.A.loopMul||1))) / (per*(f.A.loopMul||1))), null, !!f.swap); continue; }
     if (f.A.alt){ const c = ((now - f.t0) % (2*per)) / per; drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2, null, c >= 1); continue; }
     const ph = ((now - f.t0) % per) / per;
     drawFig(f, (1 - Math.cos(ph * Math.PI * 2)) / 2, null, !!f.swap);
@@ -2132,7 +2157,7 @@ $("rMoreBtn").onclick = () => {
 
 /* ---------- vidéos: un YouTube Short choisi par exercice, joué dans DuoFit ---------- */
 // Revus le 31 déc. 2026: parmi les 5 premiers, le plus vu, bien filmé, mouvement clair en quelques secondes, bonne version
-const YT = {squat:"eFEVKmp3M4g", pompes:"Ws9__60c-LA", fente:"38xlLGfguz4", pont:"LORVjN2bg5o", planche:"v25dawSzRTM", dos:"eKB5rv5c7FQ",
+const YT = {squat:"eFEVKmp3M4g", pompes:"Ws9__60c-LA", fente:"cPCLYMxjqwA", pont:"LORVjN2bg5o", planche:"v25dawSzRTM", dos:"eKB5rv5c7FQ",
   rowing:"yHqqGd0tXcw", tirage:"yzCxAbfKImQ", presse:"k6tzKisR3NY", charniere:"hu3jRvTc_po", mollets:"a-x_NR-ibos", step:"8q9LVgN2RD4",
   birddog:"YO9bbyrgJkI", deadbug:"DqLL45uk2Tk", genoux:"0X0Q8wKLEfo", boxe:"LMhVqtK3p_Y", equilibre:"1yvkKo6si7M",
   chaise:"mDdLC-yKudY", fentelat:"xHmHwpe68fc", sumo:"sQ-lwJtpwUc", talons:"s-iQOKtNW3A", gainage:"BFOyHDlY2UE", epaules:"eyeuugrpLYA",
