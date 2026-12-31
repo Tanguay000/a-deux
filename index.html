@@ -442,8 +442,10 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 /* Accueil sans date ni pastilles M / MP: tout l'espace aux bonshommes, Go plus gros */
 .hero .top{display:none}
 /* qui s'entraîne: deux pastilles dans le coin, sans prendre de place */
-#hPair{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2}
-#hPair .av{width:34px;height:34px;font-size:13px}
+#hPair{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:2;flex-direction:column;align-items:center;gap:6px}
+#hPair .av{width:32px;height:32px;font-size:12px}
+#hPair .whoAv{margin:-3px;padding:3px}
+#hPair .whoAv+.whoAv{margin-left:-3px}
 .hero .tabs{margin-top:0}
 .ctlRow{max-width:520px;margin-top:10px}
 .ctlRow .goRound{height:74px;font-size:44px;border-width:4px}
@@ -640,7 +642,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-z3";
+const APPV = "2026-12-31-z4";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
