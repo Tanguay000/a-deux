@@ -186,8 +186,10 @@ body.running nav,body.full nav{display:none}
 .rCue{margin:12px auto 0;font-size:clamp(23px,6.6vw,30px);font-weight:800;line-height:1.2;min-height:30px;text-align:center;display:block;max-width:560px;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.18)}
 .rCue:empty{display:none}
 /* écran de séance: tout centré */
-.rBot{justify-content:center}
+.rBot{flex-direction:column;justify-content:center;gap:10px}
+.rBot .rPeople{flex:none;width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px}
 .rBot .rPeople:empty{display:none}
+.rBot .rp{justify-content:center;text-align:left}
 .rPhase,.rTitle,.rNext{text-align:center}
 .rNext{font-size:14px;opacity:.8;text-align:center;margin-top:2px}
 .rCtl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}
