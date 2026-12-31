@@ -645,7 +645,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zl";
+const APPV = "2026-12-31-zn";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -698,8 +698,8 @@ const EX = {
   charniere: {n:"Charnière de hanche", a:"charniere", t:3, v:["Charnière, mains sur les hanches","Soulevé de terre roumain","Soulevé roumain sur une jambe"],
     d:["Plie aux hanches, dos droit, comme pour fermer une porte avec les fesses.","Un haltère dans chaque main, glisse-les le long des cuisses jusqu'aux genoux.","Une main sur la chaise, l'autre tient l'haltère. Change à mi-temps."],
     c:["Dos plat du début à la fin","Genoux légèrement pliés","Pousse les hanches vers l'arrière"], w:[0,1,1], q:"soulevé de terre roumain haltères"},
-  mollets: {n:"Montées sur pointes", a:"mollets", t:2.2, v:["Pointes avec appui","Pointes lentes sur le step","Pointes sur une jambe"],
-    d:["Une main sur le comptoir, monte sur la pointe des pieds et redescends.","Le bout des pieds sur le step, les talons descendent sous le niveau.","Sur une jambe, appui léger. Change à mi-temps."],
+  mollets: {n:"Montées sur pointes", a:"mollets", t:2.2, v:["Pointes avec appui","Pointes lentes avec appui dans les escaliers","Pointes sur une jambe"],
+    d:["Une main sur le comptoir, monte sur la pointe des pieds et redescends.","Sur une marche d'escalier, l'avant des pieds sur la marche et une main sur la rampe. Les talons descendent un peu sous la marche, puis remontent lentement.","Sur une jambe, appui léger. Change à mi-temps."],
     c:["Monte haut","Redescends lentement","Garde le corps droit"], q:"montée sur pointes mollets"},
   step: {n:"Montées sur le step ou la marche", a:"step", t:2.4, v:["Montées lentes, avec appui","Montées alternées","Montée + genou haut"],
     d:["Monte et descends le step, une main sur la chaise ou le comptoir.","Monte et descends en changeant de pied de tête.","En haut, monte le genou arrière vers la poitrine."],
@@ -901,11 +901,10 @@ function nextKey(){ return "A"; }
 function resolve(id){ let e = EX[id], g = 0; while (e.need && !S.eq[e.need] && g++ < 4){ id = e.alt; e = EX[id]; } return id; }
 function lvl(pi, id){ const p = S.p[pi]; return clamp(p.lv[id] ?? p.def, 0, 2); }
 // Un seul step: si les deux en ont besoin en même temps, une personne prend la marche de l'escalier (on alterne à chaque séance)
-const STEP_USE = {step:[1,1,1], mollets:[0,1,0], planche:[1,0,0]};
+const STEP_USE = {step:[1,1,1], mollets:[0,0,0], planche:[1,0,0]};
 const STEP_ALT = {
   step:{v:["Montées lentes sur la 1re marche de l'escalier","Montées alternées sur la 1re marche","Montée + genou haut sur la 1re marche"],
         d:["Monte et descends la première marche de l'escalier, une main sur la rampe.","Monte et descends la première marche en changeant de pied de tête.","En haut de la marche, monte le genou arrière vers la poitrine."]},
-  mollets:{v:[null,"Pointes lentes sur une marche d'escalier"], d:[null,"Le bout des pieds sur une marche, une main sur la rampe, les talons descendent."]},
   planche:{v:["Planche au comptoir"], d:["Mains sur le bord du comptoir, corps en ligne droite."]}
 };
 const stepOwner = () => total() % 2;
@@ -919,7 +918,6 @@ function baseName(pi, id){
   let s = noStep(pi,id) ? STEP_ALT[id].v[l] : e.v[l];
   if (stepShared(id) && pi === stepOwner()) s += " (le step)";
   if (id === "planche" && l === 0 && !S.eq.step) s = "Planche au comptoir";
-  if (id === "mollets" && l === 1 && !S.eq.step) s = "Pointes lentes";
   if (e.mb && S.eq.minibandes) s += e.mb;
   return s;
 }
@@ -1090,7 +1088,7 @@ const AN = {
   tirage:{prop:[["wall",1.05]], band:[1.05,1.3], p:[P({E1:[.29,1.33],W1:[.57,1.32],K1:[.06,.5],K2:[-.06,.5],A2:[-.18,.05]}), P({E1:[-.2,1.3],W1:[.05,1.32],K1:[.06,.5],K2:[-.06,.5],A2:[-.18,.05]})]},
   presse:{db:1, front:1, p:[F({E1:[-.38,1.4],W1:[-.38,1.66],E2:[.38,1.4],W2:[.38,1.66]}), F({E1:[-.26,1.72],W1:[-.16,1.98],E2:[.26,1.72],W2:[.16,1.98]})]},
   charniere:{db:1, p:[P({E1:[.03,1.2],W1:[.06,.93]}), {N:[.2,1.27],P:[-.18,.9],E1:[.22,.98],W1:[.24,.7],K1:[.05,.5],A1:[0,.05]}]},
-  mollets:{prop:[["counter",.5]], fd:[.13,-.01], p:[P({E1:[.22,1.22],W1:[.47,.96]}), {N:[0,1.64],P:[0,1.11],E1:[.25,1.34],W1:[.47,1.07],K1:[.02,.66],A1:[.02,.22],fd:[.1,-.17]}]},
+  mollets:{prop:[["counter",.5]], fd:[.13,-.01], p:[P({E1:[.22,1.22],W1:[.47,.96]}), {N:[0,1.58],P:[0,1.05],E1:[.24,1.29],W1:[.47,1.01],K1:[.03,.6],A1:[.055,.147],fd:[.075,-.107]}]},
   // montée: pied avant posé à plat sur la marche, poussée, pied arrière rejoint; redescend dans l'ordre inverse
   step:{alt:1, prop:[["step",.25]], fd:[.12,0], p:[{N:[0.02,1.47],P:[0,0.94],E1:[0.01,1.14],W1:[0.03,0.88],E2:[0.01,1.14],W2:[0.03,0.88],K1:[0.067,0.495],A1:[0,0.05],K2:[0.067,0.495],A2:[0,0.05]},{N:[0.04,1.46],P:[-0.01,0.93],E1:[-0.03,1.13],W1:[-0.106,0.906],E2:[0.09,1.13],W2:[0.206,0.906],K1:[0.428,0.829],A1:[0.24,0.42],K2:[0.089,0.491],A2:[0,0.05]},{N:[0.12,1.46],P:[0.04,0.93],E1:[0.04,1.13],W1:[-0.052,0.912],E2:[0.18,1.13],W2:[0.312,0.912],K1:[0.421,0.691],A1:[0.33,0.25],K2:[0.112,0.486],A2:[0,0.05]},{N:[0.28,1.59],P:[0.2,1.06],E1:[0.23,1.26],W1:[0.186,1.024],E2:[0.31,1.26],W2:[0.394,1.024],K1:[0.448,0.684],A1:[0.33,0.25],K2:[0.137,0.594],A2:[0.06,0.13]},{N:[0.34,1.65],P:[0.29,1.12],E1:[0.35,1.32],W1:[0.402,1.072],E2:[0.31,1.32],W2:[0.298,1.072],K1:[0.423,0.69],A1:[0.33,0.25],K2:[0.546,0.75],A2:[0.24,0.42]},{N:[0.34,1.67],P:[0.32,1.14],E1:[0.33,1.34],W1:[0.35,1.08],E2:[0.33,1.34],W2:[0.35,1.08],K1:[0.392,0.696],A1:[0.33,0.25],K2:[0.376,0.694],A2:[0.3,0.25]}]},
   birddog:{alt:1, lie:1, fd:[-.1,0], p:[{N:[.33,.55],P:[-.22,.55],E1:[.34,.3],W1:[.35,.05],K1:[-.22,.07],A1:[-.62,.06]},{N:[.33,.55],P:[-.22,.55],E1:[.6,.58],W1:[.88,.6],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[-.67,.55],A2:[-1.08,.55]}]},
@@ -1127,8 +1125,8 @@ const AN = {
   presse2side:{db:1, p:[{N:[.02,.99],P:[-.33,.52],E1:[.16,.76],W1:[.14,1.02],K1:[.12,.52],A1:[.02,.05]}, P({E1:[.05,1.78],W1:[.07,2.04]})]},
   charniere0:{p:[P({E1:[-.2,1.22],W1:[.02,1]}), {N:[.2,1.27],P:[-.18,.9],E1:[-.05,1.25],W1:[-.12,.98],K1:[.05,.5],A1:[0,.05]}]},
   charniere2:{db:"n", p:[P({E1:[.03,1.2],W1:[.06,.93],K2:[-.06,.5],A2:[-.18,.1]}), {N:[.38,1.02],P:[-.14,.95],E1:[.38,.76],W1:[.38,.5],E2:[.3,.75],W2:[.3,.55],K1:[-.08,.5],A1:[-.1,.05],K2:[-.58,.9],A2:[-1,.85]}]},
-  mollets1:{prop:[["step",.1]], fd:[.14,.08], p:[{N:[-.05,1.56],P:[-.05,1.03],E1:[.15,1.26],W1:[.38,1.21],K1:[-.03,.58],A1:[-.05,.12]},{N:[-.04,1.8],P:[-.04,1.27],E1:[.16,1.5],W1:[.39,1.45],K1:[-.02,.82],A1:[-.03,.36],fd:[.12,-.14]}]},
-  mollets2:{prop:[["counter",.5]], fd:[.13,-.01], p:[P({E1:[.22,1.22],W1:[.47,.96],K2:[.02,.5],A2:[-.32,.72]}), {N:[0,1.64],P:[0,1.11],E1:[.25,1.34],W1:[.47,1.07],K1:[.02,.66],A1:[.02,.22],K2:[.02,.66],A2:[-.32,.88],fd:[.1,-.17]}]},
+  mollets1:{prop:[["stairs",0]], fd:[.14,.037], p:[{N:[-.13,1.6],P:[-.13,1.07],E1:[-0.027, 1.35],W1:[.24,1.31],K1:[-.11,.62],A1:[-.13,.163]},{N:[-.1,1.74],P:[-.1,1.21],E1:[0.052, 1.511],W1:[.24,1.31],K1:[-.08,.76],A1:[-.092,.303],fd:[.102,-.103]}]},
+  mollets2:{prop:[["counter",.5]], fd:[.13,-.01], p:[P({E1:[.22,1.22],W1:[.47,.96],K2:[.02,.5],A2:[-.32,.72]}), {N:[0,1.58],P:[0,1.05],E1:[.24,1.29],W1:[.47,1.01],K1:[.03,.6],A1:[.055,.147],K2:[.03,.6],A2:[-.32,.82],fd:[.075,-.107]}]},
   step2:{alt:1, prop:[["step",.25]], fd:[.12,0], p:[{N:[0.02,1.47],P:[0,0.94],E1:[0.01,1.14],W1:[0.03,0.88],E2:[0.01,1.14],W2:[0.03,0.88],K1:[0.067,0.495],A1:[0,0.05],K2:[0.067,0.495],A2:[0,0.05]},{N:[0.04,1.46],P:[-0.01,0.93],E1:[-0.03,1.13],W1:[-0.106,0.906],E2:[0.09,1.13],W2:[0.206,0.906],K1:[0.428,0.829],A1:[0.24,0.42],K2:[0.089,0.491],A2:[0,0.05]},{N:[0.12,1.46],P:[0.04,0.93],E1:[0.04,1.13],W1:[-0.052,0.912],E2:[0.18,1.13],W2:[0.312,0.912],K1:[0.421,0.691],A1:[0.33,0.25],K2:[0.112,0.486],A2:[0,0.05]},{N:[0.28,1.59],P:[0.2,1.06],E1:[0.23,1.26],W1:[0.186,1.024],E2:[0.31,1.26],W2:[0.394,1.024],K1:[0.448,0.684],A1:[0.33,0.25],K2:[0.137,0.594],A2:[0.06,0.13]},{N:[0.33,1.66],P:[0.29,1.13],E1:[0.35,1.33],W1:[0.418,1.088],E2:[0.29,1.33],W2:[0.262,1.088],K1:[0.402,0.694],A1:[0.33,0.25],K2:[0.608,0.812],A2:[0.34,0.45]},{N:[0.34,1.68],P:[0.32,1.15],E1:[0.39,1.35],W1:[0.506,1.126],E2:[0.27,1.35],W2:[0.194,1.126],K1:[0.332,0.7],A1:[0.33,0.25],K2:[0.74,1.13],A2:[0.7,0.72]}]},
   birddog0:{alt:1, p2:[{N:[.33,.55],P:[-.22,.55],E1:[.34,.3],W1:[.35,.05],K1:[-.22,.07],A1:[-.62,.06]},{N:[.33,.55],P:[-.22,.55],E1:[.34,.3],W1:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[-.67,.55],A2:[-1.08,.55]}], lie:1, fd:[-.1,0], p:[{N:[.33,.55],P:[-.22,.55],E1:[.34,.3],W1:[.35,.05],K1:[-.22,.07],A1:[-.62,.06]},{N:[.33,.55],P:[-.22,.55],E1:[.6,.58],W1:[.88,.6],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06]}]},
   birddog2:{alt:1, lie:1, fd:[-.1,0], p:[{N:[.33,.55],P:[-.22,.55],E1:[.1,.35],W1:[-.05,.4],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[.05,.3],A2:[-.35,.25]},{N:[.33,.55],P:[-.22,.55],E1:[.6,.58],W1:[.88,.6],E2:[.34,.3],W2:[.35,.05],K1:[-.22,.07],A1:[-.62,.06],K2:[-.67,.55],A2:[-1.08,.55]}]},
@@ -1311,14 +1309,13 @@ const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes","pompes2","pomp
   grimpeur:["grimpeur0","grimpeur","grimpeur2"], coquille:["coquille0","coquille","coquille2"], abduc:["abduc0","abduc","abduc2"], ruade:["ruade0","ruade","ruade2"],
   dips:["dips0","dips","dips2"], brasY:["brasY0","brasY","brasY2"], chat:["chat0","chat","chat"], rotation:["rotation0","rotation","rotation2"], assis:["assis0","assis","assis"], charn1:["charn10","charn1","charn12"], pontJ:["pont","pontJ","pont2"],
   aiguille:["aiguille0","aiguille","aiguille"], hanches:["hanches0","hanches","hanches2"]};
-const VT = {equilibre:[4,5,5], pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
+const VT = {mollets:[3,3.4,3], equilibre:[4,5,5], pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
   sumo:[3,3.2,4.4], talons:[1.5,1.1,.8], genoucoude:[2.4,2,1.8], curl:[2.6,2.8,3.6], grimpeur:[2.6,2.2,2.2], coquille:[2.6,2.8,3.6],
   abduc:[2.6,2.8,3.8], ruade:[2.6,2.8,3.8], dips:[2.6,2.8,3], chat:[4,4,6], aiguille:[4,4,5.4], hanches:[3.6,3.2,4.4], fentelat:[3,3.4,4.2], assis:[3.8,3.6,5.2], charn1:[4,3.8,4.2], pontJ:[3.2,3.2,4.4]};
 function animFor(pi, id){
   const l = lvl(pi,id);
   let a = (VAR[id] || [EX[id].a,EX[id].a,EX[id].a])[l];
   if (id === "planche" && l === 0 && (!S.eq.step || noStep(pi,id))) a = "planche0c";
-  if (id === "mollets" && l === 1 && !S.eq.step) a = "mollets";
   return {a, t:(VT[id] && VT[id][l]) || EX[id].t};
 }
 // Regroupe les personnes qui font la même version (un dessin chacun quand c'est différent)
@@ -1351,6 +1348,7 @@ function mkFig(svg, a, opt = {}){
     if (t === "wall"){ add("rect", {x, y:0, width:.4, height:2.2, fill:"currentColor", stroke:"none", opacity:.12}); }
     if (t === "wallF"){ add("rect", {x:-1.1, y:0, width:2.2, height:2.2, fill:"currentColor", stroke:"none", opacity:.07}); }
     if (t === "chairF"){ add("rect", {x:-.24, y:.46, width:.48, height:.62, fill:"currentColor", stroke:"none", opacity:.1}); add("path", Object.assign({d:"M-.26 .46H.26M-.22 .46V0M.22 .46V0"}, o)); }
+    if (t === "stairs"){ add("path", {d:`M${x-1.3} 0H${x}V.2H${x+.3}V.4H${x+.6}V.6H${x+.9}V.8H${x+1.3}V0Z`, fill:"currentColor", stroke:"none", opacity:.1}); add("path", Object.assign({d:`M${x-1.3} 0H${x}V.2H${x+.3}V.4H${x+.6}V.6H${x+.9}V.8H${x+1.3}`}, o)); add("path", Object.assign({d:`M${x-.35} ${(1.15-.233).toFixed(3)}L${x+1.25} ${(1.15+.833).toFixed(3)}M${x+.15} .2V1.25M${x+.75} .6V1.65`}, o, {"stroke-width":.035})); }
     if (t === "step"){ add("rect", Object.assign({x:x-.05, y:0, width:.55, height:.2, rx:.04}, o)); }
     if (t === "blocks"){ add("rect", Object.assign({x, y:0, width:.16, height:.38, rx:.03}, o)); }
   });
