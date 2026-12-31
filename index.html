@@ -503,7 +503,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     </div>
   </div>
   <div class="wrap" id="pList" style="padding-bottom:110px"></div>
-  <div class="sticky"><div class="wrap"><button class="btn hot big" id="pGo">Commencer la séance</button></div></div>
 </section>
 
 <!-- JOURNAL -->
@@ -642,7 +641,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-u";
+const APPV = "2026-12-31-v";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -873,6 +872,7 @@ function load(){
   for (const k in d.eq) if (S.eq[k] === undefined) S.eq[k] = d.eq[k];
   S.p.forEach((p,i) => { p.lv = p.lv || {}; p.w = p.w || d.p[i].w; });
   S.walks = S.walks.map(x => typeof x === "number" ? {t:x, m:20, who:[1,1]} : x);
+  S.who = [1,1]; // les séances se font à deux; les boutons de l'onglet Exercices servent seulement à filtrer
 }
 function fixNames(){ S.p[0].n = "Boss"; S.p[1].n = "Marie-Pierre"; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1248,13 +1248,13 @@ function mkFig(svg, a, opt = {}){
     if (t === "blocks"){ add("rect", Object.assign({x, y:0, width:.16, height:.38, rx:.03}, o)); }
   });
   const band = A.band ? add("line", {"stroke-width":.025, opacity:.7, "stroke-dasharray":".05 .03"}) : null;
-  const far = A.front ? {} : {opacity:.45};
+  const far = A.front || A.wide ? {} : {opacity:.45};
   const limbs = parent => {
     const ad = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
     const L = {
       leg2: ad("polyline", Object.assign({"stroke-width":.09}, far)),
       arm2: ad("polyline", Object.assign({"stroke-width":.075}, far)),
-      torso: ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
+      torso: A.wide ? ad("polygon", {"stroke-width":.05, fill:"currentColor"}) : ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
       leg1: ad("polyline", {"stroke-width":.095}),
       arm1: ad("polyline", {"stroke-width":.08}),
       head: ad("circle", {r:.115, fill:"currentColor", stroke:"none"}),
@@ -1307,6 +1307,16 @@ function drawFig(f, k, LL, side){
   const H = [o.N[0] + dx/m*.21, o.N[1] + dy/m*.21];
   if (f.lie) H[1] = Math.max(H[1], .12);
   const foot = A => [A[0]+o.fd[0], A[1]+o.fd[1]];
+  if (f.A.wide){
+    // tronc large: épaule et hanche du dessous au sol, celles du dessus en haut; chaque membre part de son côté
+    const t = [dy/m, -dx/m], sh = (Q, w) => [Q[0] + t[0]*w, Q[1] + t[1]*w], W = lerp(o.N, o.P, .55);
+    const C = lerp(o.N, o.P, .22), Wb = lerp(o.N, o.P, .62), Hc = lerp(o.N, o.P, .9);
+    L.torso.setAttribute("points", pts(sh(o.N,-.1), sh(o.N,.1), sh(C,.15), sh(Wb,.105), sh(Hc,.14), sh(o.P,.12), sh(o.P,-.12), sh(Hc,-.14), sh(Wb,-.105), sh(C,-.15)));
+    L.leg1.setAttribute("points", pts(sh(o.P,.08), o.K1, o.A1, foot(o.A1)));
+    L.leg2.setAttribute("points", pts(sh(o.P,-.08), o.K2, o.A2, foot(o.A2)));
+    L.arm1.setAttribute("points", pts(sh(o.N,-.09), o.E1, o.W1));
+    L.arm2.setAttribute("points", pts(sh(o.N,.1), o.E2, o.W2));
+  } else {
   if (o.M) L.torso.setAttribute("points", pts(o.N, o.M, o.P));
   else { L.torso.setAttribute("x1", o.N[0]); L.torso.setAttribute("y1", o.N[1]); L.torso.setAttribute("x2", o.P[0]); L.torso.setAttribute("y2", o.P[1]); }
   if (f.A.front){
@@ -1322,6 +1332,7 @@ function drawFig(f, k, LL, side){
   L.leg2.setAttribute("points", pts(o.P, o.K2, o.A2, foot(o.A2)));
   L.arm1.setAttribute("points", pts(o.N, o.E1, o.W1));
   L.arm2.setAttribute("points", pts(o.N, o.E2, o.W2));
+  }
   }
   L.head.setAttribute("cx", H[0]); L.head.setAttribute("cy", H[1]);
   if (L.face){
@@ -1488,6 +1499,7 @@ const av = (i, off, cls = "") => `<span class="av ${cls} ${off ? "off" : ""}" st
 function go(v){
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+  if (v === "prev") PV = [0,0];
   ({home:renderHome, prev:renderPrev, jour:renderJour, regl:renderRegl})[v]();
   scrollTo(0,0);
 }
@@ -1558,10 +1570,10 @@ function othersHtml(skip){
     l.forEach(id => {
       const e = EX[id], v = VAR[id] || [e.a, e.a, e.a];
       h += `<div class="ex"><h4>${esc(e.n)}${CARDIO[id] ? ` <span class="mut small">(cardio)</span>` : ""}${e.need ? ` <span class="mut small">(avec ${esc((EQ.find(q => q[0] === e.need) || [,""])[1].toLowerCase())})</span>` : ""}</h4><div class="figs">`;
-      [0,1,2].forEach(lv => { const t = (VT[id] && VT[id][lv]) || e.t;
+      pvLv(id).forEach(lv => { const t = (VT[id] && VT[id][lv]) || e.t;
         h += `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em></div></div>`; });
       h += `</div>`;
-      h += `<div class="mut small" style="margin-top:6px">${[0,1,2].map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div>`;
+      h += `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div>`;
       h += `<div class="mut small" style="margin-top:6px">${esc(e.c[0])}. ${YT[id] ? `<a href="https://www.youtube.com/shorts/${YT[id]}" data-yt="${YT[id]}" data-ytn="${esc(e.n)}" target="_blank" rel="noopener" style="color:inherit">Voir une vidéo</a>` : ""}</div></div>`;
     });
     h += `</div>`;
@@ -1650,6 +1662,9 @@ $("hQuad").addEventListener("pointerup", e => { if (quadY === null) return; cons
 $("hQuad").addEventListener("pointercancel", () => { quadY = null; });
 
 /* ---------- aperçu ---------- */
+// Filtre de l'onglet Exercices: éteint par défaut (on voit les 3 versions); allumer Le boss ou Marie-Pierre montre seulement son niveau
+let PV = [0,0];
+const pvLv = id => { const on = [0,1].filter(i => PV[i]); return on.length ? [0,1,2].filter(lv => on.some(i => lvl(i,id) === lv)) : [0,1,2]; };
 function renderPrev(){
   fixWeights(nextKey());
   const k = nextKey(), s = SES[k], bl = blocks(k), it = INT[intensity()];
@@ -1657,7 +1672,7 @@ function renderPrev(){
   $("pTabs").innerHTML = tabsHtml(); $("pDur").innerHTML = durHtml();
   $("pTitle").textContent = s.n;
   $("pMeta").textContent = `${Math.round(planned(k)/60)} min · ${it.w} s d'effort, ${it.r} s de repos · ${bl.flat().length} exercices différents, ${ROUNDS} séries chacun`;
-  $("pWho").innerHTML = [0,1].map(i => `<button class="whoBtn ${S.who[i] ? "" : "off"}" data-who="${i}">${av(i)}${esc(S.p[i].n)}</button>`).join("");
+  $("pWho").innerHTML = [0,1].map(i => `<button class="whoBtn ${PV[i] ? "" : "off"}" data-who="${i}" aria-pressed="${PV[i] ? "true" : "false"}">${av(i)}${esc(S.p[i].n)}</button>`).join("");
   const dm = doneMap();
   let h = `<div class="blk"><h3>Échauffement · ${fmtMin(warmList().length*WARM_D)}</h3><div class="mut small">${warmList().map(w => esc(w.n)).join(" · ")}</div></div>`;
   let xn = 0;
@@ -1665,8 +1680,9 @@ function renderPrev(){
   bl.forEach((pr, bi) => {
     pr.forEach(id => { xn++;
       const e = EX[id];
-      const gs = groups(id);
-      h += `<div class="ex"><h4>${xn}. ${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4>${gearDay(id).length ? `<div>${gearChips(gearDay(id))}</div>` : ""}<div class="figs">` + gs.map(g => `<button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${g.a}" data-t="${g.t}"></svg><span class="flab">${tagHtml(g,id)}</span></button>`).join("") + `</div><div><div class="vrow">`;
+      h += `<div class="ex"><h4>${xn}. ${esc(e.n)}${isNew(id, dm) ? ` <span class="newx">Nouveau</span>` : ""}</h4>${gearDay(id).length ? `<div>${gearChips(gearDay(id))}</div>` : ""}<div class="figs">` + pvLv(id).map(lv => { const v = VAR[id] || [e.a, e.a, e.a], t = (VT[id] && VT[id][lv]) || e.t, who = [0,1].filter(i => S.who[i] && lvl(i,id) === lv);
+        return `<div style="flex:1 1 0;min-width:0;text-align:center"><button class="fcell on" aria-label="Arrêter ou relancer le mouvement"><svg class="fig" data-a="${v[lv]}" data-t="${t}" aria-hidden="true"></svg></button><div class="small"><em class="lv${lv}">${LVN[lv]}</em> ${who.map(i => av(i)).join("")}</div></div>`; }).join("") + `</div>`
+        + `<div class="mut small" style="margin-top:6px">${pvLv(id).map(lv => `<b>${LVN[lv]} :</b> ${esc(e.d[lv])} ${gearChips(gearEx(id, lv))}`).join("<br>")}</div><div><div class="vrow" style="margin-top:8px">`;
       [0,1].forEach(i => { if (!S.who[i]) return; const l = lvl(i,id);
         h += `<button class="vch" data-lv="${i}" data-id="${id}" aria-label="Changer la version de ${esc(S.p[i].n)}">${av(i)}<em class="lv${l}">${LVN[l]}</em>${esc(baseName(i,id))}</button>`;
         if (usesWeight(i,id)) h += `<button class="wch" data-w="${i}" data-id="${id}" style="color:${PCOL[i]}">${String(S.p[i].w[id] || 5).replace(".",",")} lb</button>`;
@@ -1676,13 +1692,13 @@ function renderPrev(){
   });
   h += `</div>`;
   h += `<div class="blk"><h3>Retour au calme · ${fmtMin(coolList().length*COOL_D)}</h3><div class="mut small">${coolList().map(w => esc(w.n)).join(" · ")}</div></div>`;
-  h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Touchez une version pour la changer (Facile, Normal, Défi), et le dessin change avec. Touchez la charge pour choisir votre haltère. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
+  h += `<p class="note">Les dessins bougent tout seuls; touchez-en un pour l'arrêter. Les trois versions sont dessinées côte à côte; votre pastille est sous celle que vous faites. Touchez Le boss ou Marie-Pierre en haut pour voir seulement votre version partout, retouchez pour revoir les trois. Pour changer de version, touchez votre nom sous l'exercice. Touchez la charge pour choisir votre haltère. L'appli s'en souvient pour la prochaine fois. Vous n'avez qu'un step : quand vous en avez besoin tous les deux, l'un prend la première marche de l'escalier, et vous alternez à chaque séance. Deux personnes ne prennent jamais le même poids d'haltère sur un même exercice.</p>`;
   h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
   lazyFigs($("pList").querySelector(".others"));
 }
-$("pWho").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const i = +b.dataset.who; S.who[i] = S.who[i] ? 0 : 1; if (!S.who[0] && !S.who[1]) S.who[1-i] = 1; save(); renderPrev(); };
+$("pWho").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const i = +b.dataset.who; PV[i] = PV[i] ? 0 : 1; renderPrev(); };
 $("pList").onclick = e => {
   const c = e.target.closest(".fcell");
   if (c){ const svg = c.querySelector("svg"); for (const f of figs) if (f.svg === svg) setStill(f, !f.still); c.classList.toggle("on"); return; }
@@ -1693,13 +1709,13 @@ $("pList").onclick = e => {
     let ix = WEIGHTS.indexOf(cur); do { ix = (ix+1) % WEIGHTS.length; } while (WEIGHTS[ix] === taken);
     S.p[i].w[id] = WEIGHTS[ix]; save(); renderPrev(); }
 };
-$("pGo").onclick = () => startRun();
+// L'onglet Exercices sert à regarder; la séance se lance avec le GO de l'accueil
 
 /* ---------- séance ---------- */
 const PH = {ready:{bg:"#15131c", ink:"#fff"}, warm:{bg:"#ff9f1c", ink:"#1d1300"}, work:{bg:"#ff4d2e", ink:"#fff"}, rest:{bg:"#15131c", ink:"#fff"}, set:{bg:"#15131c", ink:"#fff"}, pause:{bg:"#2f6fed", ink:"#fff"}, cool:{bg:"#7c3aed", ink:"#fff"}};
 let R = null, rafT = null, intT = null, cueAnim = null;
 function startRun(){
-  if (!S.who[0] && !S.who[1]) S.who = [1,1];
+  S.who = [1,1];
   audio(); wakeOn();
   const k = nextKey(); fixWeights(k); const steps = buildSteps(k);
   R = {k, steps, i:0, end:0, rem:steps[0].d*1000, run:true, lastSec:-1, half:false, t0:Date.now(), enc:ENC.slice().sort(() => Math.random()-.5), ei:0};
@@ -2029,14 +2045,14 @@ $("rMoreBtn").onclick = () => {
 };
 
 /* ---------- vidéos: un YouTube Short choisi par exercice, joué dans DuoFit ---------- */
-// Choisis le 31 déc. 2026: populaires, démonstration claire, intégration permise
-const YT = {squat:"5Wd4S29E-yE", pompes:"Mc-Kdwnx_M8", fente:"TI2U-RfbALY", pont:"eFrJy6keSSE", planche:"qNHl1Hq5WGc", dos:"nuKDHrBlpFs",
-  rowing:"i9BJwVCK5VQ", tirage:"yzCxAbfKImQ", presse:"osEKVtXBLlU", charniere:"hu3jRvTc_po", mollets:"fZYTVO9-Ggk", step:"AiP9Cv0gkl8",
-  birddog:"Yap7kqAFHYo", deadbug:"DqLL45uk2Tk", genoux:"9xuYXOzImy8", boxe:"rdi5rX_rd58", equilibre:"HwJUXz6jnkg",
-  chaise:"mDdLC-yKudY", fentelat:"xHmHwpe68fc", sumo:"48wbJDLHsQw", talons:"s-iQOKtNW3A", gainage:"8imTmxwFgRg", epaules:"eyeuugrpLYA",
-  genoucoude:"aQFLVDY0DMU", curl:"C4KiVIN1Q9Y", grimpeur:"hZb6jTbCLeE", coquille:"TT__6i6hS5w", abduc:"wnPETxNuXsM", ruade:"YoOlLusFMYU",
-  dips:"4ua3MzaU0QU", chat:"oMDrs7dPtxI", rotation:"cpFYiCtrauc", aiguille:"gyew25Vaqj8", hanches:"jUft857xWzw",
-  assis:"cUz_TSy7_fw", charn1:"Hjh8rypLcx8", pontJ:"n1IZ168x2Bw"};
+// Revus le 31 déc. 2026: parmi les 5 premiers, le plus vu, bien filmé, mouvement clair en quelques secondes, bonne version
+const YT = {squat:"eFEVKmp3M4g", pompes:"Ws9__60c-LA", fente:"38xlLGfguz4", pont:"LORVjN2bg5o", planche:"v25dawSzRTM", dos:"eKB5rv5c7FQ",
+  rowing:"yHqqGd0tXcw", tirage:"yzCxAbfKImQ", presse:"k6tzKisR3NY", charniere:"hu3jRvTc_po", mollets:"a-x_NR-ibos", step:"8q9LVgN2RD4",
+  birddog:"YO9bbyrgJkI", deadbug:"DqLL45uk2Tk", genoux:"0X0Q8wKLEfo", boxe:"LMhVqtK3p_Y", equilibre:"1yvkKo6si7M",
+  chaise:"mDdLC-yKudY", fentelat:"xHmHwpe68fc", sumo:"sQ-lwJtpwUc", talons:"s-iQOKtNW3A", gainage:"BFOyHDlY2UE", epaules:"eyeuugrpLYA",
+  genoucoude:"aQFLVDY0DMU", curl:"eeJ_CYqSoT4", grimpeur:"7W4JEfEKuC4", coquille:"TT__6i6hS5w", abduc:"TdfRsUbODlM", ruade:"YoOlLusFMYU",
+  dips:"4ua3MzaU0QU", chat:"2of247Kt0tU", rotation:"cpFYiCtrauc", aiguille:"gyew25Vaqj8", hanches:"jUft857xWzw",
+  assis:"cUz_TSy7_fw", charn1:"s32cCgmRV3I", pontJ:"qB_bC7-CQjI"};
 let ytPlayer = null, ytApi = null, ytWasRunning = false;
 function ytLoadApi(){
   if (ytApi) return ytApi;
