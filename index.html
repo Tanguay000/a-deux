@@ -703,7 +703,7 @@ const ENC = ["Lâchez pas, vous êtes bons!","Un mouvement à la fois.","Respire
 
 /* ---------- données ---------- */
 const DEF = () => ({v:1, onb:1,
-  p:[{n:"Mathieu", def:1, lv:{}, w:{rowing:15,presse:10,charniere:15,squat:15,fente:10}},
+  p:[{n:"Boss", def:1, lv:{}, w:{rowing:15,presse:10,charniere:15,squat:15,fente:10}},
      {n:"Marie-Pierre", def:0, lv:{}, w:{rowing:5,presse:5,charniere:10,squat:10,fente:5}}],
   who:[1,1], sess:[], walks:[], badges:{},
   set:{sound:1, voice:1, goal:5, int:-1, short:1, gv:3},
@@ -721,7 +721,7 @@ function load(){
   S.p.forEach((p,i) => { p.lv = p.lv || {}; p.w = p.w || d.p[i].w; });
   S.walks = S.walks.map(x => typeof x === "number" ? {t:x, m:20, who:[1,1]} : x);
 }
-function fixNames(){ S.p[0].n = "Mathieu"; S.p[1].n = "Marie-Pierre"; }
+function fixNames(){ S.p[0].n = "Boss"; S.p[1].n = "Marie-Pierre"; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* ---------- dates ---------- */
@@ -882,7 +882,7 @@ const AN = {
   souffle:{front:1, p:[F({}), F({N:[0,1.5],E1:[-.34,1.72],W1:[-.46,1.97],E2:[.34,1.72],W2:[.46,1.97]})]},
   /* versions Facile (0) et Défi (2) */
   // assis-debout: s'assoit au fond (3/4 de l'assise), se redresse assis une seconde, puis se relève
-  squat0:{prop:[["chair",-.42]], p:[P({E1:[.29,1.45],W1:[.57,1.46]}), {N:[-.3,1.0],P:[-.5,.52],E1:[-.15,.78],W1:[0,.6],K1:[-.06,.54],A1:[.02,.05]}, {N:[-.49,1.05],P:[-.53,.52],E1:[-.42,.79],W1:[-.2,.6],K1:[-.08,.55],A1:[.02,.05]}, {N:[-.49,1.05],P:[-.53,.52],E1:[-.42,.79],W1:[-.2,.6],K1:[-.08,.55],A1:[.02,.05]}]},
+  squat0:{prop:[["chair",-.42]], p:[P({E1:[.29,1.45],W1:[.57,1.46]}), {N:[-.3,1.0],P:[-.5,.52],E1:[-.15,.78],W1:[0,.6],K1:[-.06,.54],A1:[.02,.05]}, {N:[-.51,1.05],P:[-.55,.52],E1:[-.44,.79],W1:[-.22,.6],K1:[-.1,.55],A1:[.02,.05]}, {N:[-.51,1.05],P:[-.55,.52],E1:[-.44,.79],W1:[-.22,.6],K1:[-.1,.55],A1:[.02,.05]}]},
   squat2:{prop:[["chair",-.42]], db:"v", p:[P({E1:[.14,1.2],W1:[.17,1.36]}), {N:[.04,1.01],P:[-.28,.54],E1:[.18,.75],W1:[.22,.9],K1:[.13,.54],A1:[.02,.05]}]},
   pompes0:{prop:[["wall",.6]], fd:[.1,-.03], p:[{N:[.13,1.44],P:[-.01,.93],E1:[.37,1.43],W1:[.6,1.42],K1:[-.13,.49],A1:[-.25,.05]},{N:[.32,1.37],P:[.1,.88],E1:[.42,1.16],W1:[.6,1.42],K1:[-.07,.46],A1:[-.25,.05]}]},
   pompes2:{lie:1, fd:[.1,.06], p:[{N:[-.4,.58],P:[.06,.3],E1:[-.41,.31],W1:[-.42,.05],K1:[.45,.05],A1:[.8,.25]},{N:[-.4,.26],P:[.04,.16],E1:[-.16,.13],W1:[-.42,.05],K1:[.45,.05],A1:[.8,.25]}]},
@@ -1177,7 +1177,7 @@ function ask(t, x, btns){
 
 /* ---------- avatars ---------- */
 const ini = n => (n || "?").trim().split(/[\s-]+/).map(w => w.charAt(0).toUpperCase()).join("").slice(0,2) || "?";
-const av = (i, off, cls = "") => `<span class="av ${cls} ${off ? "off" : ""}" style="background:${PCOL[i]}">${esc(ini(S.p[i].n))}</span>`;
+const av = (i, off, cls = "") => `<span class="av ${cls} ${off ? "off" : ""}" style="background:${PCOL[i]}">${S.p[i].n === "Boss" ? '<b style="font-size:.66em;letter-spacing:-.02em">Boss</b>' : esc(ini(S.p[i].n))}</span>`;
 
 /* ---------- navigation ---------- */
 function go(v){
