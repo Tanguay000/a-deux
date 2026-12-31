@@ -190,6 +190,7 @@ body.running nav,body.full nav{display:none}
 .rIc svg{position:static;transform:none;width:100%;height:100%}
 .ringS .rNum{padding-top:14%}
 .rCtl .play[hidden]{display:none}
+.rSer{display:block;width:max-content;margin:6px auto 0;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.02em;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.2)}
 /* tout ce qui se lit en haut: titre, consigne, ensuite */
 .rTitle+.rCue{margin-top:8px}
 #run .rNext{margin-top:6px}
@@ -638,7 +639,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-p";
+const APPV = "2026-12-31-r";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -987,6 +988,9 @@ function plan(k){
 }
 function blocks(k){ return plan(k); }
 
+// numéro de série, à l'écran et à la voix
+const serS = r => `Série ${r+1} sur ${ROUNDS}`;
+const serV = r => `série ${r+1} sur ${ROUNDS}`;
 function buildSteps(k){
   const it = INT[intensity()], st = [];
   const WL = warmList(), CL = coolList();
@@ -1696,13 +1700,13 @@ function enter(i, quiet){
   $("rArc").setAttribute("stroke", s.k === "rest" || s.k === "ready" || s.k === "set" ? "#ff4d2e" : ph.ink);
   $("rHalf").classList.remove("show");
   const next = R.steps.slice(i+1).find(x => x.k === "work" || x.k === "warm" || x.k === "cool");
-  let phase = "", title = s.n, figA = s.a, figT = 2.6, cue = s.c || "", people = "", nextTxt = "";
+  let phase = "", title = s.n, figA = s.a, figT = 2.6, cue = s.c || "", people = "", nextTxt = ""; let serR = null;
   if (s.k === "ready"){ phase = "On se prépare"; title = "Prêts?"; cue = "Une chaise chacun, le comptoir à portée de main."; figT = 6; }
   if (s.k === "warm"){ phase = `Échauffement · ${s.i+1} de ${s.of}`; figT = 2; }
   if (s.k === "set"){ phase = "Placez-vous"; cue = "On commence dans 10 secondes."; }
   if (s.k === "cool"){ phase = `Retour au calme · ${s.i+1} de ${s.of}`; figT = 5; }
   if (s.k === "work"){
-    const e = EX[s.ex]; phase = `Exercice ${s.xi+1} de ${s.xt} · Série ${s.r+1} de ${ROUNDS}`; figT = e.t;
+    const e = EX[s.ex]; phase = `Exercice ${s.xi+1} de ${s.xt}`; figT = e.t; serR = s.r;
     cue = e.c[(s.r) % e.c.length];
     people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div><div>${esc(verName(p, s.ex))}</div><small>${esc(verDesc(p, s.ex))}</small></div></div>`).join("");
   }
@@ -1713,13 +1717,14 @@ function enter(i, quiet){
     title = s.k === "pause" ? "Pause eau" : "Repos";
     cue = s.k === "pause" ? "Pause eau" : "Repos"; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
-      if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
+      if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; serR = nx.r; }
       if (pt) cue = pt + ".";
       people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
-  if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n;
+  if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n + (next.k === "work" ? ", " + serV(next.r) : "");
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
   $("rPhase").textContent = phase; $("rTitle").textContent = title;
+  if (serR !== null) $("rTitle").insertAdjacentHTML("beforeend", `<span class="rSer">${serS(serR)}</span>`);
   // pause eau: petit logo de bouteille d'eau à côté
   if (s.k === "pause") $("rPhase").insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:5px" aria-hidden="true"><path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"/><path d="M8 12h8"/></svg>`);
   $("rCue").textContent = cue; $("rNext").textContent = nextTxt;
@@ -1732,9 +1737,9 @@ function enter(i, quiet){
   $("rFigs").querySelectorAll("svg").forEach((svg, j) => fig(svg, gs[j].a, gs[j].t, {}));
   playIcon();
   if (quiet) return;
-  if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + "! On y va."); }
-  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. Ensuite, " + (nx ? EX[nx.ex].n : "") + "." + (pt ? " " + pt + "." : "")); }
-  else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Bravo! Prenez une gorgée d'eau." + (nx ? " Ensuite, " + EX[nx.ex].n + "." : "") + (pt ? " " + pt + "." : "")); }
+  if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + ", " + serV(s.r) + ". On y va."); }
+  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. Ensuite, " + (nx ? EX[nx.ex].n + ", " + serV(nx.r) : "") + "." + (pt ? " " + pt + "." : "")); }
+  else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Bravo! Prenez une gorgée d'eau." + (nx ? " Ensuite, " + EX[nx.ex].n + ", " + serV(nx.r) + "." : "") + (pt ? " " + pt + "." : "")); }
   else if (s.k === "warm"){ beep(740,.2,.2); say(s.i === 0 ? "Échauffement. " + s.n : s.n); }
   else if (s.k === "cool"){ beep(587,.25,.2); say(s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n); }
   else if (s.k === "ready") say("Prêts? On commence dans 5 secondes.");
