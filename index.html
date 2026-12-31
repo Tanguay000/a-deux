@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zz";
+const APPV = "2026-12-31-zza";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -766,7 +766,7 @@ const EX = {
   chat: {n:"Chat-vache", a:"chat", t:4, v:["Chat-vache, petit mouvement","Chat-vache","Chat-vache lent"],
     d:["À quatre pattes, arrondis un peu le dos, puis creuse-le doucement.","Arrondis le dos en rentrant le menton, puis creuse-le en regardant devant.","Même chose, très lentement, avec une grande respiration."],
     c:["Inspire en creusant","Expire en arrondissant","Les bras restent tendus"], q:"chat vache exercice"},
-  rotation: {n:"Rotations du tronc", a:"rotation", t:2.6, v:["Rotations assis","Rotations du tronc","Rotations, grande amplitude"],
+  rotation: {off:1, n:"Rotations du tronc", a:"rotation", t:2.6, v:["Rotations assis","Rotations du tronc","Rotations, grande amplitude"],
     d:["Assis sur la chaise, les mains sur la poitrine et les coudes ouverts, tourne doucement les épaules à gauche, puis à droite.","Debout, les mains sur la poitrine et les coudes ouverts, tourne les épaules à gauche, puis à droite. Les hanches restent face à l'avant.","Même chose, en allant plus loin, les hanches toujours face à l'avant."],
     c:["Les hanches restent face à l'avant","Tourne avec le haut du dos","Respire"], q:"rotation du tronc debout"},
   aiguille: {n:"Enfiler l'aiguille", a:"aiguille", t:4, v:["Enfiler l'aiguille, petit mouvement","Enfiler l'aiguille","Enfiler l'aiguille lent"],
@@ -800,7 +800,6 @@ const CARDIO = {genoux:1, boxe:1, talons:1, grimpeur:1, step:1};
 const WARM = [
   {a:"marche", n:"Marche sur place", c:"Balance les bras, réveille le corps."},
   {a:"bras", n:"Cercles de bras", c:"Petits cercles vers l'avant, puis vers l'arrière."},
-  {a:"rotation", n:"Rotations du tronc", c:"Les mains sur la poitrine, coudes ouverts, tourne doucement les épaules de gauche à droite. Les hanches restent face à l'avant."},
   {a:"balance", n:"Balancements de jambe", c:"Tiens-toi au comptoir. Change de jambe à mi-temps.", side:1},
   {a:"squat", n:"Mini-squats", c:"Descends à peine, sans forcer."},
   {a:"boxe", n:"Coups de poing doux", c:"Relâche les épaules."},
@@ -833,7 +832,7 @@ const ROUNDS = 2, WARM_D = 30, COOL_D = 30, PAUSE_D = 30, TRANS_D = 25;
 // 15 min: 3 blocs, échauffement 2 min, retour au calme 1 min 30. 20 min: 4 blocs, 2 min 30 et 2 min.
 // 25 min: 5 blocs, échauffement 3 min, retour au calme 2 min
 const durMin = () => S.set.len || (S.set.short ? 15 : 20);
-const LEN = () => ({15:{w:[0,1,4,3], c:[0,1,3]}, 20:{w:[0,1,2,4,3], c:[0,1,2,3]}, 25:{w:[0,1,2,4,5,3], c:[0,1,2,3]}})[durMin()];
+const LEN = () => ({15:{w:[0,1,3,2], c:[0,1,3]}, 20:{w:[0,1,11,3,2], c:[0,1,2,3]}, 25:{w:[0,1,11,3,4,2], c:[0,1,2,3]}})[durMin()];
 // Échauffement en rotation: les mouvements faits il y a le plus longtemps d'abord, aucun de la séance précédente
 function warmList(){
   const n = LEN().w.length, last = S.sess[S.sess.length-1], seed = String(S.sess.length) + "w";
@@ -842,7 +841,7 @@ function warmList(){
   const prev = (last && last.wu) || [];
   const rank = l => l.slice().sort((a,b) => ((seen[a.a] || 0) - (seen[b.a] || 0)) || (hash(a.a + seed) - hash(b.a + seed)));
   // pas le même mouvement en échauffement et en exercice le même jour
-  const WEX = {rotation:"rotation", hanches0:"hanches", talons0:"talons", boxe:"boxe", chatD:"chat"}, today = plan(nextKey()).flat();
+  const WEX = {hanches0:"hanches", talons0:"talons", boxe:"boxe", chatD:"chat"}, today = plan(nextKey()).flat();
   const okW = WARM.filter(w => !today.includes(WEX[w.a]));
   let pool = rank(okW.filter(w => !prev.includes(w.a))).concat(rank(okW.filter(w => prev.includes(w.a))));
   const first = pool.find(w => WARM_FIRST.includes(w.a)) || pool[0];
@@ -1266,6 +1265,39 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     E2: s > 0 ? [.42,1.24] : [-.06,1.12], W2: s > 0 ? [.12,1.3] : [-.12,1.28]},
     s > 0 ? {K2:[.08,.78], A2:[.12,.38]} : {K1:[-.08,.78], A1:[-.12,.38]}));
   AN.marcheRot = {front:1, sheer:1, loop:1, loopMul:2.6, p:[{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.053,1.44],SR:[0.053,1.44],N:[0.0,1.48],E1:[0.183,1.0],W1:[0.082,1.2],E2:[0.213,1.18],W2:[0.078,1.24],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.201,0.84],A2:[0.194,0.44]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.15,1.44],SR:[0.15,1.44],N:[0.0,1.48],E1:[-0.295,1.18],W1:[0.041,1.24],E2:[-0.003,1.0],W2:[0.082,1.2],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.021,0.84],A1:[-0.029,0.44],K2:[0.1,0.5],A2:[0.093,0.05]},{SL:[-0.158,1.44],SR:[0.158,1.44],N:[0.0,1.48],E1:[-0.189,1.18],W1:[0.062,1.3],E2:[0.294,1.18],W2:[0.118,1.3],P:[0.0,0.95],HL:[-0.093,0.95],HR:[0.093,0.95],K1:[-0.085,0.5],A1:[-0.093,0.05],K2:[0.1,0.5],A2:[0.093,0.05]}]}; // vue de trois quarts: le haut du corps tourne et le coude descend vers le genou qui monte
+})();
+// Genou-coude debout: vue de face, un peu d'en haut, mains derrière la tête. Le genou monte, le coude opposé descend vers lui avec une rotation du tronc,
+// puis retour au centre (les deux pieds au sol) avant l'autre côté. Mouvement continu, jambes jamais croisées.
+(() => {
+  const phi = 0, kk = .25;
+  const pj = q => [q[0]*Math.cos(phi) + q[2]*Math.sin(phi), q[1] - kk*(-q[0]*Math.sin(phi) + q[2]*Math.cos(phi))];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const mk = (lift, twist, flex, cycle) => {
+    const p = [], P = [0, .95, 0];
+    for (let i = 0; i <= 32; i++){
+      const u = Math.sin(i/32*Math.PI*2), a = Math.abs(u), sd = u >= 0 ? 1 : -1;   // sd 1: genou droit + coude gauche
+      const th = twist*u*Math.PI/180, be = flex*a*Math.PI/180;
+      const rot = q => { let [x, y, z] = q;
+        [x, z] = [x*Math.cos(th) + z*Math.sin(th), -x*Math.sin(th) + z*Math.cos(th)];
+        [y, z] = [y*Math.cos(be) - z*Math.sin(be), y*Math.sin(be) + z*Math.cos(be)];
+        return add(P, [x, y, z]); };
+      const lerp = (q, t, k) => q.map((v, j) => v + (t[j] - v)*k);
+      // le coude qui travaille vient un peu vers l'avant et vers le bas
+      const elb = (x, act) => act ? lerp([x*.32, .6, -.02], [x*.08, .42, .2], a) : [x*.32, .6, -.02];
+      const pt = {N:pj(rot([0, .53, 0])), P:pj(P), SL:pj(rot([-.19, .49, 0])), SR:pj(rot([.19, .49, 0])),
+        HL:pj([-.11, .95, 0]), HR:pj([.11, .95, 0]),
+        E1:pj(rot(elb(-1, sd > 0))), W1:pj(rot([-.08, .72, -.06])), E2:pj(rot(elb(1, sd < 0))), W2:pj(rot([.08, .72, -.06]))};
+      const al = lift*a*Math.PI/180;
+      const leg = (x, up) => { if (!up) return [[x, .5, .01], [x, .05, 0]];
+        const K = [x - Math.sign(x)*.04*a, .95 - .45*Math.cos(al), .45*Math.sin(al)];
+        return [K, [K[0], K[1] - .44, K[2] - .03 - .06*a]]; };
+      const [K1, A1] = leg(-.12, sd < 0), [K2, A2] = leg(.12, sd > 0);
+      Object.assign(pt, {K1:pj(K1), A1:pj(A1), K2:pj(K2), A2:pj(A2)});
+      p.push(F(pt));
+    }
+    return {front:1, sheer:1, loop:1, cycle, p};
+  };
+  AN.genoucoude0 = mk(45, 25, 6, 4.8); AN.genoucoude = mk(68, 38, 12, 4.2); AN.genoucoude2 = mk(88, 50, 18, 3.8);
 })();
 // Rotations du tronc: vue de face, un peu d'en haut et de côté. Mains sur la poitrine, coudes ouverts sur les côtés; le bassin et les jambes restent
 // face à l'avant, seuls les épaules et le thorax pivotent doucement à gauche puis à droite (la ligne des épaules tourne).
