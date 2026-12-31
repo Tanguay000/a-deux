@@ -183,6 +183,13 @@ body.running nav,body.full nav{display:none}
 .rBot{display:flex;align-items:center;gap:14px}
 .ringS{position:relative;width:clamp(104px,29vw,140px);aspect-ratio:1/1;flex:none}
 .ringS svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+/* le rond du minuteur est aussi le bouton pause / reprendre */
+.ringS{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.ringS:active{transform:scale(.96)}
+.rIc{position:absolute;left:50%;top:15%;width:17%;height:17%;transform:translateX(-50%);opacity:.9;pointer-events:none}
+.rIc svg{position:static;transform:none;width:100%;height:100%}
+.ringS .rNum{padding-top:14%}
+.rCtl .play[hidden]{display:none}
 .rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(44px,12vw,62px);line-height:1;font-variant-numeric:tabular-nums}
 .rBot .rPeople{flex:1;margin-top:0}
 .rPeople{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -582,8 +589,9 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     </div>
     <div class="rCue" id="rCue"></div>
     <div class="rBot">
-      <div class="ringS">
+      <div class="ringS" id="rRing" role="button" tabindex="0" aria-label="Pause">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(127,127,127,.3)" stroke-width="7"/><circle id="rArc" cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+        <div class="rIc" id="rIc" aria-hidden="true"></div>
         <div class="rNum" id="rNum">0</div>
       </div>
       <div class="rPeople" id="rPeople"></div>
@@ -591,7 +599,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     <div class="rNext" id="rNext"></div>
     <div class="rCtl">
       <button class="ib" id="rPrev" aria-label="Précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-      <button class="ib play" id="rPlay" aria-label="Pause"></button>
+      <button class="ib play" id="rPlay" aria-label="Pause" hidden></button>
       <button class="ib" id="rNextB" aria-label="Suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
   </div>
@@ -618,7 +626,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-j";
+const APPV = "2026-12-31-l";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1753,10 +1761,16 @@ function tick(){
   let rest = left/1000; for (let j = R.i+1; j < R.steps.length; j++) rest += R.steps[j].d;
   $("rLeft").textContent = fmtTime(rest);
 }
-function playIcon(){ $("rPlay").innerHTML = R && R.run ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>` : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>`; $("rPlay").setAttribute("aria-label", R && R.run ? "Pause" : "Reprendre"); }
+function playIcon(){
+  const on = R && R.run;
+  $("rIc").innerHTML = on ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>` : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>`;
+  $("rRing").setAttribute("aria-label", on ? "Pause" : "Reprendre");
+  $("rPlay").innerHTML = R && R.run ? `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>` : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>`; $("rPlay").setAttribute("aria-label", R && R.run ? "Pause" : "Reprendre"); }
 function pauseRun(){ if (!R || !R.run) return; R.rem = stepLeft(); R.run = false; playIcon(); try{ speechSynthesis.cancel(); }catch(e){} }
 function resumeRun(){ if (!R || R.run) return; audio(); R.end = Date.now() + R.rem; R.run = true; playIcon(); }
 $("rPlay").onclick = () => R && (R.run ? pauseRun() : resumeRun());
+$("rRing").onclick = () => R && (R.run ? pauseRun() : resumeRun());
+$("rRing").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("rRing").click(); } };
 $("rNextB").onclick = () => { if (!R) return; if (R.i + 1 >= R.steps.length) return finish(true); const was = R.run; enter(R.i+1); if (!was){ R.run = true; pauseRun(); } };
 $("rPrev").onclick = () => { if (!R) return; const was = R.run; const back = (R.steps[R.i].d*1000 - stepLeft() > 3000) ? R.i : Math.max(0, R.i-1); enter(back); if (!was){ R.run = true; pauseRun(); } };
 $("rClose").onclick = async () => {
