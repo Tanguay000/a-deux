@@ -428,6 +428,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .ctlRow .walkR b{font-size:12.5px}
 .ctlRow .walkR #walkSub{font-size:10.5px}
 @media(max-height:720px){.ctlRow .goRound{height:70px;font-size:42px}.ctlRow .durBtn,.ctlRow .walkR{min-height:54px}}
+.ctlRow .durPick{transform:translateX(-8px)}.ctlRow .walkR{transform:translateX(8px)}
 @media(max-width:390px){.ctlRow{gap:10px}.ctlRow .goRound{width:40vw}.ctlRow .durBtn{padding:0 4px;gap:2px}.ctlRow .durBtn b{font-size:17px}.ctlRow .durBtn svg{width:12px;height:12px}}
 </style>
 </head>
@@ -613,7 +614,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-e";
+const APPV = "2026-12-31-f";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
