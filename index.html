@@ -526,7 +526,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div id="rSound"></div>
       <button class="btn soft" id="rTest" style="margin-top:8px">Tester le son</button>
       <div class="mut small" id="rTestMsg" style="margin-top:8px" aria-live="polite"></div>
-      <div class="field"><label>Son du départ (tic, tic, tic, go!)</label><div id="rSnd" class="sndList"></div></div>
     </div>
     <details class="more sec"><summary class="btn soft">Plus de réglages</summary>
     <div class="sec">
@@ -1141,7 +1140,7 @@ const SND = {
     go:(ac,t) => held(ac,t,1175,.2,.9,.12),
     end:(ac,t) => { held(ac,t,880,.08,.12); held(ac,t+.18,587,.08,.2); }}
 };
-const sndId = () => S.set.snd == null ? 5 : S.set.snd; // 5 = Départ de course auto, choisi le 30 déc.
+const sndId = () => 5; // seul son gardé: Départ de course auto (choix du 30 déc.; les autres retirés le 31 déc.)
 function sfx(kind, when = 0, id = sndId()){
   if (!S.set.sound) return;
   if (!id){ if (kind === "tick") beep(660,.09,.22,when); else if (kind === "go") beep(988,.35,.3,when); else { beep(523,.18,.25,when); beep(392,.25,.25,when+.18); } return; }
@@ -1666,19 +1665,7 @@ $("rTest").onclick = async () => {
     msg.textContent = notes.join(" ");
   }, 3200);
 };
-// Choix du son de départ: écouter chaque version, la choisie reste enregistrée
-const PLAY_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>`;
-function renderSnd(){
-  $("rSnd").innerHTML = [0,1,2,3,4,5].map(id => `<div class="sndRow"><button class="chip ${sndId() === id ? "on" : ""}" data-snd="${id}">${id ? id + " · " + esc(SND[id].n) : "Bips d'origine"}</button><button class="sndPlay" data-play="${id}" aria-label="Écouter">${PLAY_SVG}</button></div>`).join("");
-}
-$("rSnd").onclick = e => {
-  const p = e.target.closest("[data-play]"), c = e.target.closest("[data-snd]"); if (!p && !c) return;
-  const id = +(p ? p.dataset.play : c.dataset.snd);
-  if (c){ S.set.snd = id; save(); renderSnd(); }
-  const ac = audio(), was = S.set.sound; S.set.sound = 1;
-  const go = () => { startSeq(id); S.set.sound = was; };
-  if (ac && ac.state !== "running"){ const pr = ac.resume(); if (pr && pr.then) pr.then(go, go); else go(); } else go();
-};
+function renderSnd(){}
 $("rReset").onclick = async () => {
   const r = await ask("Tout effacer?", "Les séances, les marches, les trophées et les réglages seront effacés de ce téléphone.", [["Annuler","soft"],["Tout effacer","hot"]]);
   if (r !== 1) return; S = DEF(); fixNames(); save(); go("home");
