@@ -183,7 +183,12 @@ body.running nav,body.full nav{display:none}
 .rp{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:16px;padding:8px 12px 8px 8px;font-weight:600;font-size:15px}
 .rp .av{width:30px;height:30px;font-size:12px;border-width:2px}
 .rp small{opacity:.85;font-weight:500}
-.rCue{margin-top:10px;font-size:clamp(19px,5.4vw,24px);font-weight:700;line-height:1.25;min-height:30px;text-align:center;display:block}
+.rCue{margin:12px auto 0;font-size:clamp(23px,6.6vw,30px);font-weight:800;line-height:1.2;min-height:30px;text-align:center;display:block;max-width:560px;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.18)}
+.rCue:empty{display:none}
+/* écran de séance: tout centré */
+.rBot{justify-content:center}
+.rBot .rPeople:empty{display:none}
+.rPhase,.rTitle,.rNext{text-align:center}
 .rNext{font-size:14px;opacity:.8;text-align:center;margin-top:2px}
 .rCtl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:12px}
 .rCtl .ib{width:56px;height:56px}
@@ -1333,7 +1338,7 @@ $("pGo").onclick = () => startRun();
 
 /* ---------- séance ---------- */
 const PH = {ready:{bg:"#15131c", ink:"#fff"}, warm:{bg:"#ff9f1c", ink:"#1d1300"}, work:{bg:"#ff4d2e", ink:"#fff"}, rest:{bg:"#15131c", ink:"#fff"}, pause:{bg:"#2f6fed", ink:"#fff"}, cool:{bg:"#7c3aed", ink:"#fff"}};
-let R = null, rafT = null, intT = null;
+let R = null, rafT = null, intT = null, cueAnim = null;
 function startRun(){
   if (!S.who[0] && !S.who[1]) S.who = [1,1];
   audio(); wakeOn();
@@ -1377,8 +1382,8 @@ function enter(i, quiet){
   if (s.k === "ready") nextTxt = "Ensuite : " + R.steps[1].n;
   $("rPhase").textContent = phase; $("rTitle").textContent = title;
   $("rCue").textContent = cue; $("rNext").textContent = nextTxt;
-  // la consigne en cours bat doucement 3 fois quand elle apparaît, puis reste stable
-  if (!quiet && cue && !reduce){ try{ $("rCue").animate([{transform:"scale(1)"},{transform:"scale(1.08)"},{transform:"scale(1)"}], {duration:700, iterations:3, easing:"ease-in-out"}); }catch(e){} }
+  // la consigne en cours bat doucement pendant tout l'exercice, pour qu'on la regarde
+  try{ if (cueAnim) cueAnim.cancel(); cueAnim = cue ? $("rCue").animate([{transform:"scale(1)", opacity:1},{transform:"scale(1.05)", opacity:.72},{transform:"scale(1)", opacity:1}], {duration:1600, iterations:Infinity, easing:"ease-in-out"}) : null; }catch(e){ cueAnim = null; }
   $("rPeople").innerHTML = people;
   const exId = s.k === "work" ? s.ex : (s.k === "rest" || s.k === "pause") ? (R.steps.slice(i+1).find(x => x.k === "work") || {}).ex : null;
   const gs = exId ? groups(exId) : [{a:figA, t:figT, p:[]}];
@@ -1442,7 +1447,7 @@ $("rClose").onclick = async () => {
   if (btns[r][0].startsWith("Enregistrer")) finish(false, doneSec); else closeRun();
 };
 function closeRun(){
-  clearInterval(intT); cancelAnimationFrame(rafT); R = null; wakeOff();
+  clearInterval(intT); cancelAnimationFrame(rafT); R = null; wakeOff(); try{ cueAnim && cueAnim.cancel(); }catch(e){}
   try{ speechSynthesis.cancel(); }catch(e){}
   $("run").classList.remove("on"); document.body.classList.remove("running");
   renderHome(); go("home");
@@ -1452,6 +1457,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 /* ---------- fin ---------- */
 let last = null;
 function finish(full, secs){
+  try{ cueAnim && cueAnim.cancel(); }catch(e){}
   const k = R.k;
   const d = full ? planned(k) : Math.round(secs);
   const rec = {t:Date.now(), k, who:[S.who[0]?1:0, S.who[1]?1:0], d, short:S.set.short ? 1 : 0, len:durMin(), int:intensity(), r:[null,null]};
