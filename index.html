@@ -1390,7 +1390,7 @@ function enter(i, quiet){
     if (s.k !== "set"){
     phase = s.k === "pause" ? `Bloc ${s.b+1} terminé!` : "Repos";
     title = s.k === "pause" ? "Pause eau" : "Repos";
-    cue = R.enc[R.ei++ % R.enc.length]; }
+    cue = s.k === "pause" ? "Pause eau" : "Repos"; }
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
       if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; }
       people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
