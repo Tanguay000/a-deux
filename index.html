@@ -647,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zze";
+const APPV = "2026-12-31-zzf";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1628,6 +1628,8 @@ function animLoop(now){
 }
 function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.delete(f); const f = mkFig(svg, a, extra); f.per = per || 3; if (AN[a] && AN[a].lie) svg.classList.add("lie"); else svg.classList.remove("lie"); return f; }
 
+// tronc pâle avec bras par-dessus, là où les mains passent devant le corps (sumo, fente latérale) et pour mieux voir la flexion du tronc
+["sumo0","sumo","sumo2","fentelat0","fentelat","fentelat2","flexlat"].forEach(k => { if (AN[k]) AN[k].sheer = 1; });
 /* ---------- son et voix ---------- */
 let AC = null;
 function audio(){
