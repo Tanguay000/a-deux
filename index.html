@@ -131,6 +131,8 @@ details.more[open] summary{margin-bottom:4px}
 .whoBtn .av{border-color:transparent}
 .whoBtn.off{opacity:.45}
 .whoBtn.off .av{filter:grayscale(1)}
+.whoBtn.lvf{padding:6px 14px;min-height:44px}
+.whoBtn.lvf em{font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff}
 .blk{margin-top:18px}
 .blk h3{font-size:20px;font-weight:700;color:var(--mut);margin-bottom:8px}
 .ex{background:var(--panel);border-radius:20px;padding:14px;margin-top:10px}
@@ -645,7 +647,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zo";
+const APPV = "2026-12-31-zp";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1631,7 +1633,7 @@ const av = (i, off, cls = "") => `<span class="av ${cls} ${off ? "off" : ""}" st
 function go(v){
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === v));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
-  if (v === "prev") PV = [0,0];
+  if (v === "prev") LVF = -1;
   ({home:renderHome, prev:renderPrev, jour:renderJour, regl:renderRegl})[v]();
   scrollTo(0,0);
 }
@@ -1799,8 +1801,10 @@ $("hQuad").addEventListener("pointercancel", () => { quadY = null; });
 
 /* ---------- aperçu ---------- */
 // Filtre de l'onglet Exercices: éteint par défaut (on voit les 3 versions); allumer Le boss ou Marie-Pierre montre seulement son niveau
-let PV = [0,0];
-const pvLv = id => { const on = [0,1].filter(i => PV[i]); return on.length ? [0,1,2].filter(lv => on.some(i => lvl(i,id) === lv)) : [0,1,2]; };
+// Filtre de niveau de l'onglet Exercices: Tous (par défaut) montre les 3 versions; Facile, Normal ou Défi montre seulement cette version
+let LVF = -1;
+const PV = [0,0]; // plus de filtre par personne: les noms n'apparaissent plus dans l'onglet
+const pvLv = id => LVF < 0 ? [0,1,2] : [LVF];
 function renderPrev(){
   fixWeights(nextKey());
   const k = nextKey(), s = SES[k], bl = blocks(k), it = INT[intensity()];
@@ -1808,7 +1812,7 @@ function renderPrev(){
   $("pTabs").innerHTML = tabsHtml(); $("pDur").innerHTML = durHtml();
   $("pTitle").textContent = s.n;
   $("pMeta").textContent = `${Math.round(planned(k)/60)} min · ${it.w} s d'effort, ${it.r} s de repos · ${bl.flat().length} exercices différents, ${ROUNDS} séries chacun`;
-  $("pWho").innerHTML = [0,1].map(i => `<button class="whoBtn ${PV[i] ? "" : "off"}" data-who="${i}" aria-pressed="${PV[i] ? "true" : "false"}">${av(i)}${esc(S.p[i].n)}</button>`).join("");
+  $("pWho").innerHTML = [[-1,"Tous"],[0,LVN[0]],[1,LVN[1]],[2,LVN[2]]].map(([v, n]) => `<button class="whoBtn lvf ${LVF === v ? "" : "off"}" data-lvf="${v}" aria-pressed="${LVF === v ? "true" : "false"}">${v < 0 ? n : `<em class="lv${v}">${n}</em>`}</button>`).join("");
   const dm = doneMap();
   // la liste commence direct par les exercices du jour, dans l'ordre de la séance (pas d'échauffement ni de texte d'aide)
   let xn = 0;
@@ -1833,7 +1837,7 @@ function renderPrev(){
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
   lazyFigs($("pList").querySelector(".others"));
 }
-$("pWho").onclick = e => { const b = e.target.closest("[data-who]"); if (!b) return; const i = +b.dataset.who; PV[i] = PV[i] ? 0 : 1; renderPrev(); };
+$("pWho").onclick = e => { const b = e.target.closest("[data-lvf]"); if (!b) return; LVF = +b.dataset.lvf; renderPrev(); };
 $("pList").onclick = e => {
   const c = e.target.closest(".fcell");
   if (c){ const svg = c.querySelector("svg"); for (const f of figs) if (f.svg === svg) setStill(f, !f.still); c.classList.toggle("on"); return; }
