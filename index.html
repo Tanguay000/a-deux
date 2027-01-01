@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-s";
+const APPV = "2027-01-01-t";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -799,7 +799,7 @@ const EX = {
   charn1: {n:"Charnière sur une jambe", a:"charn1", t:3.6, v:["Charnière sur une jambe, main sur la chaise","Charnière sur une jambe","Charnière sur une jambe, bras devant"],
     d:["Une main sur le dossier de la chaise. Penche le tronc vers l'avant et lève la jambe arrière, dos droit. Change à mi-temps.","Sans appui, penche le tronc et lève la jambe arrière jusqu'à former presque un T. Change à mi-temps.","Même chose, les bras tendus devant toi dans l'axe du dos. Change à mi-temps."],
     c:["Dos droit, de la tête au talon","Le genou d'appui reste un peu plié","Les hanches restent face au sol"], q:"charnière sur une jambe"},
-  pontJ: {n:"Pont sur une jambe", a:"pontJ", t:3.2, v:["Pont à deux pieds","Pont sur une jambe","Pont sur une jambe, pause en haut"],
+  pontJ: {off:1, n:"Pont sur une jambe", a:"pontJ", t:3.2, v:["Pont à deux pieds","Pont sur une jambe","Pont sur une jambe, pause en haut"],
     d:["Couché sur le dos, pieds au sol. Monte les hanches, puis redescends.","Une jambe tendue dans l'axe de la cuisse, monte les hanches en poussant dans l'autre talon. Change à mi-temps.","Même chose, en tenant 2 secondes en haut. Change à mi-temps."],
     c:["Les hanches restent à niveau","Pousse dans le talon","Serre la fesse en haut"], q:"pont sur une jambe"}
 };
