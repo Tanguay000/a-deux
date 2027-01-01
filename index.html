@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-t";
+const APPV = "2027-01-01-v";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -725,7 +725,7 @@ const EX = {
     d:["Monte et descends le step, une main sur une rampe, la chaise ou le comptoir.","Monte et descends en changeant de pied de tête.","En haut, monte le genou arrière vers la poitrine."],
     c:["Tout le pied sur la marche","Pousse dans le talon","Redescends sans sauter"], need:"step", alt:"genoux", q:"montée sur step exercice"},
   birddog: {n:"Chien-oiseau", a:"birddog", t:3.4, v:["Un membre à la fois","Bras et jambe opposés","Opposés + coude au genou"],
-    d:["À quatre pattes, allonge un bras, puis une jambe, chacun son tour.","Allonge le bras et la jambe opposés, tiens 2 secondes. Alterne.","Après l'extension, ramène le coude vers le genou sous le corps."],
+    d:["À quatre pattes, allonge un bras, puis l'autre, puis une jambe, puis l'autre.","Allonge le bras et la jambe opposés, tiens 2 secondes. Alterne.","Après l'extension, ramène le coude vers le genou sous le corps."],
     c:["Le dos reste plat comme une table","Allonge-toi, ne monte pas haut","Mouvement lent"], q:"bird dog exercice"},
   deadbug: {n:"Insecte mort", a:"deadbug", t:3.2, v:["Talons au sol en alternance","Bras et jambe opposés","Jambes presque tendues"],
     d:["Sur le dos, genoux pliés en l'air. Touche le sol avec un talon, puis l'autre.","Allonge le bras et la jambe opposés vers le sol. Alterne.","Même chose, jambes plus tendues, plus lentement."],
@@ -1369,7 +1369,7 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   AN.charn10 = mk(55, 0, [["chair", .56]]); AN.charn1 = mk(75, 1); AN.charn12 = mk(80, 2);
 })();
 // Marche du fermier: de profil, haltères tenus le long du corps, le corps bien droit; on marche sur place (un pied toujours au sol).
-// Défi: marche de la valise, un seul haltère, on change de main à mi-temps.
+// Défi: marche de la valise, un seul haltère, une main par série.
 (() => {
   const arm = {E1:[-.01,1.2], W1:[.01,.93], E2:[-.02,1.2], W2:[0,.93]};
   const mk = (lift, db) => { const up = {K:[.1 + .3*lift, .5 + .25*lift], A:[.04 + .12*lift, .05 + .3*lift]}, dn = {K:[.03,.5], A:[0,.05]};
@@ -1378,6 +1378,13 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     if (db === "n") Object.assign(A, {mirror:6, labs:["Main gauche","Main droite"]});
     return A; };
   AN.fermier0 = mk(.35, 1); AN.fermier = mk(.5, 1); AN.fermier2 = mk(.5, "n");
+  // de face, pour voir les deux mains: un haltère dans chaque main (Facile, Normal), un seul haltère (Défi, valise)
+  const fk = (lift, db) => { const L = (x, u) => ({K:[x*(1 + .25*u), .5 + .3*u], A:[x*(1 + .15*u), .05 + .4*u]});
+    const fr = (u1, u2) => F({K1:L(-.1, u1).K, A1:L(-.1, u1).A, K2:L(.1, u2).K, A2:L(.1, u2).A, fd:[0,0]});
+    const A = {front:1, db, dbV:1, loop:1, loopMul:2, p:[fr(lift, 0), fr(0, 0), fr(0, lift), fr(0, 0), fr(lift, 0)]};
+    if (db === "n") Object.assign(A, {mirror:6, labs:["Main gauche","Main droite"]});
+    return A; };
+  AN.fermier0 = fk(.75, 1); AN.fermier = fk(1, 1); AN.fermier2 = fk(1, "n");
 })();
 // Écartement à l'élastique: vue de face, l'élastique tenu entre les deux mains s'écarte (en T, ou en Y au-dessus de la tête), puis revient.
 (() => {
@@ -1745,8 +1752,8 @@ function drawFig(f, k, LL, side){
     const h = W => `M${W[0]-.1} ${W[1]}H${W[0]+.1}M${W[0]-.1} ${W[1]-.05}V${W[1]+.05}M${W[0]+.1} ${W[1]-.05}V${W[1]+.05}`;
     const v = W => `M${W[0]} ${W[1]-.1}V${W[1]+.1}M${W[0]-.05} ${W[1]-.1}H${W[0]+.05}M${W[0]-.05} ${W[1]+.1}H${W[0]+.05}`;
     const db = f.A.db;
-    L.db1.setAttribute("d", db === "v" ? v(o.W1) : h(o.W1));
-    L.db2.setAttribute("d", db === 1 ? h(o.W2) : "");
+    L.db1.setAttribute("d", db === "v" || f.A.dbV ? v(o.W1) : h(o.W1));
+    L.db2.setAttribute("d", db === 1 ? (f.A.dbV ? v(o.W2) : h(o.W2)) : "");
   }
   if (f.band && !LL && f.A.bandH){ f.band.setAttribute("x1", o.W1[0]); f.band.setAttribute("y1", o.W1[1]); f.band.setAttribute("x2", o.W2[0]); f.band.setAttribute("y2", o.W2[1]); }
   else if (f.band && !LL){ f.band.setAttribute("x1", f.A.band[0]); f.band.setAttribute("y1", f.A.band[1]); f.band.setAttribute("x2", o.W1[0]); f.band.setAttribute("y2", o.W1[1]); }
@@ -1811,6 +1818,12 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
     if (q.A1 && q.A1[1] > .15){ q.K2 = rot(q.P, q.K1, -3); q.A2 = rot(q.P, q.A1, -6); } else if (q.A1){ q.K2 = q.K1; q.A2 = q.A1; }
     return q; });
 })();
+// Chien-oiseau, Facile: les quatre membres chacun son tour: un bras, l'autre bras, une jambe, l'autre jambe, en boucle
+(() => { const B = AN.birddog0; if (!B || !B.p2) return; const r = B.p[0], arm = B.p[1], leg = B.p2[1];
+  const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
+  const a1 = Object.assign({}, R, {E1:arm.E1, W1:arm.W1}), a2 = Object.assign({}, R, {E2:arm.E1, W2:arm.W1});
+  const l1 = Object.assign({}, R, {K1:leg.K2, A1:leg.A2}), l2 = Object.assign({}, R, {K2:leg.K2, A2:leg.A2});
+  AN.birddog0 = {loop:1, ease:1, cycle:10, p:[R, a1, a1, R, R, a2, a2, R, R, l1, l1, R, R, l2, l2, R, R]}; })();
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
