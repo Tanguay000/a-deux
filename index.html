@@ -214,6 +214,8 @@ body.running nav,body.full nav{display:none}
 .rCtl .ringS{width:clamp(100px,27vw,128px)}
 @media(max-height:760px){.rCtl .ringS{width:96px}.rCtl .rNum{font-size:38px}}
 
+@keyframes numFlash{0%{transform:scale(1.35);opacity:.25;text-shadow:0 0 18px #ffd24a}25%{opacity:1;color:#ffd24a}100%{transform:scale(1);opacity:1;text-shadow:none}}
+.rNum.flash{animation:numFlash .6s ease-out}
 .rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(44px,12vw,62px);line-height:1;font-variant-numeric:tabular-nums}
 .rBot .rPeople{flex:1;margin-top:0}
 .rPeople{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -687,7 +689,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zy";
+const APPV = "2027-01-01-zz";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2399,6 +2401,8 @@ function tick(){
   if (sec !== R.lastSec){
     R.lastSec = sec;
     $("rNum").textContent = s.k === "ready" ? sec : (sec >= 60 ? fmtTime(sec) : sec);
+    // 5 dernières secondes: le chiffre du chrono flashe à chaque seconde, pour dire que ça s'en vient
+    { const n = $("rNum"); n.classList.remove("flash"); if (R.run && sec <= 5 && sec >= 1){ void n.offsetWidth; n.classList.add("flash"); } }
     if (R.run && sec <= 3 && sec >= 1){ sfx("tick"); if (s.k === "work" || s.k === "rest") buzz(60); }
     if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); figs.forEach(ff => { if ($("rFigs").contains(ff.svg) && ff.lock === 0) ff.lock = 1; }); if (s.ex === "equilibre") figs.forEach(f => { if ($("rFigs").contains(f.svg) && !f.A.mirror && !f.A.alt) f.swap = true; }); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
     if (R.run && s.k === "work" && !R.half2 && left <= s.d*500 && !sideNeeded(s)){ R.half2 = true; $("rCue").textContent = ["À mi-chemin, lâchez pas!","La moitié de faite!","Encore un peu, vous êtes bons!"][R.i % 3]; }
