@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-a";
+const APPV = "2027-01-01-c";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1279,14 +1279,18 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
     for (let i = 0; i <= 32; i++){
       const a = i/32*Math.PI*2, x = r*Math.sin(a), z = r*Math.cos(a);   // z: vers l'avant, x: sur le côté
       const H = [x, y, z], N = [-.25*x, 1.47, -.45*z];
-      const hl = [x - .11, y, z], hr = [x + .11, y, z], sl = [N[0] - .17, N[1] - .04, N[2]], sr = [N[0] + .17, N[1] - .04, N[2]];
+      // torsion: le bassin tourne un peu dans le sens du cercle, les épaules un peu à l'inverse
+      const th = .28*Math.sin(a), ts = -.5*th, hx = .11*Math.cos(th), hz = .11*Math.sin(th), sx = .17*Math.cos(ts), sz = .17*Math.sin(ts);
+      const hl = [x - hx, y, z + hz], hr = [x + hx, y, z - hz], sl = [N[0] - sx, N[1] - .04, N[2] + sz], sr = [N[0] + sx, N[1] - .04, N[2] - sz];
+      const R = r + .17, RD = [R*Math.sin(a), y, R*Math.cos(a)];   // repère sur l'anneau, dans la direction où pousse le bassin
       const al = [-.27, .05, 0], ar = [.27, .05, 0];
       const knee = (h, f) => [(h[0] + f[0])/2 + (f[0] < 0 ? -.015 : .015), .49, (h[2] + f[2])/2 + .03];
-      p.push(F({N:pj(N), P:pj(H), SL:pj(sl), SR:pj(sr), HL:pj(hl), HR:pj(hr),
-        E1:pj([sl[0] - .2, 1.13, N[2] - .06]), W1:pj([hl[0] - .04, y + .09, z]), E2:pj([sr[0] + .2, 1.13, N[2] - .06]), W2:pj([hr[0] + .04, y + .09, z]),
+      p.push(F({N:pj(N), P:pj(H), RD:pj(RD), SL:pj(sl), SR:pj(sr), HL:pj(hl), HR:pj(hr),
+        E1:pj([sl[0] - .2, 1.13, N[2] - .06]), W1:pj([hl[0] - .04, y + .09, hl[2]]), E2:pj([sr[0] + .2, 1.13, N[2] - .06]), W2:pj([hr[0] + .04, y + .09, hr[2]]),
         K1:pj(knee(hl, al)), A1:pj(al), K2:pj(knee(hr, ar)), A2:pj(ar)}));
     }
-    return {front:1, sheer:1, butt:1, loop:1, cycle, ringTop:[r, y, r*kk], pdot:1, p};
+    // anneau pointillé autour des hanches (la moitié arrière passe derrière le corps) et point blanc qui en fait le tour avec le bassin
+    return {front:1, sheer:1, loop:1, cycle, ringTop:[r + .17, y, (r + .17)*kk], pdot:1, p};
   };
   AN.hanches0 = mk(.1, 4); AN.hanches = mk(.14, 4); AN.hanches2 = mk(.19, 4.5);
 })();
@@ -1541,6 +1545,10 @@ function mkFig(svg, a, opt = {}){
     if (t === "blocks"){ add("rect", Object.assign({x, y:0, width:.16, height:.38, rx:.03}, o)); }
   });
   if (A.ring) add("ellipse", {cx:0, cy:A.ring[1], rx:A.ring[0], ry:A.ring[2] || .06, "stroke-width":.025, opacity:.5, "stroke-dasharray":".05 .04"});
+  // cercles de hanches: la moitié arrière de l'anneau passe derrière le corps (dessinée avant lui), pâle
+  const arc = (r, back) => { const p = []; for (let i = 0; i <= 24; i++){ const t = (back ? 0 : Math.PI) + i/24*Math.PI; p.push((r[0]*Math.cos(t)).toFixed(3) + "," + (r[1] + r[2]*Math.sin(t)).toFixed(3)); } return p.join(" "); };
+  const ringB = A.ringTop ? add("polyline", {points:arc(A.ringTop, 1), fill:"none", stroke:"#9a9a9a", "stroke-width":.025, "stroke-dasharray":".045 .035", opacity:.55}) : null;
+  const pdotB = A.ringTop && A.pdot ? add("circle", {r:.045, fill:"#fff", "stroke-width":.028}) : null;
   if (A.sring) add("circle", {cx:A.sring[0], cy:A.sring[1], r:A.sring[2], "stroke-width":.022, opacity:.5, "stroke-dasharray":".04 .03"});
   const band = A.band || A.bandH ? add("line", {"stroke-width":.025, opacity:.7, "stroke-dasharray":".05 .03"}) : null;
   const far = A.front || A.wide ? {} : {opacity:.45};
@@ -1570,7 +1578,7 @@ function mkFig(svg, a, opt = {}){
     if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
     if (A.hands) L.hands = [0,1].map(() => ad("circle", {r:.05, fill:"#fff", "stroke-width":.03}));
     // cercle pointillé par-dessus le corps, pour qu'on le voie autour du bassin (cercles de hanches)
-    if (A.ringTop) ad("ellipse", {cx:0, cy:A.ringTop[1], rx:A.ringTop[0], ry:A.ringTop[2], fill:"none", stroke:"#9a9a9a", "stroke-width":.025, "stroke-dasharray":".045 .035"});
+    if (A.ringTop) ad("polyline", {points:arc(A.ringTop, 0), fill:"none", stroke:"#9a9a9a", "stroke-width":.025, "stroke-dasharray":".045 .035"});
     if (A.pdot) L.pdot = ad("circle", {r:.045, fill:"#fff", "stroke-width":.028});
     if (A.breath){ L.chest = ad("ellipse", {fill:"currentColor", stroke:"none"}); L.air = [0,1,2,3,4,5].map(() => ad("path", {"stroke-width":.022})); }
     return L;
@@ -1584,7 +1592,7 @@ function mkFig(svg, a, opt = {}){
   // Un côté à la fois: après quelques répétitions, le bonhomme se retourne et travaille de l'autre côté
   let lab = null;
   if (A.mirror){ lab = document.createElementNS(NS, "text"); lab.setAttribute("x", lie ? 0 : 1.12); lab.setAttribute("y", lie ? -.96 : -1.98); lab.setAttribute("text-anchor", lie ? "middle" : "end"); lab.setAttribute("font-size", lie ? .15 : .19); lab.setAttribute("font-weight", "700"); lab.setAttribute("fill", "currentColor"); lab.textContent = A.labs[0]; svg.appendChild(lab); }
-  const f = {svg, A, L, G, gg, g, lab, side:0, band, lie, speed: opt.speed || 1, t0: performance.now() - Math.random()*1000, still: !!opt.still};
+  const f = {svg, A, L, G, gg, g, lab, side:0, band, pdotB, lie, speed: opt.speed || 1, t0: performance.now() - Math.random()*1000, still: !!opt.still};
   figs.add(f); setStill(f, f.still);
   return f;
 }
@@ -1600,6 +1608,7 @@ function pose(A, k){
   const a = A.p[i], b = A.p[i+1], o = {}; k = x - i;
   const get = (p, key) => p[key] || p[{E2:"E1",W2:"W1",K2:"K1",A2:"A1"}[key]] || ST[key];
   for (const key of ["N","P","E1","W1","K1","A1","E2","W2","K2","A2"]) o[key] = lerp(get(a,key), get(b,key), k);
+  if (a.RD) o.RD = lerp(a.RD, b.RD || a.RD, k);
   if (A.spine) o.M = lerp(a.M || lerp(a.N,a.P,.5), b.M || lerp(b.N,b.P,.5), k);
   const fa = a.fd || A.fd || [.12,0], fb = b.fd || A.fd || [.12,0];
   o.fd = lerp(fa, fb, k);
@@ -1675,7 +1684,9 @@ function drawFig(f, k, LL, side){
     L.face.mo.setAttribute("d", `M${M1[0]} ${M1[1]}Q${MC[0]} ${MC[1]} ${M2[0]} ${M2[1]}`);
   }
   if (L.hands){ L.hands[0].setAttribute("cx", o.W1[0]); L.hands[0].setAttribute("cy", o.W1[1]); L.hands[1].setAttribute("cx", o.W2[0]); L.hands[1].setAttribute("cy", o.W2[1]); }
-  if (L.pdot){ L.pdot.setAttribute("cx", o.P[0]); L.pdot.setAttribute("cy", o.P[1]); }
+  if (L.pdot){ const D = o.RD || o.P; L.pdot.setAttribute("cx", D[0]); L.pdot.setAttribute("cy", D[1]);
+    // le point passe derrière le corps quand il est dans la moitié arrière de l'anneau
+    if (f.pdotB){ const bk = f.A.ringTop && D[1] > f.A.ringTop[1]; L.pdot.style.display = bk ? "none" : ""; f.pdotB.style.display = bk ? "" : "none"; f.pdotB.setAttribute("cx", D[0]); f.pdotB.setAttribute("cy", D[1]); } }
   if (L.chest && o.BR){
     const b = o.BR[0];
     L.chest.setAttribute("cx", o.N[0]); L.chest.setAttribute("cy", o.N[1] - .2); L.chest.setAttribute("rx", .2 + .07*b); L.chest.setAttribute("ry", .15 + .05*b);
