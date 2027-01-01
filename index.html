@@ -694,7 +694,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-02-b";
+const APPV = "2027-01-02-c";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1924,10 +1924,11 @@ if (AN.bras){ const cx = .66, cy = 1.5, r = .12, p = [];
 // Facile: genoux pliés au sol, les pieds derrière; Normal et Défi: jambes tendues jusqu'aux pieds posés au sol
 ["gainage0","gainage","gainage2"].forEach(k => { const A = AN[k]; if (!A) return; const L1 = .43, L2 = .43, fy = .05;
   A.p = A.p.map(q => { q = Object.assign({}, q); const P = q.P; let K, Af;
-    if (k === "gainage0"){ const ky = .075, dx = Math.sqrt(Math.max(.01, L1*L1 - (P[1] - ky)**2)); K = [P[0] + dx, ky]; Af = [K[0] + .3, fy]; }
+    // Facile: genou au sol, le bas de la jambe replié à angle droit, les pieds relevés en l'air (on voit bien le genou plié)
+    if (k === "gainage0"){ const ky = .075, dx = Math.sqrt(Math.max(.01, L1*L1 - (P[1] - ky)**2)); K = [P[0] + dx, ky]; const tx = K[0] - P[0], ty = K[1] - P[1], tm = Math.hypot(tx, ty) || 1; let px = -ty/tm, py = tx/tm; if (py < 0){ px = -px; py = -py; } Af = [K[0] + px*.36, K[1] + py*.36]; }
     else { const h = P[1] - fy, dx = Math.sqrt(Math.max(.01, (L1 + L2)**2 - h*h)); Af = [P[0] + dx, fy]; K = [(P[0] + Af[0])/2, (P[1] + Af[1])/2 + .018]; }
     // la jambe du dessous (au sol) part de la hanche du bas, en gris; celle du dessus, en noir, part de la hanche du haut et repose sur l'autre
-    q.K2 = K; q.A2 = Af; q.K1 = [K[0] - .01, K[1] + .085]; q.A1 = [Af[0] - .015, Af[1] + .065]; return q; }); });
+    q.K2 = K; q.A2 = Af; q.K1 = [K[0] - .01, K[1] + .085]; q.A1 = k === "gainage0" ? [Af[0] - .07, Af[1] + .03] : [Af[0] - .015, Af[1] + .065]; return q; }); });
 // Jambe sur le côté, Facile: la jambe du bas (pliée) est grise, le bas de la jambe à plat au sol avec son pied bien visible
 if (AN.abduc0){ AN.abduc0.leg2Pale = 1; AN.abduc0.fd2 = [-.085,-.03]; AN.abduc0.p = AN.abduc0.p.map(q => Object.assign({}, q, {K2:[.46,.06], A2:[.22,.115]})); }
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
