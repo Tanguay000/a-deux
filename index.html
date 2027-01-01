@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-w";
+const APPV = "2027-01-01-x";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -755,7 +755,7 @@ const EX = {
     d:["Couché sur le côté, coude sous l'épaule, genoux pliés au sol. Monte les hanches et tiens-les là sans bouger, le corps bien droit. Change de côté à mi-temps.","Coude sous l'épaule, jambes tendues, pieds l'un sur l'autre. Monte les hanches et tiens sans bouger, le corps en ligne droite. Change de côté à mi-temps.","Comme le normal, le bras du dessus tendu vers le plafond. Tiens sans bouger, puis change de côté à mi-temps."],
     c:["Le coude sous l'épaule","Les hanches restent hautes","Le corps en ligne droite"], q:"gainage latéral"},
   epaules: {n:"Toucher d'épaules", a:"epaules", t:2.2, v:["Toucher d'épaules au comptoir","Toucher d'épaules sur les genoux","Toucher d'épaules en planche"],
-    d:["Mains sur le bord du comptoir, corps droit. Une main touche l'épaule opposée, puis l'autre.","En planche sur les mains et les genoux, touche une épaule, puis l'autre.","En planche sur les mains et les orteils, pieds écartés, touche une épaule, puis l'autre."],
+    d:["Mains sur le bord du comptoir, corps droit. Une main touche l'épaule opposée, puis l'autre.","En planche sur les mains et les genoux, touche l'épaule opposée, puis l'autre.","En planche sur les mains et les orteils, pieds écartés, touche l'épaule opposée, puis l'autre."],
     c:["Les hanches ne bougent pas","Rentre le nombril","Lent et contrôlé"], q:"toucher d'épaules planche"},
   genoucoude: {n:"Genou-coude debout", a:"genoucoude", t:2, v:["Genou-coude, petit mouvement","Genou-coude debout","Genou-coude, genou haut"],
     d:["Mains derrière la tête, monte un genou un peu vers le coude opposé. Alterne.","Mains derrière la tête, le genou monte et le coude opposé descend à sa rencontre. Alterne.","Monte le genou plus haut et va plus loin avec le coude. Alterne."],
