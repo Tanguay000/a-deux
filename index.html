@@ -484,9 +484,10 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 /* pastilles Boss et MP à côté du titre (plus dans le coin), pour que le haut de l'accueil remonte */
 .titleRow{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
 .titleRow h1{margin:0!important}
-#hPair{position:static;flex-direction:column;gap:4px;z-index:auto}
+#hPair{position:static;flex-direction:row;gap:4px;z-index:auto;flex:none}
 #hPair .av{width:28px;height:28px;font-size:11px}
-.hero{padding-top:calc(6px + env(safe-area-inset-top))}
+.hero{padding-top:calc(2px + env(safe-area-inset-top))}
+.titleRow h1{line-height:1.05}
 .heroMain{margin-top:2px}
 .gsRow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .gsPick{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card,transparent);color:inherit;min-height:52px}
@@ -684,7 +685,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zm";
+const APPV = "2027-01-01-zn";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
