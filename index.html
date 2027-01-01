@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-f";
+const APPV = "2027-01-01-k";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1246,7 +1246,7 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   const down = Object.assign({N:[0,1.48], P:[0,.95], K1:[.03,.5], A1:[0,.05], K2:[.03,.5], A2:[0,.05]}, arms(0));
   const up = (leg, K, A, s, toe) => Object.assign({}, down, arms(s), leg === 1 ? {K1:K, A1:A, A2:[0, toe]} : {K2:K, A2:A, A1:[0, toe]});
   const mk = (K, A, toe) => ({butt:1, loop:1, loopMul:2, fd:[.1,0], p:[down, up(1,K,A,1,toe), down, up(2,K,A,-1,toe), down]});
-  AN.talons0 = mk([.07,.5], [-.26,.6], .05);
+  AN.talons0 = mk([.07,.5], [-.26,.6], .05); AN.talons0.ease = .5;
 })();
 // Talons-fesses, Normal et Défi: vraie course sur place. Le talon monte jusqu'aux fesses, les bras pompent comme pour courir,
 // et entre deux foulées les deux pieds décollent un instant. Au Défi, tout se fait sur l'avant du pied (talons jamais au sol), plus vite.
@@ -1265,6 +1265,8 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   };
   AN.talons = run(0, [-.16,.86]);
   AN.talons2 = run(1, [-.13,.92]);
+  // course continue: pas d'arrêt à chaque image (appui, envol)
+  AN.talons.ease = AN.talons2.ease = .25;
 })();
 // Cercles de hanches: vue de face, le bassin fait le tour d'un cercle (pointillé au niveau des hanches): avant, côté, arrière, autre côté.
 // Facile: petit cercle, jambes presque droites. Normal: cercle moyen, genoux souples. Défi: grand cercle, genoux bien pliés qui suivent le bassin.
@@ -1458,18 +1460,30 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 // puis redescendent à la mi-temps et on change de côté (environ 20 secondes par côté).
 ["gainage0","gainage","gainage2"].forEach(k => { const d = AN[k].p[0], u = AN[k].p[1], br = Object.assign({}, u, {P:[u.P[0], u.P[1]+.015], N:[u.N[0], u.N[1]+.006]});
   AN[k].p = [d, u, br, u, br, u, br, u, br, u, br, u, br, u, d, d, d]; Object.assign(AN[k], {loop:1, cycle:20, mirror:1, labs:["Côté gauche","Côté droit"]}); });
-AN.gainage0.hh = AN.gainage.hh = 1; // main du dessus posée sur la hanche
+AN.gainage0.hh = AN.gainage.hh = 1;
+// Gainage latéral Facile (sur les genoux): genoux pliés à angle droit, un peu plus haut, dans la ligne épaule-hanche;
+// les tibias partent vers l'arrière et les deux pieds sont posés au sol derrière (la jambe du dessous un peu décalée)
+AN.gainage0.fd = [.06, 0]; AN.gainage0.p.forEach(q => Object.assign(q, {K1:[.2,.13], A1:[.46,.05], K2:[.25,.19], A2:[.55,.1]}));
+// Normal et Défi: deux jambes bien visibles (celle du dessus plus pâle, un peu au-dessus et le pied un peu en avant),
+// une petite courbe au genou, et les pieds posés à plat au lieu de pointer vers le haut
+["gainage0","gainage","gainage2"].forEach(k => { AN[k].leg2Pale = 1; });
+["gainage","gainage2"].forEach(k => { AN[k].fd = [.07, 0]; AN[k].p.forEach(q => { const A = q.A1, P = q.P, K = q.K1;
+  const dx = A[0] - P[0], dy = A[1] - P[1], m = Math.hypot(dx, dy), nx = -dy/m, ny = dx/m;
+  const K1 = [K[0] + nx*.025, K[1] + ny*.025];
+  Object.assign(q, {K1, K2:[K1[0] - .03, K1[1] + .07], A2:[A[0] - .09, A[1] + .06]}); }); }); // main du dessus posée sur la hanche
 // Jambe sur le côté: vue de face, couché sur la hanche. Le tronc est dessiné large (épaules et hanches l'une au-dessus de l'autre)
 // pour qu'on voie bien qu'on est sur le côté. Tête sur le bras du dessous, la jambe du dessus monte vers le plafond
 (() => {
   const up = (lift) => { const a = (-11 + lift*43) * Math.PI/180, h = [0,.31]; return {K1:[h[0]+.45*Math.cos(a), h[1]+.45*Math.sin(a)], A1:[h[0]+.88*Math.cos(a), h[1]+.88*Math.sin(a)]}; };
   const base = (lift, knees) => Object.assign({N:[-.52,.22], P:[0,.2], E1:[-.8,.065], W1:[-1.06,.065], E2:[-.3,.46], W2:[-.05,.4],
-    K2: knees ? [.5,.05] : [.45,.07], A2: knees ? [.3,.14] : [.9,.07]}, up(lift));
+    // Facile: genou du bas à mi-chemin entre la hanche et le pied (cuisse et tibia de même longueur)
+    // Normal et Défi: jambe du bas un peu pliée, pas plus longue que l'autre, le pied posé à plat
+    K2: knees ? [.42,.05] : [.42,.09], A2: knees ? [.13,.21] : [.82,.06]}, up(lift));
   const labs = ["Jambe gauche", "Jambe droite"];
   const o = {lie:1, face:1, wide:1, fd:[.05,.04], mirror:4, labs};
   AN.abduc0 = Object.assign({}, o, {fd2:[-.07,.02], p:[base(0,1), base(.8,1)]}); // genou du bas bien plié, le bas de la jambe repart vers l'arrière
-  AN.abduc = Object.assign({}, o, {p:[base(0,0), base(1,0)]});
-  AN.abduc2 = Object.assign({}, o, {p:[base(0,0), base(1,0), base(1,0)]});
+  AN.abduc = Object.assign({}, o, {fd2:[.08,0], p:[base(0,0), base(1,0)]});
+  AN.abduc2 = Object.assign({}, o, {fd2:[.08,0], p:[base(0,0), base(1,0), base(1,0)]});
 })();
 // Planche et étirements: on se met en position, puis on tient en respirant
 (() => {
@@ -1558,7 +1572,7 @@ function mkFig(svg, a, opt = {}){
     const L = {
       // ombrage pâle derrière la cuisse: le muscle qui s'étire (arrière des cuisses)
       ham: A.ham ? ad("polyline", {"stroke-width":.17, opacity:.22}) : null,
-      leg2: ad("polyline", Object.assign({"stroke-width":.09}, far)),
+      leg2: ad("polyline", Object.assign({"stroke-width":.09}, A.leg2Pale ? {opacity:.45} : far)),
       arm2: ad("polyline", Object.assign({"stroke-width":.075}, far)),
       bt: A.butt ? ad("ellipse", {rx:.065, ry:.12, fill:"currentColor", stroke:"none"}) : null,
       torso: A.wide ? ad("polygon", {"stroke-width":.05, fill:"currentColor"}) : ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
@@ -1719,7 +1733,10 @@ function drawFig(f, k, LL, side){
 }
 const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 // Boucle: on avance d'une image clé à l'autre avec un départ et une arrivée en douceur, sans revenir en arrière
-function loopK(A, ph){ const n = A.p.length - 1, x = ph*n, i = Math.min(n-1, Math.floor(x)), f = x - i; return (i + (1 - Math.cos(f*Math.PI))/2) / n; }
+// Avec beaucoup d'images clés (vélo de l'équilibre, etc.), on ne ralentit plus à chaque image: sinon le pied avance par petits coups.
+// ease: 1 = départ et arrivée en douceur à chaque image clé, 0 = mouvement continu
+function loopK(A, ph){ const n = A.p.length - 1, x = ph*n, i = Math.min(n-1, Math.floor(x)), f = x - i;
+  const e = A.lin ? 0 : (A.ease != null ? A.ease : (n > 6 ? 0 : 1)); return (i + f*(1 - e) + e*(1 - Math.cos(f*Math.PI))/2) / n; }
 function animLoop(now){
   for (const f of figs){
     if (!f.svg.isConnected){ figs.delete(f); continue; }
