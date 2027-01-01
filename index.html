@@ -471,6 +471,14 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 @media(max-height:720px){.ctlRow .goRound{height:78px;font-size:46px}.ctlRow .durBtn,.ctlRow .walkR{min-height:54px}}
 .ctlRow .durPick{transform:translateX(-8px)}.ctlRow .walkR{transform:translateX(8px)}
 @media(max-width:390px){.ctlRow{gap:10px}.ctlRow .goRound{width:44vw}.ctlRow .durBtn{padding:0 4px;gap:2px}.ctlRow .durBtn b{font-size:17px}.ctlRow .durBtn svg{width:12px;height:12px}}
+/* Accueil: le matériel en plus gros, sur une pastille qui brille doucement; de l'air sous le Go pour qu'il ne touche pas la barre du bas */
+.hero .gearLine{display:inline-block;align-self:center;font-size:16px;font-weight:700;opacity:1;margin:4px auto 2px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(110deg,rgba(255,255,255,.16) 35%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.16) 65%);background-size:250% 100%;
+  border:1.5px solid rgba(255,255,255,.55);box-shadow:0 0 14px rgba(255,255,255,.28);animation:gearShine 3.2s ease-in-out infinite}
+@keyframes gearShine{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+@media(prefers-reduced-motion:reduce){.hero .gearLine{animation:none}}
+.hero{padding-bottom:calc(16px + env(safe-area-inset-bottom)*.3)}
+.heroRow{margin-top:0}
 </style>
 </head>
 <body>
@@ -657,7 +665,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zf";
+const APPV = "2027-01-01-zg";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
