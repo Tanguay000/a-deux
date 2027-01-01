@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2026-12-31-zzi";
+const APPV = "2027-01-01-a";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1630,7 +1630,8 @@ function drawFig(f, k, LL, side){
     if (!f.A.stiffLegs){ soft(o.P, "K1", "A1", .02, 1); soft(o.P, "K2", "A2", .02, 1); } soft(o.N, "E1", "W1", .016, -1); soft(o.N, "E2", "W2", .016, -1);
   }
   const B = o.M || o.P, dx = o.N[0]-B[0], dy = o.N[1]-B[1], m = Math.hypot(dx,dy) || 1;
-  const H = [o.N[0] + dx/m*.21, o.N[1] + dy/m*.21];
+  // tête avec un visage (cercle vide): un peu plus près du corps pour qu'elle ne paraisse pas décollée
+  const hd = f.A.face ? .165 : .21, H = [o.N[0] + dx/m*hd, o.N[1] + dy/m*hd];
   if (f.lie) H[1] = Math.max(H[1], .12);
   const foot = A => [A[0]+o.fd[0], A[1]+o.fd[1]];
   if (f.A.wide){
