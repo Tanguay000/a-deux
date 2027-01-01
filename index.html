@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-v";
+const APPV = "2027-01-01-w";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1824,6 +1824,12 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
   const a1 = Object.assign({}, R, {E1:arm.E1, W1:arm.W1}), a2 = Object.assign({}, R, {E2:arm.E1, W2:arm.W1});
   const l1 = Object.assign({}, R, {K1:leg.K2, A1:leg.A2}), l2 = Object.assign({}, R, {K2:leg.K2, A2:leg.A2});
   AN.birddog0 = {loop:1, ease:1, cycle:10, p:[R, a1, a1, R, R, a2, a2, R, R, l1, l1, R, R, l2, l2, R, R]}; })();
+// Chien-oiseau, Défi: allonge bras et jambe opposés, ramène le coude au genou, repose tout au sol, puis l'autre paire, sans coupure
+(() => { const B = AN.birddog2; if (!B) return; const [cr, ex] = B.p;
+  const G = Object.assign({}, cr, {E1:[.34,.3], W1:[.35,.05], E2:[.34,.3], W2:[.35,.05], K2:cr.K1, A2:cr.A1});
+  const sw = q => Object.assign({}, q, {E1:q.E2, W1:q.W2, E2:q.E1, W2:q.W1, K1:q.K2, A1:q.A2, K2:q.K1, A2:q.A1});
+  const E = Object.assign({}, G, {E1:ex.E1, W1:ex.W1, K2:ex.K2, A2:ex.A2}), C = Object.assign({}, G, {E1:cr.E1, W1:cr.W1, K2:cr.K2, A2:cr.A2});
+  AN.birddog2 = {lie:1, fd:B.fd, loop:1, ease:1, cycle:8, p:[G, E, C, G, sw(E), sw(C), G]}; })();
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
