@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-k";
+const APPV = "2027-01-01-m";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -722,7 +722,7 @@ const EX = {
     d:["Une main sur le comptoir, monte sur la pointe des pieds et redescends.","Sur une marche d'escalier, l'avant des pieds sur la marche et une main sur la rampe. Les talons descendent un peu sous la marche, puis remontent lentement.","Sur une jambe, appui léger. Change à mi-temps."],
     c:["Monte haut","Redescends lentement","Garde le corps droit"], q:"montée sur pointes mollets"},
   step: {n:"Montées sur le step ou la marche", a:"step", t:2.4, v:["Montées lentes, avec appui","Montées alternées","Montée + genou haut"],
-    d:["Monte et descends le step, une main sur la chaise ou le comptoir.","Monte et descends en changeant de pied de tête.","En haut, monte le genou arrière vers la poitrine."],
+    d:["Monte et descends le step, une main sur une rampe, la chaise ou le comptoir.","Monte et descends en changeant de pied de tête.","En haut, monte le genou arrière vers la poitrine."],
     c:["Tout le pied sur la marche","Pousse dans le talon","Redescends sans sauter"], need:"step", alt:"genoux", q:"montée sur step exercice"},
   birddog: {n:"Chien-oiseau", a:"birddog", t:3.4, v:["Un membre à la fois","Bras et jambe opposés","Opposés + coude au genou"],
     d:["À quatre pattes, allonge un bras, puis une jambe, chacun son tour.","Allonge le bras et la jambe opposés, tiens 2 secondes. Alterne.","Après l'extension, ramène le coude vers le genou sous le corps."],
@@ -1509,7 +1509,7 @@ AN.pontJ = {lie:1, mirror:4, labs:AN.pont2.labs, p:AN.pont2.p.slice(0,2)};
 // Dessin de chaque version (Facile, Normal, Défi)
 const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes","pompes2","pompes3"], fente:["fente0","fente","fente2"], pont:["pont","pont","pont2"],
   planche:["planche0","planche","planche2"], dos:["dos0","dos","dos2"], rowing:["rowing0","rowing","rowingP"], tirage:["tirage0","tirage","tirageP"],
-  presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step","step","step2"],
+  presse:["presse0","presse","presse2"], charniere:["charniere0","charniere","charniere2"], mollets:["mollets","mollets1","mollets2"], step:["step0","step","step2"],
   birddog:["birddog0","birddog","birddog2"], deadbug:["deadbug0","deadbug","deadbug2"], genoux:["marche2","genoux","genoux2"], boxe:["boxe","boxe","boxe2"], equilibre:["equilibre0","equilibre","equilibre2"],
   chaise:["chaise0","chaise","chaise2"], fentelat:["fentelat0","fentelat","fentelat2"], sumo:["sumo0","sumo","sumo2"], talons:["talons0","talons","talons2"],
   gainage:["gainage0","gainage","gainage2"], epaules:["epaules0","epaules","epaules2"], genoucoude:["genoucoude0","genoucoude","genoucoude2"], curl:["curl0","curl","curl2"],
@@ -1551,6 +1551,7 @@ function mkFig(svg, a, opt = {}){
   (A.prop || []).forEach(([t, x]) => {
     const o = {"stroke-width":.05, opacity:.4};
     if (t === "chair"){ add("path", Object.assign({d:`M${x-.22} .46H${x+.2}M${x-.2} .46V0M${x+.18} .46V0M${x-.22} .46V.98`}, o)); }
+    if (t === "rail"){ add("path", Object.assign({d:`M${x-.3} 1.08H${x+.9}M${x-.25} 1.08V0M${x+.85} 1.08V0`, "stroke-width":.035}, o)); }
     if (t === "counter"){ add("rect", {x, y:0, width:.6, height:.92, fill:"currentColor", stroke:"none", opacity:.14}); add("path", Object.assign({d:`M${x} .93H${x+.6}`}, o)); }
     if (t === "wall"){ add("rect", {x, y:0, width:.4, height:2.2, fill:"currentColor", stroke:"none", opacity:.12}); }
     if (t === "wallF"){ add("rect", {x:-1.1, y:0, width:2.2, height:2.2, fill:"currentColor", stroke:"none", opacity:.07}); }
@@ -1681,7 +1682,7 @@ function drawFig(f, k, LL, side){
   } else {
   // pied levé haut derrière (talons-fesses): les orteils pointent vers le bas et l'arrière, dans le prolongement du tibia
   // pied: posé à plat près du sol, dans le prolongement du tibia quand il est levé; entre les deux, on passe en douceur (avant: bascule d'un coup à 0,3, le pied « sautait »)
-  const ft = (A, K) => { if (f.lie) return foot(A); const w = Math.min(1, Math.max(0, (A[1] - .2)/.2)); if (w <= 0) return foot(A);
+  const ft = (A, K) => { if (f.lie || f.A.toeFix) return foot(A); const w = Math.min(1, Math.max(0, (A[1] - .2)/.2)); if (w <= 0) return foot(A);
     const dx = A[0]-K[0], dy = A[1]-K[1], m = Math.hypot(dx,dy) || 1, up = [A[0] - dy/m*.1, A[1] + dx/m*.1]; if (w >= 1) return up;
     const fl = foot(A), e = w*w*(3 - 2*w); return [fl[0] + (up[0] - fl[0])*e, fl[1] + (up[1] - fl[1])*e]; };
   L.leg1.setAttribute("points", pts(o.P, o.K1, o.A1, ft(o.A1, o.K1)));
@@ -1759,6 +1760,16 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
 
 // tronc pâle avec bras par-dessus, là où les mains passent devant le corps (sumo, fente latérale) et pour mieux voir la flexion du tronc
 ["sumo0","sumo","sumo2","fentelat0","fentelat","fentelat2","flexlat"].forEach(k => { if (AN[k]) AN[k].sheer = 1; });
+// Montées sur la pointe: les orteils restent plantés (sur le sol ou sur la marche); seul le talon monte et redescend.
+// Chaque image règle le pied pour que le bout du pied ne bouge pas (avant: le pied décollait et faisait « clic » en haut)
+["mollets1"].forEach(k => { const A = AN[k]; if (!A) return; const a0 = A.p[0].A1, f0 = A.fd, toe = [a0[0] + f0[0], a0[1] + f0[1]];
+  A.toeFix = 1; A.p.forEach(q => { q.fd = [toe[0] - q.A1[0], toe[1] - q.A1[1]]; }); });
+// Step, Facile: une rampe à côté du step, la main posée dessus pendant toute la montée (l'appui se voit)
+(() => { const B = AN.step; if (!B) return;
+  const ik = (S, W) => { const dx = W[0] - S[0], dy = W[1] - S[1], m = Math.hypot(dx, dy) || 1, d = Math.min(.57, m), h = Math.sqrt(Math.max(0, .29*.29 - (d/2)*(d/2)));
+    return [S[0] + dx/m*d/2 + (dy/m)*h, S[1] + dy/m*d/2 - (dx/m)*h]; };
+  AN.step0 = Object.assign({}, B, {prop:[["step",.25],["rail",0]], p:B.p.map(q => { const W = [q.N[0] + .13, 1.08], E = ik(q.N, W); return Object.assign({}, q, {E1:E, W1:W, E2:E, W2:W}); })});
+})();
 // jambe arrière tendue voulue (étirement des mollets)
 if (AN.mollet) AN.mollet.noSoft = 1;
 // corps en planche: les jambes restent droites, seuls les coudes gardent leur petite courbe
