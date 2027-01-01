@@ -480,6 +480,13 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .hero{padding-bottom:calc(24px + env(safe-area-inset-bottom)*.3)}
 .ctlRow .goRound{height:86px}   /* un peu moins haut: les dessins gardent leur taille d'avant */
 .heroRow{margin-top:0}
+/* pastilles Boss et MP à côté du titre (plus dans le coin), pour que le haut de l'accueil remonte */
+.titleRow{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
+.titleRow h1{margin:0!important}
+#hPair{position:static;flex-direction:column;gap:4px;z-index:auto}
+#hPair .av{width:28px;height:28px;font-size:11px}
+.hero{padding-top:calc(6px + env(safe-area-inset-top))}
+.heroMain{margin-top:2px}
 </style>
 </head>
 <body>
@@ -487,7 +494,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 <!-- ACCUEIL -->
 <section id="home" class="view on">
   <div class="hero">
-    <div class="pair" id="hPair" role="group" aria-label="Qui s'entraîne"></div>
     <div class="wrap">
       <div class="top">
         <div><div class="team" id="hDate"></div></div>
@@ -495,7 +501,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="tabs" id="hTabs" role="tablist" aria-label="Choisir la séance"></div>
       <div class="heroMain">
         <div class="kick" id="hKick">Séance du jour</div>
-        <h1 id="hTitle">Séance du jour</h1>
+        <div class="titleRow"><h1 id="hTitle">Séance du jour</h1><div class="pair" id="hPair" role="group" aria-label="Qui s'entraîne"></div></div>
         <div class="gearLine" id="hGear"></div>
         <div class="heroRow">
           <div class="quad" id="hQuad" role="img" aria-label="Les exercices de la séance"></div>
@@ -666,7 +672,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zi";
+const APPV = "2027-01-01-zj";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
