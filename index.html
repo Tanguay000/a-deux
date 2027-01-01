@@ -214,8 +214,11 @@ body.running nav,body.full nav{display:none}
 .rCtl .ringS{width:clamp(100px,27vw,128px)}
 @media(max-height:760px){.rCtl .ringS{width:96px}.rCtl .rNum{font-size:38px}}
 
-@keyframes numFlash{0%{transform:scale(1.35);opacity:.25;text-shadow:0 0 18px #ffd24a}25%{opacity:1;color:#ffd24a}100%{transform:scale(1);opacity:1;text-shadow:none}}
-.rNum.flash{animation:numFlash .6s ease-out}
+@keyframes numFlash{0%{transform:scale(1.7);color:#ffd24a;text-shadow:0 0 24px #ffd24a}35%{transform:scale(1.25);color:#ffd24a}100%{transform:scale(1);text-shadow:none}}
+.rNum.flash{animation:numFlash .7s ease-out}
+#rFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+@keyframes scrFlash{0%{opacity:.55}100%{opacity:0}}
+#rFlash.flash{animation:scrFlash .45s ease-out}
 .rNum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--hd);font-weight:800;font-size:clamp(44px,12vw,62px);line-height:1;font-variant-numeric:tabular-nums}
 .rBot .rPeople{flex:1;margin-top:0}
 .rPeople{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -602,6 +605,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     <div class="sec">
       <h2>Son</h2>
       <div id="rSound"></div>
+      <div id="vPick"></div>
       <button class="btn soft" id="rTest" style="margin-top:8px">Tester le son</button>
       <div class="mut small" id="rTestMsg" style="margin-top:8px" aria-live="polite"></div>
     </div>
@@ -637,6 +641,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 <!-- SÉANCE -->
 <div id="yt" role="dialog" aria-label="Vidéo"><div class="ytTop"><span id="ytName"></span><button class="ib" id="ytX" aria-label="Fermer la vidéo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="ytBox"></div></div>
 <div id="run" role="dialog" aria-label="Séance en cours">
+  <div id="rFlash" aria-hidden="true"></div>
   <div class="wrap">
     <div class="rTop">
       <button class="ib" id="rClose" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -689,7 +694,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zz";
+const APPV = "2027-01-02-a";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2022,8 +2027,13 @@ function clap(){
   }catch(e){}
 }
 let VOICE = null;
-function pickVoice(){ try{ const v = speechSynthesis.getVoices(); VOICE = v.find(x => /fr-CA/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }catch(e){} }
+// Voix: on prend la voix choisie dans les Réglages; sinon la meilleure voix d'homme en français que le téléphone offre (les voix « réseau » ou « naturelles » sont moins robotisées)
+const MALE_V = /(homme|male|masculin|thomas|nicolas|antoine|jean|thierry|henri|paul|daniel|f[ée]lix|guillaume|yannick|fr-ca-x-ca[bd]|fr-fr-x-fr[bd]|fr-ca-x-frd|fr-fr-x-frb)/i, FEM_V = /(female|femme|am[ée]lie|sylvie|denise|julie|marie|aur[ée]lie|audrey|virginie|chantal|caroline|hortense|fr-ca-x-ca[ac]|fr-fr-x-fr[ac]|vlf)/i;
+const frVoices = () => { try{ return speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); }catch(e){ return []; } };
+const vScore = x => (MALE_V.test(x.name + " " + x.voiceURI) ? 20 : 0) - (FEM_V.test(x.name + " " + x.voiceURI) ? 20 : 0) + (/natural|neural|online|network|premium|enhanced|am[ée]lior/i.test(x.name + " " + x.voiceURI) ? 6 : 0) + (/fr-CA/i.test(x.lang) ? 3 : 0) + (x.localService === false ? 1 : 0);
+function pickVoice(){ try{ const v = frVoices(), want = S && S.set && S.set.vName; VOICE = (want && v.find(x => x.name === want)) || v.slice().sort((a, b) => vScore(b) - vScore(a))[0] || null; if (typeof voiceRender === "function") voiceRender(); }catch(e){} }
 try{ speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }catch(e){}
+setTimeout(pickVoice, 0); setTimeout(pickVoice, 1500);
 // prononciation pour la voix seulement (le texte affiché ne change pas)
 const SAY_FIX = [[/\bfentes?\b/gi, "fante"]];
 // Avant un nouvel exercice: le matériel à préparer, seulement s'il change par rapport à l'exercice d'avant
@@ -2035,11 +2045,13 @@ function prepTxt(i){
   const had = pv ? gearDay(pv.ex) : [], need = gearDay(nx.ex).filter(x => !had.includes(x));
   return need.map(x => GEAR_SAY[x]).join(". ");
 }
-function say(txt){
+const utt = (txt, rate, pitch) => { SAY_FIX.forEach(([re, to]) => { txt = txt.replace(re, to); }); const u = new SpeechSynthesisUtterance(txt); u.lang = VOICE ? VOICE.lang : "fr-CA"; if (VOICE) u.voice = VOICE; u.rate = rate; u.pitch = pitch; return u; };
+// tip: un court conseil dit après le nom, comme une phrase à part, un peu plus lentement et sur un ton plus bas
+function say(txt, tip){
   if (!S.set.voice || !S.set.sound) return;
-  SAY_FIX.forEach(([re, to]) => { txt = txt.replace(re, to); });
-  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "fr-CA"; if (VOICE) u.voice = VOICE; u.rate = 1.02; speechSynthesis.speak(u); }catch(e){}
+  try{ speechSynthesis.cancel(); speechSynthesis.speak(utt(txt, 1, .96)); if (tip){ const p = utt(",", 1, 1); p.volume = 0; speechSynthesis.speak(p); speechSynthesis.speak(utt(tip, .94, .9)); } }catch(e){}
 }
+const tipOf = t => { t = (t || "").trim(); return t && !/[.!?]$/.test(t) ? t + "." : t; };
 const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 let wake = null;
 async function wakeOn(){ try{ wake = await navigator.wakeLock.request("screen"); }catch(e){ wake = null; } }
@@ -2372,11 +2384,11 @@ function enter(i, quiet){
   if (s.k === "rest" && sideSwitch(R.steps[i+1])){ $("rHalf").textContent = swTxt(R.steps[i+1].ex); $("rHalf").classList.add("show"); }
   playIcon();
   if (quiet) return;
-  if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + ", " + serV(s.r) + ". On y va."); }
+  if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + ", " + serV(s.r) + ". On y va.", tipOf(EX[s.ex].c && EX[s.ex].c[0])); }
   else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. " + (sideSwitch(R.steps[i+1]) ? swTxt(nx.ex) + ". " : "") + "Ensuite, " + (nx ? EX[nx.ex].n + ", " + serV(nx.r) : "") + "." + (pt ? " " + pt + "." : "")); }
   else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Bravo! Prenez une gorgée d'eau." + (nx ? " Ensuite, " + EX[nx.ex].n + ", " + serV(nx.r) + "." : "") + (pt ? " " + pt + "." : "")); }
-  else if (s.k === "warm"){ beep(740,.2,.2); say(s.i === 0 ? "Échauffement. " + s.n : s.n); }
-  else if (s.k === "cool"){ beep(587,.25,.2); say(s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n); }
+  else if (s.k === "warm"){ beep(740,.2,.2); say((s.i === 0 ? "Échauffement. " + s.n : s.n) + ".", tipOf(s.c)); }
+  else if (s.k === "cool"){ beep(587,.25,.2); say((s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n) + ".", tipOf(s.c)); }
   else if (s.k === "ready") say("Prêts? On commence dans 5 secondes.");
   else if (s.k === "set"){ sfx("end"); const pt = prepTxt(i); say("Échauffement terminé. Placez-vous pour " + s.n + "." + (pt ? " " + pt + "." : "")); }
 }
@@ -2402,7 +2414,7 @@ function tick(){
     R.lastSec = sec;
     $("rNum").textContent = s.k === "ready" ? sec : (sec >= 60 ? fmtTime(sec) : sec);
     // 5 dernières secondes: le chiffre du chrono flashe à chaque seconde, pour dire que ça s'en vient
-    { const n = $("rNum"); n.classList.remove("flash"); if (R.run && sec <= 5 && sec >= 1){ void n.offsetWidth; n.classList.add("flash"); } }
+    { const n = $("rNum"), fl = $("rFlash"); n.classList.remove("flash"); fl.classList.remove("flash"); if (R.run && sec <= 5 && sec >= 1){ void n.offsetWidth; n.classList.add("flash"); fl.classList.add("flash"); } }
     if (R.run && sec <= 3 && sec >= 1){ sfx("tick"); if (s.k === "work" || s.k === "rest") buzz(60); }
     if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); figs.forEach(ff => { if ($("rFigs").contains(ff.svg) && ff.lock === 0) ff.lock = 1; }); if (s.ex === "equilibre") figs.forEach(f => { if ($("rFigs").contains(f.svg) && !f.A.mirror && !f.A.alt) f.swap = true; }); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
     if (R.run && s.k === "work" && !R.half2 && left <= s.d*500 && !sideNeeded(s)){ R.half2 = true; $("rCue").textContent = ["À mi-chemin, lâchez pas!","La moitié de faite!","Encore un peu, vous êtes bons!"][R.i % 3]; }
@@ -2613,7 +2625,17 @@ function renderRegl(){
   { const I = INT[intensity()]; $("rIntS").textContent = `${I.w} s d'effort, ${I.r} s de repos entre les 2 séries. Même séance, plus d'effort et moins de repos entre les séries.`; }
   renderSnd();
   $("rSound").innerHTML = toggleRow("Bips", "Décompte et changements d'exercice", S.set.sound, `data-set="sound"`) + toggleRow("Voix", "Annonce le nom des exercices", S.set.voice, `data-set="voice"`);
+  voiceRender();
 }
+// Choix de la voix: les voix françaises du téléphone, la meilleure voix d'homme en premier
+function voiceRender(){ const el = $("vPick"); if (!el) return; const v = frVoices().sort((a, b) => vScore(b) - vScore(a)).slice(0, 8);
+  el.innerHTML = v.length ? `<div class="mut small" style="margin-top:12px">Voix de l'annonceur. Écoute-les et touche celle que tu veux.</div>` + v.map(x => `<div class="gsRow${VOICE && x.name === VOICE.name ? " on" : ""}"><button class="gsPick" data-vn="${esc(x.name)}" aria-pressed="${!!(VOICE && x.name === VOICE.name)}"><b>${esc(x.name.replace(/^(Google|Microsoft|Samsung)\s+/i, ""))}</b><small>${esc(x.lang)}${MALE_V.test(x.name + " " + x.voiceURI) ? " · voix d'homme" : ""}</small></button><button class="btn soft gsPlay" data-vp="${esc(x.name)}" aria-label="Écouter">Écouter</button></div>`).join("") : ""; }
+$("vPick").onclick = e => { const p = e.target.closest("[data-vp]"), k = e.target.closest("[data-vn]"); const nm = (p || k) && (p || k).dataset[p ? "vp" : "vn"]; if (!nm) return;
+  const was = VOICE, x = frVoices().find(y => y.name === nm); if (!x) return;
+  if (k){ S.set.vName = nm; save(); VOICE = x; voiceRender(); }
+  else VOICE = x;
+  try{ speechSynthesis.cancel(); speechSynthesis.speak(utt("Mini-squats.", 1, .96)); speechSynthesis.speak(utt("Descends à peine, sans forcer.", .94, .9)); }catch(e){}
+  if (p) VOICE = was; };
 $("rEq").onclick = e => { const b = e.target.closest("[data-eq]"); if (!b) return; S.eq[b.dataset.eq] = S.eq[b.dataset.eq] ? 0 : 1; save(); renderRegl(); };
 $("rSound").onclick = e => { const b = e.target.closest("[data-set]"); if (!b) return; S.set[b.dataset.set] = S.set[b.dataset.set] ? 0 : 1; save(); renderRegl(); };
 // Test du son: un bip (Web Audio) et la voix, avec un message clair si l'un des deux ne marche pas
@@ -2627,7 +2649,7 @@ $("rTest").onclick = async () => {
   else {
     try{
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("Test du son."); u.lang = "fr-CA"; if (VOICE) u.voice = VOICE; u.rate = 1.02;
+      const u = utt("Test du son.", 1, .96);
       u.onstart = () => { voiceOk = true; }; u.onerror = () => { voiceOk = false; };
       speechSynthesis.speak(u);
     }catch(e){ voiceOk = false; }
