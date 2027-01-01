@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-r";
+const APPV = "2027-01-01-s";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -807,6 +807,16 @@ EX.hanches.hs = "Changez de sens";
 EX.equilibre.hs = "Changez de pied";
 // Versions où l'on change de côté à mi-temps
 const SIDE_LV = {pont:[2], rowing:[0], charniere:[2], mollets:[2], equilibre:[0,1,2], gainage:[0,1,2], coquille:[0,1,2], abduc:[0,1,2], ruade:[0,1,2], aiguille:[0,1,2], hanches:[0,1,2], charn1:[0,1,2], pontJ:[1,2], fermier:[2]};
+// Un côté par série (2 séries): on se revire pendant le repos entre les deux séries, au lieu de changer en plein milieu.
+// Le gainage latéral garde le changement à mi-temps (40 s de suite sur un côté, c'est trop dur au début).
+const perRound = id => !!SIDE_LV[id] && id !== "gainage";
+Object.keys(SIDE_LV).filter(perRound).forEach(id => { const e = EX[id]; if (!e) return;
+  e.d = e.d.map((t, l) => SIDE_LV[id].includes(l) ? t.replace(/\s*Change (?:de (\S+) )?à mi-temps\./, (m, w) => { w = w || "côté"; return " " + (w === "main" ? "Une" : "Un") + " " + w + " par série."; }) : t); });
+const sideLv = s => { const L = SIDE_LV[s.ex]; return !!L && [0,1].some(p => S.who[p] && L.includes(lvl(p, s.ex))); };
+const sideSwitch = s => !!s && s.k === "work" && s.r > 0 && perRound(s.ex) && sideLv(s);
+const swTxt = id => (EX[id] && EX[id].hs) || "Revirez-vous, préparez-vous de l'autre côté";
+// pendant la séance: « Un côté par série » devient « Un côté seulement » à la 1re série, « L'autre côté » à la 2e
+const runDesc = (p, id, r) => verDesc(p, id).replace(/(Une?) (\S+) par série\./, (m, u, w) => r ? "L'autre " + w + "." : u + " " + w + " seulement.");
 // Familles: j jambes, t tronc (le centre du corps), d dos et hanches, h haut du corps, m mobilité et équilibre
 const FAM = {squat:"j", fente:"j", mollets:"j", step:"j", genoux:"j", chaise:"j", fentelat:"j", sumo:"j", talons:"j",
   planche:"t", birddog:"t", deadbug:"t", gainage:"t", epaules:"t", genoucoude:"t", curl:"t", grimpeur:"t",
@@ -1753,7 +1763,7 @@ function animLoop(now){
     if (f.still || f.svg.hidden){ continue; }
     const per = (f.per || 3) * 1000 / f.speed;
     if (f.A.mirror){
-      const lp = f.A.cycle ? f.A.cycle*1000 : f.A.loop ? per*(f.A.loopMul||1) : per, c = (now - f.t0) / lp, side = Math.floor(c / f.A.mirror) % 2;
+      const lp = f.A.cycle ? f.A.cycle*1000 : f.A.loop ? per*(f.A.loopMul||1) : per, c = (now - f.t0) / lp, side = f.lock != null ? f.lock : Math.floor(c / f.A.mirror) % 2;
       if (side !== f.side){ f.side = side; f.g.setAttribute("transform", side ? "scale(-1,-1)" : "scale(1,-1)"); f.lab.textContent = f.A.labs[side]; }
       drawFig(f, f.A.loop ? loopK(f.A, c % 1) : (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
     }
@@ -2190,7 +2200,7 @@ function enter(i, quiet){
   if (s.k === "work"){
     const e = EX[s.ex]; phase = `Exercice ${s.xi+1} de ${s.xt}`; figT = e.t; serR = s.r;
     cue = e.c[(s.r) % e.c.length];
-    people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div><div>${esc(verName(p, s.ex))}</div><small>${esc(verDesc(p, s.ex))}</small></div></div>`).join("");
+    people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div><div>${esc(verName(p, s.ex))}</div><small>${esc(runDesc(p, s.ex, s.r))}</small></div></div>`).join("");
   }
   if (s.k === "rest" || s.k === "pause" || s.k === "set"){
     const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i);
@@ -2201,6 +2211,7 @@ function enter(i, quiet){
     if (nx){ figA = EX[nx.ex].a; figT = EX[nx.ex].t;
       if (s.k !== "set"){ phase = s.k === "pause" ? "Pause eau" : "Repos"; title = "Prochain : " + EX[nx.ex].n; serR = nx.r; }
       if (pt) cue = pt + ".";
+      if (sideSwitch(nx)) cue = swTxt(nx.ex) + "." + (pt ? " " + pt + "." : "");
       people = [0,1].filter(p => S.who[p]).map(p => `<div class="rp">${av(p)}<div>${esc(verName(p, nx.ex))}</div></div>`).join(""); }
   }
   if (s.k !== "rest" && s.k !== "pause" && next) nextTxt = "Ensuite : " + next.n + (next.k === "work" ? ", " + serV(next.r) : "");
@@ -2216,11 +2227,13 @@ function enter(i, quiet){
   const exId = s.k === "work" ? s.ex : (s.k === "rest" || s.k === "pause" || s.k === "set") ? (R.steps.slice(i+1).find(x => x.k === "work") || {}).ex : null;
   const gs = exId ? groups(exId) : [{a:figA, t:figT, p:[]}];
   $("rFigs").innerHTML = gs.map(g => `<div class="rf"><svg></svg>${g.p.length && gs.length > 1 ? `<span class="flab">${tagHtml(g, exId)}</span>` : ""}</div>`).join("");
-  $("rFigs").querySelectorAll("svg").forEach((svg, j) => fig(svg, gs[j].a, gs[j].t, {}));
+  const lockR = exId && perRound(exId) && serR !== null ? serR % 2 : null;
+  $("rFigs").querySelectorAll("svg").forEach((svg, j) => { const ff = fig(svg, gs[j].a, gs[j].t, {}); if (lockR !== null){ ff.lock = lockR; if (!ff.A.mirror && !ff.A.alt && exId === "equilibre") ff.swap = !!lockR; } });
+  if (s.k === "rest" && sideSwitch(R.steps[i+1])){ $("rHalf").textContent = swTxt(R.steps[i+1].ex); $("rHalf").classList.add("show"); }
   playIcon();
   if (quiet) return;
   if (s.k === "work"){ sfx("go"); buzz(250); say(EX[s.ex].n + ", " + serV(s.r) + ". On y va."); }
-  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. Ensuite, " + (nx ? EX[nx.ex].n + ", " + serV(nx.r) : "") + "." + (pt ? " " + pt + "." : "")); }
+  else if (s.k === "rest"){ sfx("end"); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Repos. " + (sideSwitch(R.steps[i+1]) ? swTxt(nx.ex) + ". " : "") + "Ensuite, " + (nx ? EX[nx.ex].n + ", " + serV(nx.r) : "") + "." + (pt ? " " + pt + "." : "")); }
   else if (s.k === "pause"){ beep(523,.18,.25); beep(659,.18,.25,.18); beep(784,.3,.25,.36); const nx = R.steps.slice(i+1).find(x => x.k === "work"), pt = prepTxt(i); say("Bravo! Prenez une gorgée d'eau." + (nx ? " Ensuite, " + EX[nx.ex].n + ", " + serV(nx.r) + "." : "") + (pt ? " " + pt + "." : "")); }
   else if (s.k === "warm"){ beep(740,.2,.2); say(s.i === 0 ? "Échauffement. " + s.n : s.n); }
   else if (s.k === "cool"){ beep(587,.25,.2); say(s.i === 0 ? "Bravo! Retour au calme. " + s.n : s.n); }
@@ -2230,8 +2243,7 @@ function enter(i, quiet){
 function sideNeeded(s){
   if (s.side) return true;
   if (s.k !== "work") return false;
-  const L = SIDE_LV[s.ex]; if (!L) return false;
-  return [0,1].some(p => S.who[p] && L.includes(lvl(p, s.ex)));
+  return sideLv(s) && !perRound(s.ex);
 }
 function tick(){
   if (!R) return;
