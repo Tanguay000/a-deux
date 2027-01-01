@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zd";
+const APPV = "2027-01-01-ze";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -841,8 +841,8 @@ const WARM = [
 // Pour bouger tout le corps dès le départ, l'échauffement commence par un de ceux-ci
 const WARM_FIRST = ["marche","talons0","marcheRot","boxe"];
 const COOL = [
-  {a:"mollet", n:"Étirement des mollets", c:"Mains sur le comptoir, jambe arrière tendue. Change à mi-temps.", side:1},
-  {a:"quad", n:"Étirement des cuisses", c:"Tiens le comptoir et attrape ton pied derrière. Change à mi-temps.", side:1},
+  {a:"mollet", n:"Étirement des mollets", c:"Mains sur le comptoir, jambe arrière tendue. Une jambe, puis l'autre au signal.", side:1},
+  {a:"quad", n:"Étirement des cuisses", c:"Tiens le comptoir, attrape ton pied derrière. Change de pied à chaque fois."},
   {a:"ischio", n:"Arrière des cuisses", c:"Genoux souples, pousse les fesses vers l'arrière, le dos droit, en glissant les mains sur les cuisses jusqu'aux genoux, puis remonte. Ça étire l'arrière des cuisses."},
   {a:"souffle", n:"Respiration profonde", c:"Debout, les bras détendus. Inspire 4 secondes, la poitrine se gonfle, puis expire 6 secondes."}
 ];
@@ -1525,7 +1525,10 @@ AN.gainage0.fd = [.06, 0]; AN.gainage0.p.forEach(q => Object.assign(q, {K1:[.2,.
   const qs = P({K1:[.02,.5], A1:[0,.05], E1:[-.04,1.2], W1:[-.02,.93], K2:[.02,.5], A2:[0,.05], E2:[.24,1.22], W2:[.5,.96]});
   // cuisse verticale, genou vers le sol à côté de l'autre, talon ramené vers la fesse, la main du même côté tient la cheville
   const qu = P({K1:[-.01,.5], A1:[-.22,.85], E1:[-.15,1.17], W1:[-.24,.88], K2:[.03,.5], A2:[0,.05], E2:[.24,1.22], W2:[.5,.96]});
-  AN.quad = {prop:[["counter",.6]], p:hold(qs, qu)};
+  // on change de pied à chaque fois: la main qui tient le comptoir change avec le pied
+  const q0 = Object.assign({}, qs, {E1:[.24,1.22], W1:[.5,.96]});
+  const qu2 = Object.assign({}, qs, {K2:qu.K1, A2:qu.A1, E2:qu.E1, W2:qu.W1, K1:[.03,.5], A1:[0,.05], E1:[.24,1.22], W1:[.5,.96]});
+  AN.quad = {prop:[["counter",.6]], loop:1, ease:1, cycle:10, p:[q0, qu, br(qu, .014), qu, q0, qu2, br(qu2, .014), qu2, q0]};
   const ms = {N:[.24,1.44], P:[.16,.93], E1:[.42,1.2], W1:[.6,.96], K1:[.2,.5], A1:[.2,.05], K2:[.18,.5], A2:[.17,.05]};
   // la jambe qui étire (en arrière) est la jambe proche, en noir; la jambe pâle reste en avant
   const mu = {N:[.3,1.33], P:[.04,.9], E1:[.46,1.14], W1:[.6,.96], K2:[.3,.5], A2:[.22,.05], K1:[-.16,.49], A1:[-.42,.05]};
@@ -2278,6 +2281,7 @@ function enter(i, quiet){
   $("rFigs").innerHTML = gs.map(g => `<div class="rf"><svg></svg>${g.p.length && gs.length > 1 ? `<span class="flab">${tagHtml(g, exId)}</span>` : ""}</div>`).join("");
   const lockR = exId && perRound(exId) && serR !== null ? serR % 2 : null;
   $("rFigs").querySelectorAll("svg").forEach((svg, j) => { const ff = fig(svg, gs[j].a, gs[j].t, {}); if (lockR !== null){ ff.lock = lockR; if (!ff.A.mirror && !ff.A.alt && exId === "equilibre") ff.swap = !!lockR; } });
+  if ((s.k === "warm" || s.k === "cool") && s.side) $("rFigs").querySelectorAll("svg").forEach(svg => { for (const ff of figs) if (ff.svg === svg && ff.A.mirror) ff.lock = 0; });
   if (s.k === "rest" && sideSwitch(R.steps[i+1])){ $("rHalf").textContent = swTxt(R.steps[i+1].ex); $("rHalf").classList.add("show"); }
   playIcon();
   if (quiet) return;
@@ -2311,7 +2315,7 @@ function tick(){
     R.lastSec = sec;
     $("rNum").textContent = s.k === "ready" ? sec : (sec >= 60 ? fmtTime(sec) : sec);
     if (R.run && sec <= 3 && sec >= 1){ sfx("tick"); if (s.k === "work" || s.k === "rest") buzz(60); }
-    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); if (s.ex === "equilibre") figs.forEach(f => { if ($("rFigs").contains(f.svg) && !f.A.mirror && !f.A.alt) f.swap = true; }); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
+    if (R.run && sideNeeded(s) && !R.half && left <= s.d*500){ R.half = true; const hs = (s.ex && EX[s.ex].hs) || "Changez de côté"; $("rHalf").textContent = hs; $("rHalf").classList.add("show"); beep(880,.12,.25); beep(880,.12,.25,.16); say(hs); figs.forEach(ff => { if ($("rFigs").contains(ff.svg) && ff.lock === 0) ff.lock = 1; }); if (s.ex === "equilibre") figs.forEach(f => { if ($("rFigs").contains(f.svg) && !f.A.mirror && !f.A.alt) f.swap = true; }); setTimeout(() => $("rHalf").classList.remove("show"), 1800); }
     if (R.run && s.k === "work" && !R.half2 && left <= s.d*500 && !sideNeeded(s)){ R.half2 = true; $("rCue").textContent = ["À mi-chemin, lâchez pas!","La moitié de faite!","Encore un peu, vous êtes bons!"][R.i % 3]; }
   }
   $("rArc").setAttribute("stroke-dashoffset", (100 - left/(s.d*1000)*100).toFixed(2));
