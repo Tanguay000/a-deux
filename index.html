@@ -351,6 +351,7 @@ body.running nav,body.full nav{display:none}
 .cases{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-top:14px}
 .cases i{height:34px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-family:var(--hd);font-weight:800;font-size:15px;color:#fff}
 .cases i.s{background:var(--hot)}
+.cases i.s.half{background:linear-gradient(90deg,var(--hot) 50%,var(--panel2) 50%)}
 .cases i.w{background:var(--gold);color:#3a2600}
 .wbar .bar{margin-top:8px}
 .dot .wk{position:absolute;left:0;right:0;bottom:0;background:var(--gold)}
@@ -683,7 +684,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zl";
+const APPV = "2027-01-01-zm";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -950,7 +951,9 @@ function fmtMin(s){ const m = Math.floor(s/60), r = s % 60; return m + " min" + 
 function fmtTime(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
 
 /* ---------- calculs ---------- */
-const total = () => S.sess.length;
+// une séance de 5 minutes compte pour une demi-séance (choix du boss, 1er janv.)
+const sVal = x => x.len === 5 ? .5 : 1, sSum = l => l.reduce((a, x) => a + sVal(x), 0), fmtN = n => String(n).replace(".", ",");
+const total = () => sSum(S.sess);
 function intensity(){ return [2,3,4].includes(S.set.int) ? S.set.int : 2; }
 function nextKey(){ return "A"; }
 function resolve(id){ let e = EX[id], g = 0; while (e.need && !S.eq[e.need] && g++ < 4){ id = e.alt; e = EX[id]; } return id; }
@@ -962,7 +965,7 @@ const STEP_ALT = {
         d:["Monte et descends la première marche de l'escalier, une main sur la rampe.","Monte et descends la première marche en changeant de pied de tête.","En haut de la marche, monte le genou arrière vers la poitrine."]},
   planche:{v:["Planche au comptoir"], d:["Mains sur le bord du comptoir, corps en ligne droite."]}
 };
-const stepOwner = () => total() % 2;
+const stepOwner = () => S.sess.length % 2;
 const wantsStep = (pi,id) => !!(S.eq.step && STEP_USE[id] && STEP_USE[id][lvl(pi,id)]);
 const stepShared = id => S.who[0] && S.who[1] && wantsStep(0,id) && wantsStep(1,id);
 const noStep = (pi,id) => stepShared(id) && pi !== stepOwner();
@@ -1076,7 +1079,7 @@ function buildSteps(k){
 }
 const planned = k => buildSteps(k).slice(1).reduce((s,x) => s + x.d, 0);
 
-function weekCount(t){ const ws = weekStart(t).getTime(), we = ws + 7*864e5; return S.sess.filter(s => s.t >= ws && s.t < we).length; }
+function weekCount(t){ const ws = weekStart(t).getTime(), we = ws + 7*864e5; return sSum(S.sess.filter(s => s.t >= ws && s.t < we)); }
 function weekWalks(t){ const ws = weekStart(t).getTime(), we = ws + 7*864e5; return S.walks.filter(s => s.t >= ws && s.t < we).length; }
 // Objectif: X séances, dont une peut être remplacée par une grande marche (20 min et plus)
 function weekPoints(t){ return weekCount(t) + Math.min(1, weekWalks(t)); }
@@ -1086,7 +1089,7 @@ function weekStreak(){
   for (let g = 0; g < 520; g++){ if (weekPoints(t) >= S.set.goal){ n++; t -= 7*864e5; } else break; }
   return n;
 }
-function monthCount(){ const d = new Date(); return S.sess.filter(s => { const x = new Date(s.t); return x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear(); }).length; }
+function monthCount(){ const d = new Date(); return sSum(S.sess.filter(s => { const x = new Date(s.t); return x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear(); })); }
 const monthGoal = () => Math.round(S.set.goal * 4.3);
 
 /* ---------- trophées ---------- */
@@ -2428,7 +2431,7 @@ function finish(full, secs){
   $("run").classList.remove("on");
   document.body.classList.add("full");
   last = rec;
-  $("dKick").textContent = `Séance ${total()} · ${SES[k].n}`;
+  $("dKick").textContent = `Séance ${S.sess.length} · ${SES[k].n}${S.sess[S.sess.length-1].len === 5 ? " · compte pour une demie" : ""}`;
   const both = rec.who[0] && rec.who[1];
   $("dSub").textContent = `${Math.round(d/60)} minutes ${both ? "ensemble" : ""}. ${["Votre corps vous remercie.","Une de plus dans la banque.","Vous êtes sur une belle lancée.","C'est comme ça qu'on devient forts."][total() % 4]}`;
   $("dProg").innerHTML = progHtml(rec);
@@ -2452,7 +2455,7 @@ function progHtml(rec){
     const n1 = ids.filter(id => lvl(i, id) === 1).length, n2 = ids.filter(id => lvl(i, id) === 2).length;
     const t = n1 || n2 ? [n1 ? `${n1} au Normal` : "", n2 ? `${n2} au Défi` : ""].filter(Boolean).join(", ") : "tout au Facile pour l'instant";
     return `<div class="progL"><b>${esc(S.p[i].n)}</b> : ${t}</div>`; }).join("");
-  return `<div class="prog"><div><b>${Math.min(weekPoints(Date.now()), 99)}/${S.set.goal}</b><span>cette semaine</span></div><div><b>${min}</b><span>minutes ce mois-ci</span></div><div><b>${total()}</b><span>séances en tout</span></div></div>${lines}`;
+  return `<div class="prog"><div><b>${fmtN(Math.min(weekPoints(Date.now()), 99))}/${S.set.goal}</b><span>cette semaine</span></div><div><b>${min}</b><span>minutes ce mois-ci</span></div><div><b>${fmtN(total())}</b><span>séances en tout</span></div></div>${lines}`;
 }
 $("dFive").onclick = () => { const f = $("five"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); setTimeout(clap, 280); setTimeout(() => confetti(80), 300); };
 $("dRates").onclick = e => {
@@ -2508,7 +2511,7 @@ function renderStats(){
   const pin = $("mBar").querySelector(".pin"); pin.style.left = clamp(mp*100, 4, 96) + "%"; pin.innerHTML = av(0) + av(1);
   // stats
   const mins = Math.round(S.sess.reduce((a,x) => a + (x.d || 0), 0) / 60);
-  $("stats").innerHTML = [[total(), total() > 1 ? "séances" : "séance"], [mins, "minutes"], [weekStreak(), "semaines de suite"]]
+  $("stats").innerHTML = [[fmtN(total()), total() > 1 ? "séances" : "séance"], [mins, "minutes"], [weekStreak(), "semaines de suite"]]
     .map(([v,l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
 }
 function renderWeek(){
@@ -2517,12 +2520,13 @@ function renderWeek(){
   $("wRing").innerHTML = `<circle cx="43" cy="43" r="36" fill="none" stroke="var(--panel2)" stroke-width="10"/><circle cx="43" cy="43" r="36" fill="none" stroke="var(--hot)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 43 43)" style="transition:stroke-dashoffset .8s"/><text x="43" y="50" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="24" fill="currentColor">${Math.min(pts,goal)}/${goal}</text>`;
   $("wTitle").textContent = pts >= goal ? "Semaine réussie!" : `${goal} séances cette semaine`;
   const left = goal - pts;
-  $("wSub").textContent = pts >= goal ? "Bravo! Le reste, c'est du bonus." : `Encore ${left}. Les jours de repos ne brisent rien.`;
+  $("wSub").textContent = pts >= goal ? "Bravo! Le reste, c'est du bonus." : `Encore ${fmtN(left)}. Les jours de repos ne brisent rien.`;
   // cases: les séances, puis une grande marche qui peut en remplacer une
   const cs = [];
   for (let i = 0; i < goal; i++){
-    if (i < wc) cs.push(`<i class="s">${i+1}</i>`);
-    else if (i === wc && wn) cs.push(`<i class="w">M</i>`);
+    if (i + 1 <= wc) cs.push(`<i class="s">${i+1}</i>`);
+    else if (i < wc) cs.push(`<i class="s half">½</i>`);   // une séance de 5 min: une demi-case
+    else if (i === Math.ceil(wc) && wn) cs.push(`<i class="w">M</i>`);
     else cs.push(`<i></i>`);
   }
   $("wCases").style.setProperty("--n", goal);
@@ -2544,7 +2548,7 @@ function renderJour(){
   renderWeek();
   renderStats();
   const both = S.sess.filter(s => s.who[0] && s.who[1]).length;
-  $("jSub").textContent = `${total()} séance${total() > 1 ? "s" : ""}, dont ${both} à deux · ${S.walks.length} marche${S.walks.length > 1 ? "s" : ""}`;
+  $("jSub").textContent = `${fmtN(total())} séance${total() > 1 ? "s" : ""}, dont ${both} à deux · ${S.walks.length} marche${S.walks.length > 1 ? "s" : ""}`;
   $("jBadges").innerHTML = BADGES.map((b,i) => `<div class="bd ${S.badges[b.id] ? "" : "lock"}">${badgeSvg(i, !!S.badges[b.id])}${esc(b.n)}<div class="mut" style="font-weight:500;font-size:11px">${esc(b.d)}</div></div>`).join("");
   const items = S.sess.map((s,i) => ({t:s.t, s, i})).concat(S.walks.map((w,i) => ({t:w.t, w, i}))).sort((a,b) => b.t - a.t);
   if (!items.length){ $("jHist").innerHTML = `<div class="card mut">Votre première séance va apparaître ici. Le plus dur, c'est de commencer!</div>`; return; }
