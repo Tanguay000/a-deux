@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-c";
+const APPV = "2027-01-01-d";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1937,7 +1937,8 @@ $("hPair").onclick = e => { const b = e.target.closest("[data-hw]"); if (!b) ret
 const FAMN = [["j","Jambes"],["d","Dos et fessiers"],["t","Tronc"],["h","Haut du corps"],["m","Mobilité et équilibre"]];
 let allObs = null;
 function othersHtml(skip){
-  const ids = Object.keys(EX).filter(id => !EX[id].off && !skip.includes(id));
+  // seulement les exercices possibles avec le matériel coché dans Réglages (ex.: pas d'élastique, pas d'exercice à l'élastique)
+  const ids = Object.keys(EX).filter(id => !EX[id].off && !skip.includes(id) && (!EX[id].need || S.eq[EX[id].need]));
   let h = `<div class="others"><div class="blk"><h3>Autres exercices · ${ids.length}</h3></div>`;
   FAMN.forEach(([f, fn]) => {
     const l = ids.filter(id => FAM[id] === f); if (!l.length) return;
