@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-m";
+const APPV = "2027-01-01-n";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1514,7 +1514,7 @@ const VAR = {squat:["squat0","squat","squat2"], pompes:["pompes","pompes2","pomp
   chaise:["chaise0","chaise","chaise2"], fentelat:["fentelat0","fentelat","fentelat2"], sumo:["sumo0","sumo","sumo2"], talons:["talons0","talons","talons2"],
   gainage:["gainage0","gainage","gainage2"], epaules:["epaules0","epaules","epaules2"], genoucoude:["genoucoude0","genoucoude","genoucoude2"], curl:["curl0","curl","curl2"],
   grimpeur:["grimpeur0","grimpeur","grimpeur2"], coquille:["coquille0","coquille","coquille2"], abduc:["abduc0","abduc","abduc2"], ruade:["ruade0","ruade","ruade2"],
-  dips:["dips0","dips","dips2"], brasY:["brasY0","brasY","brasY2"], chat:["chat0","chat","chat"], rotation:["rotation0","rotation","rotation2"], assis:["assis0","assis","assis"], charn1:["charn10","charn1","charn12"], pontJ:["pont","pontJ","pont2"],
+  dips:["dips0","dips","dips2"], brasY:["brasY0","brasY","brasY2"], chat:["chat0","chat","chat"], rotation:["rotation0","rotation","rotation2"], assis:["assis0","assis","assis2"], charn1:["charn10","charn1","charn12"], pontJ:["pont","pontJ","pont2"],
   aiguille:["aiguille0","aiguille","aiguille"], hanches:["hanches0","hanches","hanches2"], fermier:["fermier0","fermier","fermier2"], ecart:["ecart0","ecart","ecart2"]};
 const VT = {mollets:[3,3.4,3], equilibre:[4,5,5], pont:[3.2,4.4,3.6], genoux:[1.4,1.1,.75], boxe:[1.6,1.2,2.4], rowing:[2.8,2.8,3.6], step:[3.4,2.8,3], squat:[3.8,3,3.2],
   sumo:[3,3.2,4.4], talons:[1.5,1.1,.8], genoucoude:[2.4,2,1.8], curl:[2.6,2.8,3.6], grimpeur:[2.6,2.2,2.2], coquille:[2.6,2.8,3.6],
@@ -1769,6 +1769,10 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
   const ik = (S, W) => { const dx = W[0] - S[0], dy = W[1] - S[1], m = Math.hypot(dx, dy) || 1, d = Math.min(.57, m), h = Math.sqrt(Math.max(0, .29*.29 - (d/2)*(d/2)));
     return [S[0] + dx/m*d/2 + (dy/m)*h, S[1] + dy/m*d/2 - (dx/m)*h]; };
   AN.step0 = Object.assign({}, B, {prop:[["step",.25],["rail",0]], p:B.p.map(q => { const W = [q.N[0] + .13, 1.08], E = ik(q.N, W); return Object.assign({}, q, {E1:E, W1:W, E2:E, W2:W}); })});
+})();
+// Assis-debout, Défi: on se rassoit en 3 secondes (descente lente), puis on se relève à vitesse normale (1,5 s)
+(() => { const B = AN.assis; if (!B) return; const q = B.p, mid = (a, b) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) && b[k] ? [(a[k][0] + b[k][0])/2, (a[k][1] + b[k][1])/2] : a[k]; return o; };
+  AN.assis2 = Object.assign({}, B, {cycle:4.5, p:[q[0], mid(q[0], q[1]), q[1], mid(q[1], q[2]), q[2], mid(q[2], q[3]), q[3], q[2], q[1], q[0]]});
 })();
 // jambe arrière tendue voulue (étirement des mollets)
 if (AN.mollet) AN.mollet.noSoft = 1;
