@@ -665,7 +665,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zg";
+const APPV = "2027-01-01-zh";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2074,7 +2074,31 @@ function onTabs(e){
   if ($("prev").classList.contains("on")) renderPrev(); else renderHome();
 }
 $("hTabs").onclick = onTabs; $("pTabs").onclick = onTabs;
-$("hGo").onclick = () => startRun();
+// Go: « pac! » et le bouton éclate en petits pixels, puis la séance apparaît (moins d'une demi-seconde)
+function goPac(){ if (!S.set.sound) return; const ac = audio(); if (!ac) return;
+  try{ const t = ac.currentTime + .005;
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(48, t + .16);
+    g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.9, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .2); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .22);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain(); n.buffer = noiseBuf(ac); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = .8;
+    gn.gain.setValueAtTime(.001, t); gn.gain.exponentialRampToValueAtTime(.7, t + .004); gn.gain.exponentialRampToValueAtTime(.001, t + .09); n.connect(f).connect(gn).connect(ac.destination); n.start(t); n.stop(t + .1);
+    const c = ac.createOscillator(), gc = ac.createGain(); c.type = "triangle"; c.frequency.setValueAtTime(1400, t + .02); c.frequency.exponentialRampToValueAtTime(700, t + .12);
+    gc.gain.setValueAtTime(.001, t + .02); gc.gain.exponentialRampToValueAtTime(.25, t + .03); gc.gain.exponentialRampToValueAtTime(.001, t + .16); c.connect(gc).connect(ac.destination); c.start(t + .02); c.stop(t + .18);
+  }catch(e){} }
+let goBusy = false;
+$("hGo").onclick = () => {
+  if (goBusy) return; audio(); goPac(); buzz(40);
+  if (reduce){ startRun(); return; }
+  goBusy = true; const b = $("hGo"), r = b.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  try{
+    b.animate([{transform:"scale(1)", filter:"blur(0)", opacity:1}, {transform:"scale(1.18)", filter:"blur(0)", opacity:1, offset:.35}, {transform:"scale(.6)", filter:"blur(6px)", opacity:0}], {duration:300, easing:"ease-out"});
+    const box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none"; document.body.appendChild(box);
+    for (let i = 0; i < 26; i++){ const p = document.createElement("i"), sz = 6 + Math.random()*9, a = Math.random()*Math.PI*2, d = 60 + Math.random()*120;
+      p.style.cssText = `position:fixed;left:${cx + (Math.random() - .5)*r.width*.8}px;top:${cy + (Math.random() - .5)*r.height*.6}px;width:${sz}px;height:${sz}px;background:${i % 3 ? "#fff" : "#ffd24a"};border-radius:2px`;
+      box.appendChild(p); p.animate([{transform:"translate(-50%,-50%) scale(1)", opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px)) scale(.3) rotate(${(Math.random() - .5)*180}deg)`, opacity:0}], {duration:420 + Math.random()*120, easing:"cubic-bezier(.2,.7,.3,1)"}); }
+    setTimeout(() => box.remove(), 650);
+  }catch(e){}
+  setTimeout(() => { goBusy = false; startRun(); }, 330);
+};
 $("hSee").onclick = () => go("prev");
 // Qui s'entraîne: les deux par défaut; un tap sur une pastille l'éteint pour une séance seul (au moins une reste allumée)
 $("hPair").onclick = e => { const b = e.target.closest("[data-hw]"); if (!b) return; const i = +b.dataset.hw;
