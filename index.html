@@ -686,7 +686,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zp";
+const APPV = "2027-01-01-zr";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1628,6 +1628,7 @@ function mkFig(svg, a, opt = {}){
   const ringB = A.ringTop ? add("polyline", {points:arc(A.ringTop, 1), fill:"none", stroke:"#9a9a9a", "stroke-width":.025, "stroke-dasharray":".045 .035", opacity:.55}) : null;
   const pdotB = A.ringTop && A.pdot ? add("circle", {r:.045, fill:"#fff", "stroke-width":.028}) : null;
   if (A.sring) add("circle", {cx:A.sring[0], cy:A.sring[1], r:A.sring[2], "stroke-width":.022, opacity:.5, "stroke-dasharray":".04 .03"});
+  if (A.hrings) A.hrings.forEach(c => add("circle", {cx:c[0], cy:c[1], r:c[2], fill:"none", "stroke-width":.03, opacity:.45, "stroke-dasharray":".05 .035"}));
   const band = A.band || A.bandH ? add("line", {"stroke-width":.025, opacity:.7, "stroke-dasharray":".05 .03"}) : null;
   const far = A.front || A.wide ? {} : {opacity:.45};
   const limbs = parent => {
@@ -1902,6 +1903,11 @@ if (AN.epaules0) AN.epaules0.p = AN.epaules0.p.map(q => Object.assign({}, q, {E2
 // Assis-debout bras croisés: le 2e bras en gris, un peu décalé, et les mains visibles sur la poitrine
 ["assis","assis2"].forEach(k => { const A = AN[k]; if (!A) return; A.hands = 1;
   A.p = A.p.map(q => Object.assign({}, q, {E2:[q.E1[0] + .04, q.E1[1] - .03], W2:[q.W1[0] + .05, q.W1[1] - .06]})); });
+// Cercles de bras (échauffement): tronc pâle pour que les bras ressortent, et un cercle gris pointillé au bout de chaque main pour montrer le tour
+if (AN.bras){ const cx = .66, cy = 1.5, r = .12, p = [];
+  for (let i = 0; i <= 12; i++){ const a = i/12*Math.PI*2, W = [cx + r*Math.cos(a), cy + r*Math.sin(a)], E = [(.22 + W[0])/2, (1.42 + W[1])/2 + .02];
+    p.push(F({E1:[-E[0], E[1]], W1:[-W[0], W[1]], E2:E, W2:W})); }
+  AN.bras = {front:1, sheer:1, loop:1, ease:0, hrings:[[-cx,cy,r],[cx,cy,r]], p}; }
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
