@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-x";
+const APPV = "2027-01-01-za";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1397,13 +1397,14 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 // Genou-coude debout: vue de face, un peu d'en haut, mains derrière la tête. Le genou monte, le coude opposé descend vers lui avec une rotation du tronc,
 // puis retour au centre (les deux pieds au sol) avant l'autre côté. Mouvement continu, jambes jamais croisées.
 (() => {
-  const phi = 0, kk = .25;
-  const pj = q => [q[0]*Math.cos(phi) + q[2]*Math.sin(phi), q[1] - kk*(-q[0]*Math.sin(phi) + q[2]*Math.cos(phi))];
+  const phi = 38*Math.PI/180, kk = .12;   // trois quarts: on voit la cuisse monter vers l'avant et le genou plier
+  let vs = 1;   // on regarde toujours de trois quarts du côté du genou qui monte (sinon il se cache derrière l'autre jambe)
+  const pj = q => { const ph = phi*vs; return [q[0]*Math.cos(ph) + q[2]*Math.sin(ph), q[1] - kk*(-q[0]*Math.sin(ph) + q[2]*Math.cos(ph))]; };
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  const mk = (lift, twist, flex, cycle) => {
+  const mk = (lift, twist, flex, cycle, reach) => {
     const p = [], P = [0, .95, 0];
     for (let i = 0; i <= 32; i++){
-      const u = Math.sin(i/32*Math.PI*2), a = Math.abs(u), sd = u >= 0 ? 1 : -1;   // sd 1: genou droit + coude gauche
+      const u = Math.sin(i/32*Math.PI*2), a = Math.abs(u), sd = u >= 0 ? 1 : -1; vs = sd;   // sd 1: genou droit + coude gauche
       const th = twist*u*Math.PI/180, be = flex*a*Math.PI/180;
       const rot = q => { let [x, y, z] = q;
         [x, z] = [x*Math.cos(th) + z*Math.sin(th), -x*Math.sin(th) + z*Math.cos(th)];
@@ -1411,7 +1412,7 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
         return add(P, [x, y, z]); };
       const lerp = (q, t, k) => q.map((v, j) => v + (t[j] - v)*k);
       // le coude qui travaille vient un peu vers l'avant et vers le bas
-      const elb = (x, act) => act ? lerp([x*.32, .6, -.02], [x*.08, .42, .2], a) : [x*.32, .6, -.02];
+      const elb = (x, act) => [x*.32, .6, -.02];
       const pt = {N:pj(rot([0, .53, 0])), P:pj(P), SL:pj(rot([-.19, .49, 0])), SR:pj(rot([.19, .49, 0])),
         HL:pj([-.11, .95, 0]), HR:pj([.11, .95, 0]),
         E1:pj(rot(elb(-1, sd > 0))), W1:pj(rot([-.08, .72, -.06])), E2:pj(rot(elb(1, sd < 0))), W2:pj(rot([.08, .72, -.06]))};
@@ -1421,11 +1422,17 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
         return [K, [K[0], K[1] - .44, K[2] - .03 - .06*a]]; };
       const [K1, A1] = leg(-.12, sd < 0), [K2, A2] = leg(.12, sd > 0);
       Object.assign(pt, {K1:pj(K1), A1:pj(A1), K2:pj(K2), A2:pj(A2)});
+      // le coude opposé va à la rencontre du genou qui monte (Facile: il s'en approche; Défi: ils se touchent presque)
+      { const S3 = rot(sd > 0 ? [-.19, .49, 0] : [.19, .49, 0]), Kn = sd > 0 ? K2 : K1, E0 = rot(elb(sd > 0 ? -1 : 1));
+        const d = [Kn[0] - S3[0], Kn[1] - S3[1], Kn[2] - S3[2]], l = Math.hypot(...d), go = Math.min(.42, l*reach)*a;
+        const Et = [S3[0] + d[0]/l*go, S3[1] + d[1]/l*go, S3[2] + d[2]/l*go], E = E0.map((v, j) => v + (Et[j] - v)*Math.min(1, a*1.4));
+        const Wk = sd > 0 ? "W1" : "W2", W3 = rot([sd > 0 ? -.08 : .08, .72, -.06]), Wn = W3.map((v, j) => v + (E[j] - v)*.35*a);
+        pt[sd > 0 ? "E1" : "E2"] = pj(E); pt[Wk] = pj(Wn); }
       p.push(F(pt));
     }
     return {front:1, sheer:1, loop:1, cycle, p};
   };
-  AN.genoucoude0 = mk(45, 25, 6, 4.8); AN.genoucoude = mk(68, 38, 12, 4.2); AN.genoucoude2 = mk(88, 50, 18, 3.8);
+  AN.genoucoude0 = mk(55, 18, 10, 4.8, .45); AN.genoucoude = mk(75, 28, 20, 4.2, .7); AN.genoucoude2 = mk(95, 36, 32, 3.8, .95);
 })();
 // Rotations du tronc: vue de face, un peu d'en haut et de côté. Mains sur la poitrine, coudes ouverts sur les côtés; le bassin et les jambes restent
 // face à l'avant, seuls les épaules et le thorax pivotent doucement à gauche puis à droite (la ligne des épaules tourne).
@@ -1595,7 +1602,7 @@ function mkFig(svg, a, opt = {}){
       bt: A.butt ? ad("ellipse", {rx:.065, ry:.12, fill:"currentColor", stroke:"none"}) : null,
       torso: A.wide ? ad("polygon", {"stroke-width":.05, fill:"currentColor"}) : ad(A.spine ? "polyline" : "line", {"stroke-width":.13}),
       leg1: ad("polyline", {"stroke-width":.095}),
-      arm1: ad("polyline", {"stroke-width":.08}),
+      arm1: ad("polyline", Object.assign({"stroke-width":.08}, A.arm1Pale ? {stroke:"#8a8a8a"} : {})),
       head: ad("circle", {r:.115, fill:"currentColor", stroke:"none"}),
       sh: A.front || A.frontFrom ? ad("polyline", {"stroke-width":.08, fill:"currentColor"}) : null,
       db1: null, db2: null
@@ -1608,6 +1615,7 @@ function mkFig(svg, a, opt = {}){
     if (A.db){ L.db2 = ad("path", Object.assign({"stroke-width":.06}, far)); L.db1 = ad("path", {"stroke-width":.06}); }
     // respiration: la poitrine qui gonfle, et un petit souffle (trois points) qui entre par le nez puis ressort
     // tronc pâle et bras par-dessus, pour voir les bras qui passent devant le corps (marche avec rotation)
+    if (A.torsoPale) L.torso.setAttribute("opacity", .3);
     if (A.sheer && L.sh){ L.sh.setAttribute("fill-opacity", .3); L.sh.setAttribute("stroke-opacity", .3); parent.appendChild(L.arm2); parent.appendChild(L.arm1); }
     if (A.hands) L.hands = [0,1].map(() => ad("circle", {r:.05, fill:"#fff", "stroke-width":.03}));
     // cercle pointillé par-dessus le corps, pour qu'on le voie autour du bassin (cercles de hanches)
@@ -1830,6 +1838,20 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
   const sw = q => Object.assign({}, q, {E1:q.E2, W1:q.W2, E2:q.E1, W2:q.W1, K1:q.K2, A1:q.A2, K2:q.K1, A2:q.A1});
   const E = Object.assign({}, G, {E1:ex.E1, W1:ex.W1, K2:ex.K2, A2:ex.A2}), C = Object.assign({}, G, {E1:cr.E1, W1:cr.W1, K2:cr.K2, A2:cr.A2});
   AN.birddog2 = {lie:1, fd:B.fd, loop:1, ease:1, cycle:8, p:[G, E, C, G, sw(E), sw(C), G]}; })();
+// Redressements partiels
+// Facile: la main glisse le long de la cuisse jusqu'au genou; le bras du côté éloigné, gris, un peu décalé pour qu'on le voie
+(() => { const B = AN.curl0; if (!B) return; const [d, u] = B.p;
+  const up = Object.assign({}, u, {E1:[-.13,.3], W1:[.25,.42]});
+  AN.curl0 = Object.assign({}, B, {p:[d, up].map(q => Object.assign({}, q, {E2:[q.E1[0] - .04, q.E1[1] - .05], W2:[q.W1[0] - .07, q.W1[1] - .06]}))}); })();
+// Normal: vu de face, du côté des pieds, pour voir les bras croisés sur la poitrine (en X, par-dessus le tronc pâle) et le haut du corps qui se soulève
+(() => { const fr = (up) => { const ny = .45 + .19*up, N = [0, ny];
+    return {N, P:[0,.24], SL:[-.17, ny - .02], SR:[.17, ny - .02], HL:[-.1,.24], HR:[.1,.24],
+      K1:[-.23,.56], A1:[-.15,.05], K2:[.23,.56], A2:[.15,.05],
+      E1:[.07, ny - .13], W1:[.16, ny - .04], E2:[-.07, ny - .16], W2:[-.16, ny - .06], fd:[0,0]}; };
+  const big = q => { const o = {}; for (const k in q) o[k] = k === "fd" ? q[k] : [q[k][0]*1.5, Math.max(.05, q[k][1]*2.1)]; return o; };
+  AN.curl = {front:1, sheer:1, hands:1, torsoPale:1, p:[big(fr(0)), big(fr(1))]}; })();
+// Défi: de côté, le bras gris et une petite main blanche derrière la tête, pour voir les mains derrière la tête
+if (AN.curl2) Object.assign(AN.curl2, {hands:1, arm1Pale:1});
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
