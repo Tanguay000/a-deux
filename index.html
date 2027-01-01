@@ -487,6 +487,12 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 #hPair .av{width:28px;height:28px;font-size:11px}
 .hero{padding-top:calc(6px + env(safe-area-inset-top))}
 .heroMain{margin-top:2px}
+.gsRow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.gsPick{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card,transparent);color:inherit;min-height:52px}
+.gsPick b{font-size:16px}.gsPick small{font-size:12px;opacity:.7}
+.gsRow.on .gsPick{border-color:var(--hot);box-shadow:0 0 0 2px rgba(255,77,46,.15)}
+.gsRow.on .gsPick b:after{content:" ✓";color:var(--hot)}
+.gsPlay{flex:none;min-height:52px;padding:0 14px}
 </style>
 </head>
 <body>
@@ -589,6 +595,11 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="mut small" id="rTestMsg" style="margin-top:8px" aria-live="polite"></div>
     </div>
     <div class="sec">
+      <h2>Son du Go</h2>
+      <div class="mut small">Le son quand on appuie sur Go. Écoute-les et touche celui que tu veux.</div>
+      <div id="goSnd"></div>
+    </div>
+    <div class="sec">
       <h2>Rappel</h2>
       <div class="mut small">Un rappel dans votre agenda Google, qui sonne sur le téléphone à l'heure choisie.</div>
       <div class="field"><label for="remT">Heure</label><input type="time" id="remT" value="18:00"></div>
@@ -672,7 +683,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zk";
+const APPV = "2027-01-01-zl";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2081,20 +2092,31 @@ function onTabs(e){
   if ($("prev").classList.contains("on")) renderPrev(); else renderHome();
 }
 $("hTabs").onclick = onTabs; $("pTabs").onclick = onTabs;
-// Go: un gros « TAC! » sec, comme un coup de marteau sur une grosse feuille de métal, et une vibration; la séance part tout de suite
-function goPac(){ if (!S.set.sound) return; const ac = audio(); if (!ac) return;
-  try{ const t = ac.currentTime + .005, out = ac.createGain(); out.gain.value = .9;
-    const sh = ac.createWaveShaper(), c = new Float32Array(256); for (let i = 0; i < 256; i++){ const x = i/128 - 1; c[i] = Math.tanh(2.5*x); } sh.curve = c; sh.connect(out).connect(ac.destination);
-    // l'impact: un claquement de bruit très court, aigu
-    const n = ac.createBufferSource(), hp = ac.createBiquadFilter(), gn = ac.createGain(); n.buffer = noiseBuf(ac); hp.type = "highpass"; hp.frequency.value = 1200;
-    gn.gain.setValueAtTime(1, t); gn.gain.exponentialRampToValueAtTime(.001, t + .035); n.connect(hp).connect(gn).connect(sh); n.start(t); n.stop(t + .05);
-    // le poids: un coup sourd grave
-    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + .09);
-    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .11); o.connect(g).connect(sh); o.start(t); o.stop(t + .13);
-    // le métal: quelques harmoniques dures qui s'éteignent vite (pas de résonance qui traîne)
-    [[380,.35],[1040,.22],[1710,.16],[2930,.1]].forEach(([fq, v]) => { const m = ac.createOscillator(), gm = ac.createGain(); m.type = "square"; m.frequency.value = fq;
-      gm.gain.setValueAtTime(v, t); gm.gain.exponentialRampToValueAtTime(.001, t + .07); m.connect(gm).connect(sh); m.start(t); m.stop(t + .09); });
+// Son du Go: 5 sons au choix dans les Réglages (tous synthétisés, rien à télécharger)
+const GO_SND = [
+  {n:"Enclume", d:"Gros coup de marteau sur de l'acier, grave", th:[150,50,.12,.95], nz:["highpass",1000,.7,.035,1], mt:[[300,.35],[820,.25],[1340,.16],[2210,.08]], md:.09, dr:2.5},
+  {n:"Tôle", d:"Coup sur une grande feuille de métal, plus clair", th:[120,60,.08,.55], nz:["bandpass",3000,.9,.05,1], mt:[[520,.3],[1400,.24],[2300,.16],[3600,.1]], md:.07, dr:2.2},
+  {n:"Marteau sec", d:"Très court et sec, sans résonance", th:[130,55,.07,.9], nz:["highpass",1600,.7,.025,1.1], mt:[[900,.12],[2100,.07]], md:.035, dr:3},
+  {n:"Gros tac", d:"Un gros coup lourd qu'on sent dans le ventre", th:[95,38,.16,1], nz:["lowpass",2200,.7,.05,.8], mt:[[240,.2],[610,.12]], md:.07, dr:3.5},
+  {n:"Pistolet de départ", d:"Le coup de départ d'une course", th:[110,45,.1,.7], nz:["highpass",450,.7,.26,1.2], mt:[], md:0, dr:4, crack:1}
+];
+const goSndId = () => Math.min(GO_SND.length - 1, Math.max(0, S.set.goSnd == null ? 0 : S.set.goSnd));
+function goPac(id = goSndId(), force){ if (!S.set.sound && !force) return; const ac = audio(); if (!ac) return; const P = GO_SND[id];
+  try{ const t = ac.currentTime + .005, out = ac.createGain(); out.gain.value = .85;
+    const sh = ac.createWaveShaper(), c = new Float32Array(256); for (let i = 0; i < 256; i++){ const x = i/128 - 1; c[i] = Math.tanh(P.dr*x); } sh.curve = c; sh.connect(out).connect(ac.destination);
+    const [ft, ff, fq, nd, nv] = P.nz, n = ac.createBufferSource(), fl = ac.createBiquadFilter(), gn = ac.createGain(); n.buffer = noiseBuf(ac); fl.type = ft; fl.frequency.value = ff; fl.Q.value = fq;
+    gn.gain.setValueAtTime(nv, t); if (P.crack){ gn.gain.exponentialRampToValueAtTime(nv*.25, t + .03); } gn.gain.exponentialRampToValueAtTime(.001, t + nd); n.connect(fl).connect(gn).connect(sh); n.start(t); n.stop(t + nd + .02);
+    const [f0, f1, td, tv] = P.th, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + td*.8);
+    g.gain.setValueAtTime(tv, t); g.gain.exponentialRampToValueAtTime(.001, t + td); o.connect(g).connect(sh); o.start(t); o.stop(t + td + .02);
+    P.mt.forEach(([fr, v]) => { const m = ac.createOscillator(), gm = ac.createGain(); m.type = "square"; m.frequency.value = fr;
+      gm.gain.setValueAtTime(v, t); gm.gain.exponentialRampToValueAtTime(.001, t + P.md); m.connect(gm).connect(sh); m.start(t); m.stop(t + P.md + .02); });
   }catch(e){} }
+function goSndRender(){ const cur = goSndId();
+  $("goSnd").innerHTML = GO_SND.map((p, i) => `<div class="gsRow${i === cur ? " on" : ""}"><button class="gsPick" data-gs="${i}" aria-pressed="${i === cur}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small></button><button class="btn soft gsPlay" data-gp="${i}" aria-label="Écouter ${esc(p.n)}">Écouter</button></div>`).join(""); }
+$("goSnd").onclick = e => { const p = e.target.closest("[data-gp]"), k = e.target.closest("[data-gs]");
+  if (p){ audio(); goPac(+p.dataset.gp, true); buzz(90); return; }
+  if (k){ S.set.goSnd = +k.dataset.gs; save(); audio(); goPac(S.set.goSnd, true); buzz(90); goSndRender(); } };
+setTimeout(goSndRender, 0);
 $("hGo").onclick = () => { audio(); goPac(); buzz(90); startRun(); };
 $("hSee").onclick = () => go("prev");
 // Qui s'entraîne: les deux par défaut; un tap sur une pastille l'éteint pour une séance seul (au moins une reste allumée)
