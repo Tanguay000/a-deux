@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-n";
+const APPV = "2027-01-01-r";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -692,13 +692,13 @@ const EX = {
     d:["Petit pas vers l'arrière en te tenant au dossier d'une chaise. Alterne les jambes.","Recule une jambe et descends le genou vers le sol. Alterne.","Un haltère dans chaque main, mêmes mouvements."],
     c:["Le genou avant reste au-dessus de la cheville","Le dos reste droit","Pousse dans le talon avant pour remonter"], w:[0,0,1], q:"fente arrière"},
   pont: {n:"Pont fessier", a:"pont", t:3.2, v:["Pont fessier","Pont avec pause de 2 secondes","Pont sur une jambe"],
-    d:["Couché sur le dos, pieds au sol. Monte les hanches, puis redescends.","Même chose, en tenant 2 secondes en haut.","Une jambe tendue, monte avec l'autre. Change à mi-temps."],
+    d:["Couché sur le dos, pieds au sol. Monte les hanches, puis redescends.","Même chose, en tenant 2 secondes en haut.","Une jambe tendue, monte avec l'autre, tiens 1 s en haut. Change à mi-temps."],
     c:["Serre les fesses en haut","Ne cambre pas le bas du dos","Les talons poussent dans le sol"], mb:" (mini-bande au-dessus des genoux)", q:"pont fessier"},
   planche: {n:"Planche", a:"planche", t:4, iso:1, v:["Planche, mains sur le step","Planche sur les genoux","Planche complète"],
     d:["Mains sur le step ou le bord du divan, corps en ligne droite.","Avant-bras et genoux au sol, corps droit des genoux à la tête.","Avant-bras et orteils au sol. Genoux au sol si la forme lâche."],
     c:["Rentre le nombril","Respire normalement","Les fesses ne montent pas"], q:"planche sur les genoux"},
   dos: {n:"Superman", a:"dos", t:3, v:["Superman, un membre à la fois","Superman alterné","Superman complet"],
-    d:["Couché sur le ventre, lève un bras, redescends, puis lève une jambe. Tiens une seconde chaque fois.","Couché sur le ventre, lève un bras et la jambe opposée. Alterne.","Couché sur le ventre, lève les deux bras et les deux jambes, tiens 2 secondes."],
+    d:["Couché sur le ventre, lève un membre à la fois, 1 s chacun : bras gauche, bras droit, jambe gauche, jambe droite.","Couché sur le ventre, lève un bras et la jambe opposée. Alterne.","Couché sur le ventre, lève les deux bras et les deux jambes, tiens 2 secondes."],
     c:["Regarde le sol, la nuque longue","Mouvement lent et contrôlé","Serre les omoplates"], q:"superman alterné exercice"},
   rowing: {n:"Rowing aux haltères", a:"rowing", t:2.8, v:["Rowing une main, appui sur la chaise","Rowing penché à deux mains","Rowing penché avec pause"],
     d:["Une main sur la chaise, tire l'haltère vers la hanche. Change de bras à mi-temps.","Penché vers l'avant, dos droit, tire les deux haltères vers les hanches.","Même chose, en tenant 2 secondes en haut."],
@@ -1654,6 +1654,15 @@ function drawFig(f, k, LL, side){
       const px = -dy/l*sg, py = dx/l*sg, d = (K[0] - H[0])*px + (K[1] - H[1])*py; if (d < m) o[Kk] = [K[0] + px*(m - d), K[1] + py*(m - d)]; };
     if (!f.A.stiffLegs){ soft(o.P, "K1", "A1", .02, 1); soft(o.P, "K2", "A2", .02, 1); } soft(o.N, "E1", "W1", .016, -1); soft(o.N, "E2", "W2", .016, -1);
   }
+  // même petite courbe pour les figures couchées (vers le haut, loin du sol) et de face (vers l'extérieur), seulement quand le membre est presque droit
+  else if ((f.A.lie || fr) && !f.A.noSoft){
+    const soft2 = (H, Kk, A, m) => { const K = o[Kk]; if (!K || !H || !o[A]) return; const dx = o[A][0] - H[0], dy = o[A][1] - H[1], l = Math.hypot(dx, dy); if (l < .2) return;
+      let px = -dy/l, py = dx/l;
+      if (f.A.lie){ if (Math.abs(py) < .5) return; if (py < 0){ px = -px; py = -py; } }
+      else { const s = K[0] - o.N[0]; if (Math.abs(s) < .04 || Math.abs(px) < .5) return; if (px*s < 0){ px = -px; py = -py; } }
+      const d = (K[0] - H[0])*px + (K[1] - H[1])*py; if (Math.abs(d) < m) o[Kk] = [K[0] + px*(m - d), K[1] + py*(m - d)]; };
+    if (!f.A.stiffLegs){ soft2(o.P, "K1", "A1", .02); soft2(o.P, "K2", "A2", .02); } soft2(o.N, "E1", "W1", .016); soft2(o.N, "E2", "W2", .016);
+  }
   const B = o.M || o.P, dx = o.N[0]-B[0], dy = o.N[1]-B[1], m = Math.hypot(dx,dy) || 1;
   // tête avec un visage (cercle vide): un peu plus près du corps pour qu'elle ne paraisse pas décollée
   const hd = f.A.face ? .165 : .21, H = [o.N[0] + dx/m*hd, o.N[1] + dy/m*hd];
@@ -1748,7 +1757,7 @@ function animLoop(now){
       if (side !== f.side){ f.side = side; f.g.setAttribute("transform", side ? "scale(-1,-1)" : "scale(1,-1)"); f.lab.textContent = f.A.labs[side]; }
       drawFig(f, f.A.loop ? loopK(f.A, c % 1) : (1 - Math.cos((c % 1) * Math.PI * 2)) / 2); continue;
     }
-    if (f.A.cycle){ const lp = f.A.cycle*1000; drawFig(f, ((now - f.t0) % lp) / lp); continue; } // durée réelle fixe (respiration 4 s + 6 s)
+    if (f.A.cycle){ const lp = f.A.cycle*1000, ph = ((now - f.t0) % lp) / lp; drawFig(f, f.A.loop ? loopK(f.A, ph) : ph); continue; } // durée réelle fixe (respiration 4 s + 6 s)
     if (f.A.loop){ drawFig(f, loopK(f.A, ((now - f.t0) % (per*(f.A.loopMul||1))) / (per*(f.A.loopMul||1))), null, !!f.swap); continue; }
     if (f.A.alt){ const c = ((now - f.t0) % (2*per)) / per; drawFig(f, (1 - Math.cos((c % 1) * Math.PI * 2)) / 2, null, c >= 1); continue; }
     const ph = ((now - f.t0) % per) / per;
@@ -1774,6 +1783,30 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
 (() => { const B = AN.assis; if (!B) return; const q = B.p, mid = (a, b) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) && b[k] ? [(a[k][0] + b[k][0])/2, (a[k][1] + b[k][1])/2] : a[k]; return o; };
   AN.assis2 = Object.assign({}, B, {cycle:4.5, p:[q[0], mid(q[0], q[1]), q[1], mid(q[1], q[2]), q[2], mid(q[2], q[3]), q[3], q[2], q[1], q[0]]});
 })();
+// Pont sur une jambe (Défi): monte 1 s, tiens 1 s en haut, redescends 1 s, repos 1 s; change de jambe à mi-temps
+(() => { const B = AN.pont2; if (!B) return; const [d, u] = B.p; AN.pont2 = Object.assign({}, B, {loop:1, ease:1, cycle:4, p:[d, u, u, d, d]}); })();
+// Superman: bras un peu plus longs (proportions avec le corps) aux 3 niveaux; au Normal, bras et jambe montent un peu plus haut
+(() => { const rot = (o, p, deg) => { const a = deg*Math.PI/180, x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x*Math.cos(a) - y*Math.sin(a), o[1] + x*Math.sin(a) + y*Math.cos(a)]; };
+  const ext = (o, p, k) => [o[0] + (p[0] - o[0])*k, o[1] + (p[1] - o[1])*k];
+  ["dos0","dos","dos2"].forEach(k => { const A = AN[k]; if (!A) return; A.p = A.p.map(q => { q = Object.assign({}, q);
+    ["1","2"].forEach(i => { if (q["W"+i]){ const E = q["E"+i], W = q["W"+i];
+      let e2 = ext(q.N, E, 1.12), w2 = ext(q.N, W, 1.15);
+      if (k === "dos" && W[1] > .15){ e2 = rot(q.N, e2, -7); w2 = rot(q.N, w2, -7); }
+      q["E"+i] = e2; q["W"+i] = w2; }
+      if (k === "dos" && q["A"+i] && q["A"+i][1] > .15){ q["K"+i] = rot(q.P, q["K"+i], 3); q["A"+i] = rot(q.P, q["A"+i], 4); } });
+    return q; }); });
+  // Défi: le bras et la jambe gris (côté arrière) montent un peu moins haut, pour qu'on voie les deux bras et les deux jambes lever
+  const D = AN.dos2; if (D) D.p = D.p.map(q => { q = Object.assign({}, q);
+    if (q.W1 && q.W1[1] > .15){ q.E2 = rot(q.N, q.E1, 6); q.W2 = rot(q.N, q.W1, 9); } else if (q.W1){ q.E2 = q.E1; q.W2 = q.W1; }
+    if (q.A1 && q.A1[1] > .15){ q.K2 = rot(q.P, q.K1, -3); q.A2 = rot(q.P, q.A1, -6); } else if (q.A1){ q.K2 = q.K1; q.A2 = q.A1; }
+    return q; });
+})();
+// Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
+(() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
+  const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
+  const aL = Object.assign({}, R, {N:arm.N, E1:arm.E1, W1:arm.W1}), aR = Object.assign({}, R, {N:arm.N, E2:arm.E1, W2:arm.W1});
+  const lL = Object.assign({}, R, {K1:leg.K1, A1:leg.A1}), lR = Object.assign({}, R, {K2:leg.K1, A2:leg.A1});
+  AN.dos0 = Object.assign({}, B, {loop:1, ease:1, cycle:8, p:[R, aL, aL, aL, R, aR, aR, aR, R, lL, lL, lL, R, lR, lR, lR, R]}); })();
 // jambe arrière tendue voulue (étirement des mollets)
 if (AN.mollet) AN.mollet.noSoft = 1;
 // corps en planche: les jambes restent droites, seuls les coudes gardent leur petite courbe
