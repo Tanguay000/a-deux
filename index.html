@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-ze";
+const APPV = "2027-01-01-zf";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1863,6 +1863,14 @@ if (AN.curl2) Object.assign(AN.curl2, {hands:1, arm1Pale:1});
 (() => { const B = AN.grimpeur; if (!B) return; B.p = B.p.map((q, i) => i ? Object.assign({}, q, {K1:[-.04,.17], A1:[.38,.06]}) : q); })();
 // Pompes sur les genoux: un petit pied qui pend au bout de la jambe (avant, il était dans l'axe du tibia et ne se voyait pas)
 if (AN.pompes2) AN.pompes2.fd = [.08,-.05];
+// Toucher d'épaules au comptoir: l'autre main reste sur le comptoir pendant que la première touche l'épaule
+if (AN.epaules0) AN.epaules0.p = AN.epaules0.p.map(q => Object.assign({}, q, {E2:[.43,1.12], W2:[.55,.94]}));
+// Dead bug: bras et jambes du côté éloigné (gris) un peu décalés, pour qu'on voie les quatre membres
+["deadbug0","deadbug","deadbug2"].forEach(k => { const A = AN[k]; if (!A) return; const r = A.p[0], sh = v => [v[0] + .05, v[1]];
+  A.p = A.p.map((q, i) => Object.assign({}, q, {E2:sh(r.E1), W2:sh(r.W1)}, i ? {} : {K2:sh(r.K1), A2:sh(r.A1)})); });
+// Assis-debout bras croisés: le 2e bras en gris, un peu décalé, et les mains visibles sur la poitrine
+["assis","assis2"].forEach(k => { const A = AN[k]; if (!A) return; A.hands = 1;
+  A.p = A.p.map(q => Object.assign({}, q, {E2:[q.E1[0] + .04, q.E1[1] - .03], W2:[q.W1[0] + .05, q.W1[1] - .06]})); });
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
