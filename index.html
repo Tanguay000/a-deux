@@ -694,7 +694,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-02-a";
+const APPV = "2027-01-02-b";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -930,7 +930,7 @@ const DEF = () => ({v:1, onb:1,
   p:[{n:"Boss", def:1, lv:{}, w:{rowing:15,presse:10,charniere:15,squat:15,fente:10}},
      {n:"Marie-Pierre", def:0, lv:{}, w:{rowing:5,presse:5,charniere:10,squat:10,fente:5}}],
   who:[1,1], sess:[], walks:[], badges:{},
-  set:{sound:1, voice:1, goal:5, int:-1, short:1, gv:3},
+  set:{sound:1, voice:1, vTip:1, goal:5, int:-1, short:1, gv:3},
   eq:{halteres:1, step:1, blocs:1, elastiques:0, minibandes:0}, pick:null});
 let S;
 function load(){
@@ -2048,8 +2048,10 @@ function prepTxt(i){
 const utt = (txt, rate, pitch) => { SAY_FIX.forEach(([re, to]) => { txt = txt.replace(re, to); }); const u = new SpeechSynthesisUtterance(txt); u.lang = VOICE ? VOICE.lang : "fr-CA"; if (VOICE) u.voice = VOICE; u.rate = rate; u.pitch = pitch; return u; };
 // tip: un court conseil dit après le nom, comme une phrase à part, un peu plus lentement et sur un ton plus bas
 function say(txt, tip){
-  if (!S.set.voice || !S.set.sound) return;
-  try{ speechSynthesis.cancel(); speechSynthesis.speak(utt(txt, 1, .96)); if (tip){ const p = utt(",", 1, 1); p.volume = 0; speechSynthesis.speak(p); speechSynthesis.speak(utt(tip, .94, .9)); } }catch(e){}
+  // deux interrupteurs dans les Réglages: la voix des titres (noms, séries, repos, transitions) et la voix des conseils
+  const tOn = !!S.set.voice, cOn = S.set.vTip !== 0 && !!tip;
+  if (!S.set.sound || (!tOn && !cOn)) return;
+  try{ speechSynthesis.cancel(); if (tOn) speechSynthesis.speak(utt(txt, 1, .96)); if (cOn){ const p = utt(",", 1, 1); p.volume = 0; speechSynthesis.speak(p); speechSynthesis.speak(utt(tip, .94, .9)); } }catch(e){}
 }
 const tipOf = t => { t = (t || "").trim(); return t && !/[.!?]$/.test(t) ? t + "." : t; };
 const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
@@ -2614,6 +2616,7 @@ function segc(id, opts, cur, fn){
 }
 function toggleRow(label, sub, on, attr){ return `<button class="tog" style="width:100%;text-align:left" ${attr}><span class="sp"><b>${esc(label)}</b>${sub ? `<br><span class="mut small">${esc(sub)}</span>` : ""}</span><span class="sw ${on ? "on" : ""}"></span></button>`; }
 function renderRegl(){
+  if (S.set.vTip == null) S.set.vTip = 1;
   remRender();
   $("rPeople").innerHTML = [0,1].map(i => `<div class="card" style="margin-top:12px"><div class="row">${av(i)}<b class="sp">${esc(S.p[i].n)}</b></div><div class="field"><label>Version de départ</label><div class="segc" id="pl${i}"></div></div></div>`).join("");
   [0,1].forEach(i => {
@@ -2624,7 +2627,7 @@ function renderRegl(){
   segc("rInt", INTS, intensity(), v => { S.set.int = v; save(); renderRegl(); });
   { const I = INT[intensity()]; $("rIntS").textContent = `${I.w} s d'effort, ${I.r} s de repos entre les 2 séries. Même séance, plus d'effort et moins de repos entre les séries.`; }
   renderSnd();
-  $("rSound").innerHTML = toggleRow("Bips", "Décompte et changements d'exercice", S.set.sound, `data-set="sound"`) + toggleRow("Voix", "Annonce le nom des exercices", S.set.voice, `data-set="voice"`);
+  $("rSound").innerHTML = toggleRow("Bips", "Décompte et changements d'exercice", S.set.sound, `data-set="sound"`) + toggleRow("Voix des titres", "Le nom de l'exercice, la série, le repos", S.set.voice, `data-set="voice"`) + toggleRow("Voix des conseils", "Un court conseil après le nom de l'exercice", S.set.vTip, `data-set="vTip"`);
   voiceRender();
 }
 // Choix de la voix: les voix françaises du téléphone, la meilleure voix d'homme en premier
@@ -2662,7 +2665,7 @@ $("rTest").onclick = async () => {
   setTimeout(() => {
     if (voiceOk !== true) notes.push("La voix ne marche pas dans cette appli. Ouvre la page dans Chrome pour l'avoir.");
     if (!was) notes.push("Les bips sont fermés plus haut.");
-    else if (!S.set.voice && voiceOk === true) notes.push("La voix est fermée plus haut, elle ne parlera pas pendant la séance.");
+    else if (!S.set.voice && S.set.vTip === 0 && voiceOk === true) notes.push("Les deux voix sont fermées plus haut, elles ne parleront pas pendant la séance.");
     notes.push("Pas de son du tout? Monte le volume des médias, pas celui de la sonnerie.");
     msg.textContent = notes.join(" ");
   }, 3200);
