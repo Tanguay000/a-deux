@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-d";
+const APPV = "2027-01-01-e";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1090,8 +1090,9 @@ const F = (o) => Object.assign({}, FS, o);
 // Fente arrière en 4 temps: debout, le pied arrière se soulève, se pose un pas derrière, puis on descend. Le pied avant ne bouge pas.
 const LUNGE = (arms, extra = {}) => Object.assign({alt:1, p:[
   {N:[0,1.48],P:[0,.95],K1:[.03,.5],A1:[0,.05],K2:[.03,.5],A2:[0,.05]},
-  {N:[-.02,1.48],P:[-.04,.95],K1:[.01,.5],A1:[0,.05],K2:[-.08,.56],A2:[-.36,.32]},
-  {N:[-.23,1.43],P:[-.25,.9],K1:[-.12,.48],A1:[0,.05],K2:[-.5,.47],A2:[-.88,.12]},
+  // pied arrière: reste sous la hauteur où le dessin du pied change de sens (sinon il « tremble »), et se pose sans remonter
+  {N:[-.02,1.48],P:[-.04,.95],K1:[.02,.5],A1:[0,.05],K2:[-.1,.53],A2:[-.36,.24]},
+  {N:[-.23,1.43],P:[-.25,.9],K1:[-.06,.485],A1:[0,.05],K2:[-.5,.45],A2:[-.87,.14]},
   {N:[-.4,1.08],P:[-.4,.55],K1:[.04,.47],A1:[0,.05],K2:[-.48,.12],A2:[-.9,.14]}
 ].map(q => Object.assign(q, arms(q.N)))}, extra);
 const AN = {
