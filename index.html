@@ -142,7 +142,7 @@ details.more[open] summary{margin-bottom:4px}
 .fcell svg{width:100%;max-width:230px;aspect-ratio:1/1;color:var(--ink);display:block}
 .fcell svg.lie{aspect-ratio:2/1}
 .fcell:after{content:"";position:absolute;top:10px;right:10px;border-left:11px solid var(--mut);border-top:7px solid transparent;border-bottom:7px solid transparent;opacity:.6}
-.fcell.on:after{border:0;width:10px;height:14px;border-left:4px solid var(--hot);border-right:4px solid var(--hot);opacity:1}
+.fcell.on:after{border:0;width:18px;height:18px;top:8px;right:8px;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 18 18%27%3E%3Crect x=%271%27 y=%271%27 width=%2716%27 height=%2716%27 rx=%274%27 fill=%27none%27 stroke=%27%23ff4d2e%27 stroke-width=%271.5%27/%3E%3Crect x=%276%27 y=%275%27 width=%272%27 height=%278%27 rx=%27.6%27 fill=%27%23ff4d2e%27/%3E%3Crect x=%2710%27 y=%275%27 width=%272%27 height=%278%27 rx=%27.6%27 fill=%27%23ff4d2e%27/%3E%3C/svg%3E") center/contain no-repeat}
 .flab{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}
 .flab .av{width:26px;height:26px;font-size:11px;border:0}
 .flab em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff;margin-right:4px}
@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-za";
+const APPV = "2027-01-01-zc";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1303,7 +1303,8 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
         K1:pj(knee(hl, al)), A1:pj(al), K2:pj(knee(hr, ar)), A2:pj(ar)}));
     }
     // anneau pointillé autour des hanches (la moitié arrière passe derrière le corps) et point blanc qui en fait le tour avec le bassin
-    return {front:1, sheer:1, loop:1, cycle, ringTop:[r + .17, y, (r + .17)*kk], pdot:1, p};
+    // sans point blanc: devant le bassin, il avait l'air de dépasser entre les jambes
+    return {front:1, sheer:1, loop:1, cycle, ringTop:[r + .17, y, (r + .17)*kk], p};
   };
   AN.hanches0 = mk(.1, 4); AN.hanches = mk(.14, 4); AN.hanches2 = mk(.19, 4.5);
 })();
@@ -1632,7 +1633,7 @@ function mkFig(svg, a, opt = {}){
   if (A.bandH && band){ band.parentNode.appendChild(band); band.setAttribute("stroke-width", .04); band.setAttribute("opacity", .9); }
   // Un côté à la fois: après quelques répétitions, le bonhomme se retourne et travaille de l'autre côté
   let lab = null;
-  if (A.mirror){ lab = document.createElementNS(NS, "text"); lab.setAttribute("x", lie ? 0 : 1.12); lab.setAttribute("y", lie ? -.96 : -1.98); lab.setAttribute("text-anchor", lie ? "middle" : "end"); lab.setAttribute("font-size", lie ? .15 : .19); lab.setAttribute("font-weight", "700"); lab.setAttribute("fill", "currentColor"); lab.textContent = A.labs[0]; svg.appendChild(lab); }
+  if (A.mirror){ lab = document.createElementNS(NS, "text"); lab.setAttribute("x", lie ? -1.2 : -1.12); lab.setAttribute("y", lie ? -.96 : -1.98); lab.setAttribute("text-anchor", "start"); lab.setAttribute("font-size", lie ? .15 : .19); lab.setAttribute("font-weight", "700"); lab.setAttribute("fill", "currentColor"); lab.textContent = A.labs[0]; svg.appendChild(lab); }
   const f = {svg, A, L, G, gg, g, lab, side:0, band, pdotB, lie, speed: opt.speed || 1, t0: performance.now() - Math.random()*1000, still: !!opt.still};
   figs.add(f); setStill(f, f.still);
   return f;
@@ -1852,6 +1853,10 @@ function fig(svg, a, per, extra){ for (const f of figs) if (f.svg === svg) figs.
   AN.curl = {front:1, sheer:1, hands:1, torsoPale:1, p:[big(fr(0)), big(fr(1))]}; })();
 // Défi: de côté, le bras gris et une petite main blanche derrière la tête, pour voir les mains derrière la tête
 if (AN.curl2) Object.assign(AN.curl2, {hands:1, arm1Pale:1});
+// Grimpeur lent, Normal: le genou vient un peu moins loin vers l'avant que le Défi
+(() => { const B = AN.grimpeur; if (!B) return; B.p = B.p.map((q, i) => i ? Object.assign({}, q, {K1:[-.04,.17], A1:[.38,.06]}) : q); })();
+// Pompes sur les genoux: un petit pied qui pend au bout de la jambe (avant, il était dans l'axe du tibia et ne se voyait pas)
+if (AN.pompes2) AN.pompes2.fd = [.08,-.05];
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
