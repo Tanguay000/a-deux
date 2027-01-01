@@ -410,6 +410,9 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 #prev .figs{margin:6px 0 2px;gap:8px}
 #prev .fcell{padding:6px 6px 6px}
 #prev .fcell svg{max-width:150px}
+/* exercices couchés: une version par ligne, sur toute la largeur, pour que le bonhomme soit aussi gros que les autres */
+#prev .figs.lieRow{grid-template-columns:1fr;gap:8px}
+#prev .figs.lieRow .fcell svg{max-width:none;aspect-ratio:var(--ar,2/1);max-height:170px}
 .quad:not(.solo) .qc.xtra{display:none}
 .qMore{position:absolute;right:0;bottom:18px;min-width:34px;height:28px;padding:0 8px;border-radius:999px;background:#fff;color:var(--hot);font-family:var(--hd);font-size:18px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .quad.solo .qMore{display:none}
@@ -683,7 +686,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zw";
+const APPV = "2027-01-01-zx";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2242,7 +2245,7 @@ const LFIT = {"pont":[0.88,0.5],"planche":[0.92,0.53],"dos":[1.13,0.38],"birddog
 function fitLie(svgs, keys){
   const ks = keys.filter(k => AN[k] && AN[k].lie && LFIT[k]); if (!ks.length) return;
   const hw = Math.max(...ks.map(k => LFIT[k][0])) + .08, top = Math.max(...ks.map(k => LFIT[k][1])) + .08 + (ks.some(k => AN[k].mirror) ? .2 : 0);
-  svgs.forEach(svg => { svg.setAttribute("viewBox", `${-hw} ${-top} ${2*hw} ${top + .12}`); svg.setAttribute("preserveAspectRatio", "xMidYMax meet"); const t = svg.querySelector("text"); if (t){ t.setAttribute("x", -hw + .03); t.setAttribute("y", -top + .14); t.setAttribute("font-size", (.15*hw/1.28).toFixed(3)); } });
+  svgs.forEach(svg => { svg.setAttribute("viewBox", `${-hw} ${-top} ${2*hw} ${top + .12}`); svg.setAttribute("preserveAspectRatio", "xMidYMax meet"); svg.style.setProperty("--ar", `${(2*hw).toFixed(2)}/${(top + .12).toFixed(2)}`); const t = svg.querySelector("text"); if (t){ t.setAttribute("x", -hw + .03); t.setAttribute("y", -top + .14); t.setAttribute("font-size", (.15*hw/1.28).toFixed(3)); } });
 }
 /* ---------- aperçu ---------- */
 // Filtre de l'onglet Exercices: éteint par défaut (on voit les 3 versions); allumer Le boss ou Marie-Pierre montre seulement son niveau
@@ -2280,7 +2283,7 @@ function renderPrev(){
   h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
-  $("pList").querySelectorAll(".figs").forEach(r => { const sv = [...r.querySelectorAll("svg.fig")]; fitLie(sv, sv.map(x => x.dataset.a)); });
+  $("pList").querySelectorAll(".figs").forEach(r => { const sv = [...r.querySelectorAll("svg.fig")]; fitLie(sv, sv.map(x => x.dataset.a)); if (sv.some(x => AN[x.dataset.a] && AN[x.dataset.a].lie)) r.classList.add("lieRow"); });
   lazyFigs($("pList").querySelector(".others"));
 }
 $("pWho").onclick = e => { const b = e.target.closest("[data-lvf]"); if (!b) return; LVF = +b.dataset.lvf; renderPrev(); };
