@@ -686,7 +686,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zs";
+const APPV = "2027-01-01-zt";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1916,6 +1916,8 @@ if (AN.bras){ const cx = .66, cy = 1.5, r = .12, p = [];
     else { const h = P[1] - fy, dx = Math.sqrt(Math.max(.01, (L1 + L2)**2 - h*h)); Af = [P[0] + dx, fy]; K = [(P[0] + Af[0])/2, (P[1] + Af[1])/2 + .018]; }
     // la jambe du dessous (au sol) part de la hanche du bas, en gris; celle du dessus, en noir, part de la hanche du haut et repose sur l'autre
     q.K2 = K; q.A2 = Af; q.K1 = [K[0] - .01, K[1] + .085]; q.A1 = [Af[0] - .015, Af[1] + .065]; return q; }); });
+// Jambe sur le côté, Facile: la jambe du bas (pliée) est grise, le bas de la jambe à plat au sol avec son pied bien visible
+if (AN.abduc0){ AN.abduc0.leg2Pale = 1; AN.abduc0.fd2 = [-.085,-.03]; AN.abduc0.p = AN.abduc0.p.map(q => Object.assign({}, q, {K2:[.46,.06], A2:[.22,.115]})); }
 // Superman, Facile: un membre à la fois, 1 s chacun: bras gauche, bras droit, jambe gauche, jambe droite, en boucle
 (() => { const B = AN.dos0; if (!B) return; const r = B.p[0], arm = B.p[1], leg = B.p[4];
   const R = Object.assign({}, r, {E2:r.E1, W2:r.W1, K2:r.K1, A2:r.A1});
