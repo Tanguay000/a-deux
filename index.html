@@ -268,7 +268,9 @@ body.running nav,body.full nav{display:none}
 .rate .chips{margin-top:10px}
 .rate .chip{background:rgba(255,255,255,.2);color:#fff}
 .rate .chip.on{background:#fff;color:var(--hot)}
-.badgeNew{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:18px;padding:12px;margin-top:10px;animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
+.badgeNew{display:flex;align-items:center;gap:12px;background:#ffd24a;color:#2a1a00;border-radius:18px;padding:12px 14px;margin-top:12px;box-shadow:0 6px 18px rgba(0,0,0,.2);animation:pop .5s cubic-bezier(.3,1.6,.6,1);text-align:left}
+.badgeNew b{font-size:18px;color:#2a1a00}
+.badgeNew .small{font-size:14px;color:#4a3200!important;opacity:1!important}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .sug{background:#fff;color:var(--ink);border-radius:18px;padding:14px;margin-top:12px}
 .sug .chips{margin-top:10px}
@@ -670,12 +672,12 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
     <div class="kick" id="dKick"></div>
     <h1>Bravo!</h1>
     <div style="font-size:18px" id="dSub"></div>
+    <div id="dBadges"></div>
     <div class="rate" id="dProg"></div>
     <div class="five" id="five"><div class="burst" id="burst"></div></div>
     <button class="btn white big" id="dFive">Tape-là!</button>
     <div id="dRates"></div>
     <div id="dSug"></div>
-    <div id="dBadges"></div>
     <button class="btn ghost big" id="dOk" style="margin-top:18px">Terminer</button>
   </div>
 </div>
@@ -686,7 +688,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zt";
+const APPV = "2027-01-01-zu";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
