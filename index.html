@@ -685,7 +685,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zn";
+const APPV = "2027-01-01-zo";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2200,7 +2200,9 @@ function renderQuad(k){
   q.setAttribute("aria-label", "Les exercices : " + items.map(x => EX[x.id].n).join(", "));
   const n = items.length, list = n > 4 ? items.concat(items.slice(0,4)) : items, R = Math.ceil(list.length/2);
   q.innerHTML = `<div class="qTrack" style="height:${R*50}%;grid-template-rows:repeat(${R},minmax(0,1fr))">` + list.map((x,i) => `<div class="qc"><svg></svg><span>${(i % n)+1}. ${esc(EX[x.id].n)}</span></div>`).join("") + `</div>`;
-  q.querySelectorAll("svg").forEach((svg,i) => fig(svg, list[i].a, list[i].t, {}));
+  // accueil: on recadre les dessins debout sur le bonhomme (moins de marge sur les côtés), pour qu'ils soient plus gros
+  q.querySelectorAll("svg").forEach((svg,i) => { const ff = fig(svg, list[i].a, list[i].t, {});
+    if (!ff.lie){ svg.setAttribute("viewBox", "-1 -2.12 2 2.24"); if (ff.lab) ff.lab.setAttribute("x", -.97); } });
   startQuad();
 }
 function startQuad(){
