@@ -478,6 +478,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 @keyframes gearShine{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
 @media(prefers-reduced-motion:reduce){.hero .gearLine{animation:none}}
 .hero{padding-bottom:calc(24px + env(safe-area-inset-bottom)*.3)}
+.ctlRow .goRound{height:86px}   /* un peu moins haut: les dessins gardent leur taille d'avant */
 .heroRow{margin-top:0}
 </style>
 </head>
@@ -665,7 +666,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zh";
+const APPV = "2027-01-01-zi";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
