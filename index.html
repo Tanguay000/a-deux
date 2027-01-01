@@ -600,11 +600,6 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
       <div class="mut small" id="rTestMsg" style="margin-top:8px" aria-live="polite"></div>
     </div>
     <div class="sec">
-      <h2>Son du Go</h2>
-      <div class="mut small">Le son quand on appuie sur Go. Écoute-les et touche celui que tu veux.</div>
-      <div id="goSnd"></div>
-    </div>
-    <div class="sec">
       <h2>Rappel</h2>
       <div class="mut small">Un rappel dans votre agenda Google, qui sonne sur le téléphone à l'heure choisie.</div>
       <div class="field"><label for="remT">Heure</label><input type="time" id="remT" value="18:00"></div>
@@ -688,7 +683,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zu";
+const APPV = "2027-01-01-zv";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2115,15 +2110,11 @@ function onTabs(e){
   if ($("prev").classList.contains("on")) renderPrev(); else renderHome();
 }
 $("hTabs").onclick = onTabs; $("pTabs").onclick = onTabs;
-// Son du Go: 5 sons au choix dans les Réglages (tous synthétisés, rien à télécharger)
+// Son du Go: le coup de pistolet de départ (synthétisé, rien à télécharger)
 const GO_SND = [
-  {n:"Enclume", d:"Gros coup de marteau sur de l'acier, grave", th:[150,50,.12,.95], nz:["highpass",1000,.7,.035,1], mt:[[300,.35],[820,.25],[1340,.16],[2210,.08]], md:.09, dr:2.5},
-  {n:"Tôle", d:"Coup sur une grande feuille de métal, plus clair", th:[120,60,.08,.55], nz:["bandpass",3000,.9,.05,1], mt:[[520,.3],[1400,.24],[2300,.16],[3600,.1]], md:.07, dr:2.2},
-  {n:"Marteau sec", d:"Très court et sec, sans résonance", th:[130,55,.07,.9], nz:["highpass",1600,.7,.025,1.1], mt:[[900,.12],[2100,.07]], md:.035, dr:3},
-  {n:"Gros tac", d:"Un gros coup lourd qu'on sent dans le ventre", th:[95,38,.16,1], nz:["lowpass",2200,.7,.05,.8], mt:[[240,.2],[610,.12]], md:.07, dr:3.5},
   {n:"Pistolet de départ", d:"Le coup de départ d'une course", th:[110,45,.1,.7], nz:["highpass",450,.7,.26,1.2], mt:[], md:0, dr:4, crack:1}
 ];
-const goSndId = () => Math.min(GO_SND.length - 1, Math.max(0, S.set.goSnd == null ? 0 : S.set.goSnd));
+const goSndId = () => 0;
 function goPac(id = goSndId(), force){ if (!S.set.sound && !force) return; const ac = audio(); if (!ac) return; const P = GO_SND[id];
   try{ const t = ac.currentTime + .005, out = ac.createGain(); out.gain.value = .85;
     const sh = ac.createWaveShaper(), c = new Float32Array(256); for (let i = 0; i < 256; i++){ const x = i/128 - 1; c[i] = Math.tanh(P.dr*x); } sh.curve = c; sh.connect(out).connect(ac.destination);
@@ -2134,13 +2125,7 @@ function goPac(id = goSndId(), force){ if (!S.set.sound && !force) return; const
     P.mt.forEach(([fr, v]) => { const m = ac.createOscillator(), gm = ac.createGain(); m.type = "square"; m.frequency.value = fr;
       gm.gain.setValueAtTime(v, t); gm.gain.exponentialRampToValueAtTime(.001, t + P.md); m.connect(gm).connect(sh); m.start(t); m.stop(t + P.md + .02); });
   }catch(e){} }
-function goSndRender(){ const cur = goSndId();
-  $("goSnd").innerHTML = GO_SND.map((p, i) => `<div class="gsRow${i === cur ? " on" : ""}"><button class="gsPick" data-gs="${i}" aria-pressed="${i === cur}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small></button><button class="btn soft gsPlay" data-gp="${i}" aria-label="Écouter ${esc(p.n)}">Écouter</button></div>`).join(""); }
-$("goSnd").onclick = e => { const p = e.target.closest("[data-gp]"), k = e.target.closest("[data-gs]");
-  if (p){ audio(); goPac(+p.dataset.gp, true); buzz(90); return; }
-  if (k){ S.set.goSnd = +k.dataset.gs; save(); audio(); goPac(S.set.goSnd, true); buzz(90); goSndRender(); } };
-setTimeout(goSndRender, 0);
-$("hGo").onclick = () => { audio(); goPac(); buzz(90); startRun(); };
+$("hGo").onclick = () => { buzz(300); audio(); goPac(); startRun(); }; // le téléphone vibre (300 ms) au même moment que le coup de départ
 $("hSee").onclick = () => go("prev");
 // Qui s'entraîne: les deux par défaut; un tap sur une pastille l'éteint pour une séance seul (au moins une reste allumée)
 $("hPair").onclick = e => { const b = e.target.closest("[data-hw]"); if (!b) return; const i = +b.dataset.hw;
@@ -2221,7 +2206,7 @@ function renderQuad(k){
   q.innerHTML = `<div class="qTrack" style="height:${R*50}%;grid-template-rows:repeat(${R},minmax(0,1fr))">` + list.map((x,i) => `<div class="qc"><svg></svg><span>${(i % n)+1}. ${esc(EX[x.id].n)}</span></div>`).join("") + `</div>`;
   // accueil: on recadre les dessins debout sur le bonhomme (moins de marge sur les côtés), pour qu'ils soient plus gros
   q.querySelectorAll("svg").forEach((svg,i) => { const ff = fig(svg, list[i].a, list[i].t, {});
-    if (!ff.lie){ svg.setAttribute("viewBox", "-1 -2.12 2 2.24"); if (ff.lab) ff.lab.setAttribute("x", -.97); } });
+    if (!ff.lie){ svg.setAttribute("viewBox", "-1 -2.12 2 2.24"); if (ff.lab) ff.lab.setAttribute("x", -.97); } else fitLie([svg], [list[i].a]); });
   startQuad();
 }
 function startQuad(){
@@ -2252,6 +2237,13 @@ $("hQuad").addEventListener("pointerdown", e => { quadY = e.clientY; });
 $("hQuad").addEventListener("pointerup", e => { if (quadY === null) return; const dy = quadY - e.clientY; quadY = null; if (Math.abs(dy) > 30 && quadNav) quadNav(dy > 0 ? 1 : -1); });
 $("hQuad").addEventListener("pointercancel", () => { quadY = null; });
 
+// Dessins couchés: on recadre sur le bonhomme (largeur et hauteur réelles de chaque mouvement), pour qu'ils soient aussi gros que les autres dans la liste et à l'accueil
+const LFIT = {"pont":[0.88,0.5],"planche":[0.92,0.53],"dos":[1.13,0.38],"birddog":[1.16,0.67],"deadbug":[1.05,0.66],"pompes2":[0.88,0.8],"pont2":[0.96,0.79],"planche0":[0.92,0.83],"planche2":[1.02,0.52],"dos0":[1.13,0.42],"dos2":[1.13,0.31],"birddog2":[1.18,0.67],"deadbug0":[0.84,0.66],"deadbug2":[1.05,1.07],"gainage0":[0.87,0.57],"gainage":[0.87,0.59],"gainage2":[0.87,0.86],"epaules":[0.91,0.8],"epaules2":[1.03,0.79],"curl0":[0.88,0.49],"curl2":[0.88,0.52],"grimpeur":[1.03,0.79],"grimpeur2":[1.03,0.79],"coquille0":[1.06,0.51],"coquille":[1.06,0.51],"coquille2":[1.06,0.51],"abduc0":[1.06,0.68],"abduc":[1.06,0.79],"abduc2":[1.06,0.82],"ruade0":[0.72,0.77],"ruade":[0.78,1.01],"ruade2":[0.78,1.05],"chat":[0.72,0.75],"aiguille":[0.72,1.06],"aiguille0":[0.72,0.98],"chat0":[0.72,0.69],"pompes3":[0.98,0.77],"pontJ":[0.95,0.79]};
+function fitLie(svgs, keys){
+  const ks = keys.filter(k => AN[k] && AN[k].lie && LFIT[k]); if (!ks.length) return;
+  const hw = Math.max(...ks.map(k => LFIT[k][0])) + .08, top = Math.max(...ks.map(k => LFIT[k][1])) + .08 + (ks.some(k => AN[k].mirror) ? .2 : 0);
+  svgs.forEach(svg => { svg.setAttribute("viewBox", `${-hw} ${-top} ${2*hw} ${top + .12}`); const t = svg.querySelector("text"); if (t){ t.setAttribute("x", -hw + .03); t.setAttribute("y", -top + .16); } });
+}
 /* ---------- aperçu ---------- */
 // Filtre de l'onglet Exercices: éteint par défaut (on voit les 3 versions); allumer Le boss ou Marie-Pierre montre seulement son niveau
 // Filtre de niveau de l'onglet Exercices: Tous (par défaut) montre les 3 versions; Facile, Normal ou Défi montre seulement cette version
@@ -2288,6 +2280,7 @@ function renderPrev(){
   h += othersHtml(bl.flat());
   $("pList").innerHTML = h;
   $("pList").querySelectorAll("svg.fig").forEach(svg => fig(svg, svg.dataset.a, +svg.dataset.t, {}));
+  $("pList").querySelectorAll(".figs").forEach(r => { const sv = [...r.querySelectorAll("svg.fig")]; fitLie(sv, sv.map(x => x.dataset.a)); });
   lazyFigs($("pList").querySelector(".others"));
 }
 $("pWho").onclick = e => { const b = e.target.closest("[data-lvf]"); if (!b) return; LVF = +b.dataset.lvf; renderPrev(); };
