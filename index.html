@@ -657,7 +657,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zc";
+const APPV = "2027-01-01-zd";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -1252,11 +1252,13 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
 })();
 // Talons-fesses: un seul pied quitte le sol à la fois (on repasse par les deux pieds au sol), le talon monte jusqu'aux fesses.
 (() => {
-  const arms = s => ({E1:[.1*s+.02,1.2], W1:[.24*s+.04,1.33], E2:[-.1*s-.02,1.2], W2:[-.2*s-.02,1.03]});
+  // bras de course: le bras avant monte (main haute), le bras arrière recule (main basse); au 2e côté, les bras s'échangent
+  const fw = {E:[.12,1.2], W:[.28,1.33]}, bk = {E:[-.12,1.2], W:[-.22,1.03]}, md = {E:[0,1.2], W:[.04,1.16]};
+  const arms = s => { const a1 = s > 0 ? fw : s < 0 ? bk : md, a2 = s > 0 ? bk : s < 0 ? fw : md; return {E1:a1.E, W1:a1.W, E2:a2.E, W2:a2.W}; };
   const down = Object.assign({N:[0,1.48], P:[0,.95], K1:[.03,.5], A1:[0,.05], K2:[.03,.5], A2:[0,.05]}, arms(0));
   const up = (leg, K, A, s, toe) => Object.assign({}, down, arms(s), leg === 1 ? {K1:K, A1:A, A2:[0, toe]} : {K2:K, A2:A, A1:[0, toe]});
   const mk = (K, A, toe) => ({butt:1, loop:1, loopMul:2, fd:[.1,0], p:[down, up(1,K,A,1,toe), down, up(2,K,A,-1,toe), down]});
-  AN.talons0 = mk([.07,.5], [-.26,.6], .05); AN.talons0.ease = .5;
+  AN.talons0 = mk([.07,.5], [-.26,.6], .05); AN.talons0.ease = .2;
 })();
 // Talons-fesses, Normal et Défi: vraie course sur place. Le talon monte jusqu'aux fesses, les bras pompent comme pour courir,
 // et entre deux foulées les deux pieds décollent un instant. Au Défi, tout se fait sur l'avant du pied (talons jamais au sol), plus vite.
@@ -1284,16 +1286,17 @@ Object.assign(AN, {"gainage0": {"lie": 1, "fd": [0, 0], "p": [{"N": [-0.6, 0.32]
   // vu de trois quarts et un peu d'en haut: pieds bien écartés et fixes, mains posées sur les hanches, corps droit.
   // Le cercle pointillé est centré sur le bassin, autour du corps, et le bassin (point blanc) le suit exactement:
   // avant, côté, arrière (les fesses reculent, les épaules s'avancent un peu), autre côté. Seule la taille du cercle change.
-  const ph = 40*Math.PI/180, kk = .5, cs = Math.cos(ph), sn = Math.sin(ph);
+  const ph = 0, kk = .5, cs = Math.cos(ph), sn = Math.sin(ph);   // de face (vu un peu d'en haut): au centre, le corps est bien droit, épaules au même niveau
   // la vue d'en haut s'applique au bassin et au haut du corps; les pieds restent sur le sol
   const pj = q => { const w = Math.min(1, Math.max(0, (q[1] - .05)/.88)); return [q[0]*cs + q[2]*sn, q[1] - w*kk*(-q[0]*sn + q[2]*cs)]; };
   const mk = (r, cycle) => {
     const p = [], y = .93;
     for (let i = 0; i <= 32; i++){
-      const a = i/32*Math.PI*2, x = r*Math.sin(a), z = r*Math.cos(a);   // z: vers l'avant, x: sur le côté
+      // chaque tour part du centre (corps droit) et y revient: le bassin s'écarte, fait le tour, puis revient au centre par l'avant
+      const a = i/32*Math.PI*2, e = Math.min(1, 1 - Math.cos(a)), x = r*e*Math.sin(a), z = r*e*Math.cos(a);   // z: vers l'avant, x: sur le côté
       const H = [x, y, z], N = [-.25*x, 1.47, -.45*z];
       // torsion: le bassin tourne un peu dans le sens du cercle, les épaules un peu à l'inverse
-      const th = .28*Math.sin(a), ts = -.5*th, hx = .11*Math.cos(th), hz = .11*Math.sin(th), sx = .17*Math.cos(ts), sz = .17*Math.sin(ts);
+      const th = .28*e*Math.sin(a), ts = -.5*th, hx = .11*Math.cos(th), hz = .11*Math.sin(th), sx = .17*Math.cos(ts), sz = .17*Math.sin(ts);
       const hl = [x - hx, y, z + hz], hr = [x + hx, y, z - hz], sl = [N[0] - sx, N[1] - .04, N[2] + sz], sr = [N[0] + sx, N[1] - .04, N[2] - sz];
       const R = r + .17, RD = [R*Math.sin(a), y, R*Math.cos(a)];   // repère sur l'anneau, dans la direction où pousse le bassin
       const al = [-.27, .05, 0], ar = [.27, .05, 0];
