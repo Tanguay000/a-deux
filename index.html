@@ -683,7 +683,7 @@ body:has(#home.on){padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 
 <script>
 // Mise à jour automatique: si une version plus récente est en ligne, on la charge (jamais pendant une séance)
-const APPV = "2027-01-01-zv";
+const APPV = "2027-01-01-zw";
 function checkUpdate(){
   if (location.protocol !== "https:" || typeof fetch !== "function" || (typeof R !== "undefined" && R)) return;
   fetch(location.pathname + "?nc=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => {
@@ -2242,7 +2242,7 @@ const LFIT = {"pont":[0.88,0.5],"planche":[0.92,0.53],"dos":[1.13,0.38],"birddog
 function fitLie(svgs, keys){
   const ks = keys.filter(k => AN[k] && AN[k].lie && LFIT[k]); if (!ks.length) return;
   const hw = Math.max(...ks.map(k => LFIT[k][0])) + .08, top = Math.max(...ks.map(k => LFIT[k][1])) + .08 + (ks.some(k => AN[k].mirror) ? .2 : 0);
-  svgs.forEach(svg => { svg.setAttribute("viewBox", `${-hw} ${-top} ${2*hw} ${top + .12}`); const t = svg.querySelector("text"); if (t){ t.setAttribute("x", -hw + .03); t.setAttribute("y", -top + .16); } });
+  svgs.forEach(svg => { svg.setAttribute("viewBox", `${-hw} ${-top} ${2*hw} ${top + .12}`); svg.setAttribute("preserveAspectRatio", "xMidYMax meet"); const t = svg.querySelector("text"); if (t){ t.setAttribute("x", -hw + .03); t.setAttribute("y", -top + .14); t.setAttribute("font-size", (.15*hw/1.28).toFixed(3)); } });
 }
 /* ---------- aperçu ---------- */
 // Filtre de l'onglet Exercices: éteint par défaut (on voit les 3 versions); allumer Le boss ou Marie-Pierre montre seulement son niveau
